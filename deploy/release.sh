@@ -12,6 +12,8 @@ app_dir=/srv/turtle-soup
 source_dir="$HOME/.local/share/turtle-soup/uploads/$version"
 releases_dir=$(readlink -e -- "$app_dir/releases")
 release_dir="$releases_dir/$version"
+runtime_unit=turtle-soup-ai-runtime
+split_drop_in=/etc/systemd/system/turtle-soup.service.d/ai-runtime.conf
 
 # 所有发布者共用 releases 目录上的锁，直到切换、探活和回退完成。
 exec 9<"$releases_dir"
@@ -29,7 +31,21 @@ if [[ -n "$previous" && ( "${previous%/*}" != "$releases_dir" || ! -d "$previous
   exit 1
 fi
 
-for name in turtle-server turtle-admin turtle-ai-eval web.tar.gz; do
+# 双进程发布使用同一版本下的两个二进制，也必须能切回上一版执行器。
+split=false
+binaries=(turtle-server turtle-admin turtle-ai-eval)
+if [[ -f "$split_drop_in" ]]; then
+  split=true
+  if [[ -n "$previous" && ( ! -f "$previous/turtle-ai-runtime" || ! -x "$previous/turtle-ai-runtime" || -L "$previous/turtle-ai-runtime" ) ]]; then
+    echo '当前版本没有可回滚的 AI 执行器，请先按单进程发布一套完整产物' >&2
+    exit 1
+  fi
+fi
+if [[ "$split" == true || -e "$source_dir/turtle-ai-runtime" || -L "$source_dir/turtle-ai-runtime" ]]; then
+  binaries+=(turtle-ai-runtime)
+fi
+
+for name in "${binaries[@]}" web.tar.gz; do
   if [[ ! -f "$source_dir/$name" || -L "$source_dir/$name" ]]; then
     echo "发布产物缺失或不是普通文件：$name" >&2
     exit 1
@@ -45,14 +61,22 @@ switch_release() {
   sudo mv -Tf -- "$app_dir/current.next" "$app_dir/current"
 }
 
+restart_runtime() {
+  [[ "$split" == false ]] || sudo systemctl restart "$runtime_unit"
+}
+
 rollback_release() {
   if [[ -n "$previous" ]]; then
     if ! switch_release "$previous"; then
       echo '切回旧版本失败，请检查当前链接和服务状态' >&2
-    elif ! sudo systemctl restart turtle-soup; then
-      echo '旧版本链接已恢复，但服务未能重启，请检查服务状态' >&2
     else
-      echo '新版本未完成发布验证，已切回旧版本' >&2
+      # 旧执行器若也失败，仍然恢复主站和真人模式。
+      restart_runtime || echo '旧版 AI 执行器未能重启，请检查服务状态' >&2
+      if sudo systemctl restart turtle-soup; then
+        echo '新版本未完成发布验证，已切回旧版本' >&2
+      else
+        echo '旧版本链接已恢复，但服务未能重启，请检查服务状态' >&2
+      fi
     fi
     return 0
   fi
@@ -62,6 +86,9 @@ rollback_release() {
     echo '首次发布链接未能撤销，请检查当前链接' >&2
   fi
   sudo systemctl stop turtle-soup || echo '停止服务失败，请检查服务状态' >&2
+  if [[ "$split" == true ]]; then
+    sudo systemctl stop "$runtime_unit" || echo '停止 AI 执行器失败，请检查服务状态' >&2
+  fi
 }
 
 cleanup() {
@@ -97,7 +124,7 @@ test -f "$web_dir/index.html"
 # 完整产物在同一文件系统内暂存，准备完才提交到正式版本目录。
 stage=$(sudo mktemp -d -- "$releases_dir/.stage.XXXXXXXX")
 sudo install -d -m 0755 "$stage/web"
-for name in turtle-server turtle-admin turtle-ai-eval; do
+for name in "${binaries[@]}"; do
   sudo install -m 0755 "$source_dir/$name" "$stage/$name"
 done
 sudo cp -a "$web_dir/." "$stage/web/"
@@ -123,9 +150,11 @@ proxy_json() {
   [[ "${response%% *}" == "$2" && "${content,,}" =~ $json_type ]]
 }
 
-if sudo systemctl restart turtle-soup; then
+# runtime 的 restart 等待 ExecStartPost 完成 gRPC 探测后再启动主站。
+if restart_runtime && sudo systemctl restart turtle-soup; then
   for attempt in {1..20}; do
-    if sudo systemctl is-active --quiet turtle-soup && \
+    if { [[ "$split" == false ]] || sudo systemctl is-active --quiet "$runtime_unit"; } && \
+       sudo systemctl is-active --quiet turtle-soup && \
        curl --fail --silent --max-time 3 http://127.0.0.1:18080/ready >/dev/null && \
        curl --fail --silent --max-time 3 http://127.0.0.1:18084/ >/dev/null && \
        proxy_json /api/soups 200 && \

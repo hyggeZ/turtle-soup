@@ -2,6 +2,7 @@
 // 展示有界日志统计和单次请求的阶段耗时。
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { request } from '../../api'
+import StageStatsTable from './StageStatsTable.vue'
 
 const emit = defineEmits(['back'])
 const data = ref(null)
@@ -10,6 +11,8 @@ const selected = ref(null)
 const error = ref('')
 const loading = ref(false)
 const modalBox = ref(null)
+const traceIdText = ref(null)
+const copyState = ref('')
 let returnFocus = null
 
 function number(value) { return Number(value || 0).toFixed(2) }
@@ -26,7 +29,7 @@ const latest = computed(() => {
 const latestStages = computed(() => {
   const item = latest.value
   if (!item) return []
-  const ai = item.spans?.filter(span => span.name.startsWith('ai.')) || []
+  const ai = item.spans?.filter(span => /^(ai|llm|cache)\./.test(span.name)) || []
   const phases = ai.some(span => span.name !== 'ai.decision')
     ? ai.filter(span => span.name !== 'ai.decision') : ai
   const stages = phases.length
@@ -60,10 +63,34 @@ function stageName(key) {
     'ai.decision': 'AI 判定总段',
     'ai.history': '历史读取',
     'ai.model': '模型调用',
+    'ai.verify': '通关复核',
+    'ai.qa': '草稿质检',
+    'ai.qa.quota': '质检额度',
+    'ai.qa.enqueue': '创建质检任务',
+    'ai.qa.status': '读取质检任务',
+    'ai.qa.publish': '投递质检消息',
+    'ai.qa.wait': '质检排队等待',
+    'ai.qa.claim': '领取质检任务',
+    'ai.qa.slot': '等待模型并发名额',
+    'ai.qa.settle': '保存质检结果',
     'ai.validate': '结果校验',
     'ai.attempt': '尝试记录',
     'ai.persist': '结果保存',
     'ai.release': '占用释放',
+    'llm.request': '模型 HTTP 调用',
+    'llm.connection': '获取模型连接',
+    'llm.dns': '模型域名解析',
+    'llm.connect': '模型 TCP 建连',
+    'llm.tls': '模型 TLS 握手',
+    'llm.write': '写入模型请求',
+    'llm.first_byte': '等待响应首字节',
+    'llm.body': '读取模型响应',
+    'llm.decode': '解析模型响应',
+    'cache.redis.get': '读取 Redis 缓存',
+    'cache.redis.set': '写入 Redis 缓存',
+    'cache.feed.hit': '题库缓存命中',
+    'cache.feed.miss': '题库缓存未命中',
+    'cache.feed.fallback': '题库缓存回源',
     'auth.session': '会话校验',
     'db.acquire': '数据库取连接',
     'db.query': '数据库查询',
@@ -83,6 +110,7 @@ function spanStyle(span, total) {
 // 链路弹窗打开后移入焦点，关闭时归还给原按钮。
 async function openTrace(item) {
   returnFocus = document.activeElement
+  copyState.value = ''
   selected.value = item
   await nextTick()
   modalBox.value?.querySelector('button')?.focus()
@@ -96,8 +124,35 @@ async function closeTrace() {
 }
 
 function trapFocus(event) {
-  event.preventDefault()
-  modalBox.value?.querySelector('button')?.focus()
+  const buttons = modalBox.value?.querySelectorAll('button:not(:disabled)')
+  if (!buttons?.length) return
+  const first = buttons[0]
+  const last = buttons[buttons.length - 1]
+  if (event.shiftKey && event.target === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && event.target === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
+// HTTPS 和本地环境可直接复制。浏览器限制剪贴板时，选中文字供手动复制。
+async function copyTraceID() {
+  const id = selected.value?.traceId
+  if (!id) return
+  try {
+    await navigator.clipboard.writeText(id)
+    if (selected.value?.traceId === id) copyState.value = '已复制'
+  } catch {
+    if (selected.value?.traceId !== id || !traceIdText.value) return
+    const range = document.createRange()
+    range.selectNodeContents(traceIdText.value)
+    const selection = window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    copyState.value = '已选中，请手动复制'
+  }
 }
 
 async function load() {
@@ -144,7 +199,7 @@ onMounted(load)
           <div class="log-head"><span class="section-number">01</span><div><h2>接口耗时</h2><small>最近 300 次请求</small></div></div>
           <p v-if="!data.routes.length" class="admin-state">还没有请求记录。</p>
           <div v-for="route in data.routes" :key="route.route" class="route-row">
-            <div><strong>{{ route.route }}</strong><small>{{ route.count }} 次 · 错误 {{ route.errors }} 次 · 平均 {{ number(route.avgMs) }} ms</small></div>
+            <div><strong>{{ route.route }}</strong><small>{{ route.count }} 次 · 错误 {{ route.errors }} 次 · 平均 {{ number(route.avgMs) }} ms</small><small v-if="route.p50Ms !== undefined && route.p99Ms !== undefined" class="route-percentiles">P50 {{ number(route.p50Ms) }} ms · P99 {{ number(route.p99Ms) }} ms</small></div>
             <span class="route-bar"><i :style="{ width: `${percent(route.p95Ms, maxP95)}%` }"></i></span>
             <b>P95&nbsp; {{ number(route.p95Ms) }} ms</b>
           </div>
@@ -153,15 +208,16 @@ onMounted(load)
           <div class="log-head"><span class="section-number cyan-bg">02</span><div><h2 id="latest-stages-heading">阶段耗时</h2><small>最近一条请求</small></div></div>
           <template v-if="latest">
             <div class="stage-route">{{ latest.method }} {{ latest.route }} <span>{{ latest.status }}</span></div>
-            <div v-for="stage in latestStages" :key="stage.key" class="stage-row" :class="{ 'stage-failed': stage.failed }"><span :title="stage.key">{{ stage.name }}{{ stage.failed ? ' · 失败' : '' }}</span><span class="stage-track"><i :style="{ width: `${percent(stage.ms, latest.durationMs)}%` }"></i></span><b>{{ number(stage.ms) }} ms</b></div>
+            <div v-for="(stage, index) in latestStages" :key="index" class="stage-row" :class="{ 'stage-failed': stage.failed }"><span :title="stage.key">{{ stage.name }}{{ stage.failed ? ' · 失败' : '' }}</span><span class="stage-track"><i :style="{ width: `${percent(stage.ms, latest.durationMs)}%` }"></i></span><b>{{ number(stage.ms) }} ms</b></div>
             <div class="stage-row"><span>总耗时</span><span class="stage-track"><i style="width:100%"></i></span><b>{{ number(latest.durationMs) }} ms</b></div>
             <p class="subtle-note">阶段可能重叠，耗时不能直接相加。</p>
           </template>
           <p v-else class="admin-state">还没有请求记录。</p>
         </section>
       </div>
+      <StageStatsTable :stages="data.stages || []" :routes="data.stageRoutes || []" :stage-name="stageName" />
       <section class="paper recent-card">
-        <div class="paper-heading"><div><span class="section-number">03</span><h2>最近请求</h2><small>最多 50 条</small></div></div>
+        <div class="paper-heading"><div><span class="section-number">04</span><h2>最近请求</h2><small>最多 50 条</small></div></div>
         <div class="table-wrap"><table class="dossier-table trace-table" aria-label="最近请求">
           <thead><tr><th>时间</th><th>接口</th><th>状态</th><th>总耗时</th><th>会话</th><th>数据库</th><th>查询数</th><th>操作</th></tr></thead>
           <tbody><tr v-for="item in data.recent" :key="item.traceId">
@@ -173,10 +229,10 @@ onMounted(load)
         <p v-if="!data.recent.length" class="admin-state">还没有请求记录。</p>
       </section>
       <section class="paper recent-card ai-metrics-card">
-        <div class="paper-heading"><div><span class="section-number cyan-bg">04</span><h2>AI 判定尝试</h2><small>近 7 天 · 按模型与提示词版本统计</small></div></div>
+        <div class="paper-heading"><div><span class="section-number cyan-bg">05</span><h2>AI 判定尝试</h2><small>近 7 天 · 按模型与提示词版本统计</small></div></div>
         <div v-if="aiMetrics.length" class="table-wrap"><table class="dossier-table" aria-label="AI 判定尝试">
-          <thead><tr><th>模型</th><th>提示词</th><th>尝试</th><th>成功</th><th>格式错误</th><th>其他失败</th><th>平均判定耗时</th><th>判定 P95</th></tr></thead>
-          <tbody><tr v-for="item in aiMetrics" :key="`${item.model}:${item.promptVersion}`"><td><strong>{{ item.model }}</strong></td><td>{{ item.promptVersion }}</td><td>{{ item.calls }}</td><td>{{ item.successes }}</td><td>{{ item.invalidOutput }}</td><td>{{ item.otherErrors }}</td><td>{{ number(item.avgMs) }} ms</td><td>{{ number(item.p95Ms) }} ms</td></tr></tbody>
+          <thead><tr><th>模型</th><th>提示词</th><th>尝试</th><th>成功</th><th>请澄清</th><th>格式错误</th><th>其他失败</th><th>平均判定耗时</th><th>判定 P95</th></tr></thead>
+          <tbody><tr v-for="item in aiMetrics" :key="`${item.model}:${item.promptVersion}`"><td><strong>{{ item.model }}</strong></td><td>{{ item.promptVersion }}</td><td>{{ item.calls }}</td><td>{{ item.successes }}</td><td>{{ item.clarifications }}</td><td>{{ item.invalidOutput }}</td><td>{{ item.otherErrors }}</td><td>{{ number(item.avgMs) }} ms</td><td>{{ number(item.p95Ms) }} ms</td></tr></tbody>
         </table></div>
         <p v-else class="admin-state">还没有 AI 判定记录。</p>
         <p class="subtle-note">判定耗时包含历史读取、模型请求和结果校验，不含最终落库。</p>
@@ -188,7 +244,11 @@ onMounted(load)
         <div class="modal-heading"><span class="modal-symbol cyan" aria-hidden="true">⌁</span><div><p class="eyebrow">{{ aiTrace ? 'TRACE / AI REQUEST' : 'TRACE / REQUEST' }}</p><h2 id="trace-modal-title">链路详情</h2></div><button type="button" class="modal-close" aria-label="关闭弹窗" @click="closeTrace">×</button></div>
         <div class="trace-content">
           <div class="trace-route"><strong>{{ selected.method }} {{ selected.route }}</strong><span class="status" :class="{ hidden: selected.status >= 400 }"><i aria-hidden="true"></i>{{ selected.status }}</span></div>
-          <p class="trace-id">Trace ID&nbsp; {{ selected.traceId }}</p>
+          <div class="trace-id trace-id-tools">
+            <span>Trace ID&nbsp; <code ref="traceIdText">{{ selected.traceId }}</code></span>
+            <button type="button" class="mini-button" @click="copyTraceID">复制 ID</button>
+            <span role="status">{{ copyState }}</span>
+          </div>
           <div class="trace-total"><span>总耗时</span><strong>{{ number(selected.durationMs) }} <small>ms</small></strong></div>
           <p v-if="firstFailure" class="trace-route"><span>首个记录到的失败阶段</span><strong>{{ stageName(firstFailure.name) }}</strong></p>
           <p v-else-if="selected.status >= 400" class="subtle-note">本次请求未记录失败阶段。</p>
@@ -208,3 +268,8 @@ onMounted(load)
     </div>
   </main>
 </template>
+<style scoped>
+.route-percentiles { display: block; margin-bottom: 4px; }
+.trace-id-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.trace-id-tools code { font: inherit; user-select: text; }
+</style>

@@ -13,6 +13,8 @@ import (
 	"turtle-soup/internal/telemetry"
 )
 
+var ErrClarify = errors.New("请把问题拆成一句可以用是或否回答的话")
+
 type Handler struct {
 	store   *Store
 	auth    *account.Handler
@@ -125,7 +127,7 @@ type actionInput struct {
 }
 
 func validAction(input actionInput) bool {
-	if len(input.OperationID) < 8 || len(input.OperationID) > 100 {
+	if len(input.OperationID) < 8 || len(input.OperationID) > 100 || strings.ContainsRune(input.Body, 0) {
 		return false
 	}
 	for _, char := range input.OperationID {
@@ -157,7 +159,7 @@ func (h *Handler) action(c *gin.Context) {
 	if !ok {
 		return
 	}
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 4<<10)
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16<<10)
 	var input actionInput
 	if c.ShouldBindJSON(&input) != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "操作内容无效"})
@@ -168,8 +170,8 @@ func (h *Handler) action(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "请检查操作类型和内容长度"})
 		return
 	}
-	endClaim := telemetry.BeginResult(c.Request.Context(), "ai.claim")
-	claim, decision, duplicate, err := h.store.ClaimWithAvailability(c.Request.Context(), user, id, input.OperationID, input.Type, input.Body, h.ready())
+	claimCtx, endClaim := telemetry.StartStage(c.Request.Context(), "ai.claim")
+	claim, decision, duplicate, err := h.store.ClaimWithAvailability(claimCtx, user, id, input.OperationID, input.Type, input.Body, h.ready())
 	endClaim(err)
 	if err != nil {
 		h.replyError(c, err)
@@ -190,10 +192,10 @@ func (h *Handler) action(c *gin.Context) {
 		decision.Result = "已查看汤底"
 	} else {
 		started := time.Now()
-		endDecision := telemetry.BeginResult(c.Request.Context(), "ai.decision")
-		decision, err = h.decide(c.Request.Context(), id, claim.Soup, input)
+		decisionCtx, endDecision := telemetry.StartStage(c.Request.Context(), "ai.decision")
+		decision, err = h.decide(decisionCtx, user, id, claim.Soup, input)
 		if err == nil {
-			endValidate := telemetry.BeginResult(c.Request.Context(), "ai.validate")
+			endValidate := telemetry.BeginResult(decisionCtx, "ai.validate")
 			if !validDecision(input.Type, decision.Result) {
 				err = ErrInvalidOutput
 			}
@@ -206,7 +208,7 @@ func (h *Handler) action(c *gin.Context) {
 		}
 		// 客户端断开后仍写入调用指标，并保留原请求的追踪信息。
 		metricCtx, stop := context.WithTimeout(context.WithoutCancel(c.Request.Context()), 3*time.Second)
-		endAttempt := telemetry.BeginResult(metricCtx, "ai.attempt")
+		metricCtx, endAttempt := telemetry.StartStage(metricCtx, "ai.attempt")
 		metricErr := h.store.RecordAttempt(metricCtx, id, input.Type, model, float64(time.Since(started))/float64(time.Millisecond), err)
 		endAttempt(metricErr)
 		stop()
@@ -219,7 +221,7 @@ func (h *Handler) action(c *gin.Context) {
 	// 客户端中途断开时也要提交已完成的结果，让同一操作 ID 的重试可复用。
 	commitCtx, cancel := context.WithTimeout(context.WithoutCancel(c.Request.Context()), 5*time.Second)
 	defer cancel()
-	endPersist := telemetry.BeginResult(commitCtx, "ai.persist")
+	commitCtx, endPersist := telemetry.StartStage(commitCtx, "ai.persist")
 	answer, err := h.store.Complete(commitCtx, user, id, input.OperationID, input.Type, input.Body, decision)
 	endPersist(err)
 	if err != nil {
@@ -241,26 +243,26 @@ func validDecision(kind, result string) bool {
 	return kind == "restore" && oneOf(result, "正确", "错误", "不完整")
 }
 
-func (h *Handler) decide(ctx context.Context, id int64, soup Soup, input actionInput) (Decision, error) {
+func (h *Handler) decide(ctx context.Context, user, id int64, soup Soup, input actionInput) (Decision, error) {
 	modelCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	endHistory := telemetry.BeginResult(modelCtx, "ai.history")
-	turns := historyTurns
-	if len(quotedAliases(input.Body)) > 0 {
-		turns = contextHistoryTurns
-	}
-	history, err := h.store.readHistory(modelCtx, id, turns)
+	historyCtx, endHistory := telemetry.StartStage(modelCtx, "ai.history")
+	history, err := h.store.readHistory(historyCtx, id, contextHistoryTurns)
 	endHistory(err)
 	if err != nil {
 		return Decision{}, err
 	}
-	endModel := telemetry.BeginResult(modelCtx, "ai.model")
+	modelCtx, endModel := telemetry.StartStage(modelCtx, "ai.model")
+	var decision Decision
 	if input.Type == "question" {
-		decision, err := h.decider.DecideQuestion(modelCtx, soup, history, input.Body)
-		endModel(err)
-		return decision, err
+		decision, err = h.decider.DecideQuestion(modelCtx, soup, history, input.Body)
+	} else if model, ok := h.decider.(*Qwen); ok {
+		decision, err = model.judgeRestore(modelCtx, soup, history, input.Body, func(ctx context.Context) error {
+			return h.store.ChargeModelCall(ctx, user)
+		})
+	} else {
+		decision, err = h.decider.JudgeRestore(modelCtx, soup, history, input.Body)
 	}
-	decision, err := h.decider.JudgeRestore(modelCtx, soup, history, input.Body)
 	endModel(err)
 	return decision, err
 }
@@ -268,7 +270,7 @@ func (h *Handler) decide(ctx context.Context, id int64, soup Soup, input actionI
 func (h *Handler) release(requestCtx context.Context, user, id int64, operationID string) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(requestCtx), 3*time.Second)
 	defer cancel()
-	endRelease := telemetry.BeginResult(ctx, "ai.release")
+	ctx, endRelease := telemetry.StartStage(ctx, "ai.release")
 	endRelease(h.store.Release(ctx, user, id, operationID))
 }
 
@@ -280,6 +282,8 @@ func (h *Handler) replyError(c *gin.Context, err error) {
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	case errors.Is(err, ErrDailyLimit):
 		c.JSON(http.StatusTooManyRequests, gin.H{"error": err.Error()})
+	case errors.Is(err, ErrClarify):
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": err.Error(), "code": "AI_CLARIFY"})
 	case errors.Is(err, ErrUnavailable):
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "AI 主持暂时不可用，请稍后重试"})
 	case errors.Is(err, ErrInvalidOutput):

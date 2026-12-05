@@ -1,0 +1,29 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:6381:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: turtle-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: turtle
+      RABBITMQ_DEFAULT_PASS: turtle_mq_dev
+    ports:
+      - "127.0.0.1:5674:5672"
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  rabbitdata:

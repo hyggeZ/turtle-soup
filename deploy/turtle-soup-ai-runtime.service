@@ -1,0 +1,20 @@
+[Unit]
+Description=Turtle Soup AI runtime
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+# 执行器单独使用系统账号，仅加载百炼配置和本机调用凭据。
+DynamicUser=true
+EnvironmentFile=/etc/turtle-soup/ai.env
+EnvironmentFile=/etc/turtle-soup/ai-runtime-client.env
+ExecStart=/srv/turtle-soup/current/turtle-ai-runtime
+ExecStartPost=/srv/turtle-soup/current/turtle-ai-runtime -check
+TimeoutStartSec=12s
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

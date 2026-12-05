@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -11,6 +12,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"turtle-soup/internal/telemetry"
 )
 
 type memoryStore struct {
@@ -60,6 +63,40 @@ func (s *memoryStore) FindSessionUser(_ context.Context, hash []byte) (User, err
 func (s *memoryStore) DeleteSession(_ context.Context, hash []byte) error {
 	delete(s.sessions, string(hash))
 	return nil
+}
+
+type sessionErrorStore struct{ Store }
+
+func (sessionErrorStore) FindSessionUser(context.Context, []byte) (User, error) {
+	return User{}, errors.New("测试会话数据库失败")
+}
+
+func TestAuthTelemetryCountsOnlyStageFailure(t *testing.T) {
+	monitor, err := telemetry.NewStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = monitor.Close() })
+	handler := NewHandler(sessionErrorStore{newMemoryStore()}, false)
+	router := gin.New()
+	router.Use(monitor.Middleware())
+	router.GET("/session", func(c *gin.Context) {
+		_, _ = handler.CurrentUser(c)
+		c.Status(http.StatusOK)
+	})
+	path := "/session"
+	router.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, path, nil))
+	request := httptest.NewRequest(http.MethodGet, path, nil)
+	token, _, err := newToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.AddCookie(&http.Cookie{Name: cookieName, Value: token})
+	router.ServeHTTP(httptest.NewRecorder(), request)
+	stages := monitor.Snapshot().Stages
+	if len(stages) != 1 || stages[0].Name != "auth.session" || stages[0].Count != 2 || stages[0].Errors != 1 {
+		t.Fatalf("预期一次匿名检查和一次会话查询失败，实际阶段 %v", stages)
+	}
 }
 
 func TestRegisterLoginAndLogout(t *testing.T) {

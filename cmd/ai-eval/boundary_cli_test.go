@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -196,23 +195,14 @@ func runBoundaryCLIReport(t *testing.T, binary, suite, name string, cases []agen
 		model.changeID = cases[wrong].ID
 		model.result = "正确"
 	}
+	if malformed >= 0 {
+		model.invalidID = cases[malformed].ID
+	}
 	models := map[string]*harnessModel{name: model}
 	count := new(atomic.Int32)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		index := int(count.Add(1)) - 1
-		if index != malformed {
-			replayHarnessModel(t, w, r, cases, models)
-			return
-		}
-		// 先走既有请求校验，再模拟判定 JSON 不完整的普通故障。
-		reply := httptest.NewRecorder()
-		replayHarnessModel(t, reply, r, cases, models)
-		if reply.Code != http.StatusOK {
-			w.WriteHeader(reply.Code)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = fmt.Fprint(w, `{"choices":[{"finish_reason":"stop","message":{"content":"{"}}]}`)
+		count.Add(1)
+		replayHarnessModel(t, w, r, cases, models)
 	}))
 	t.Cleanup(server.Close)
 
@@ -235,9 +225,24 @@ func runBoundaryCLIReport(t *testing.T, binary, suite, name string, cases []agen
 	if err != nil {
 		t.Fatal(err)
 	}
+	answered, reviews := len(cases), 0
+	for i, sample := range cases {
+		if i == malformed {
+			answered--
+			continue
+		}
+		if sample.Kind == "restore" && (sample.Expected == "正确" || i == wrong) {
+			reviews++
+		}
+	}
 	if report.Scope != scope || report.EvalSetHash != hash || report.Model != name || report.PromptVersion != agent.PromptVersion ||
-		report.Report.Total != len(cases) || len(report.Report.Items) != len(cases) || int(count.Load()) != len(cases) {
+		report.Report.Total != len(cases) || len(report.Report.Items) != len(cases) || int(count.Load()) != len(cases)+reviews ||
+		int(model.calls.Load()) != len(cases) || int(model.reviews.Load()) != reviews || model.reviewPending.Load() {
 		t.Fatalf("%s 的报告范围、版本或调用数不符，调用数=%d", suite, count.Load())
+	}
+	if report.Report.PromptTokens != harnessPromptTokens*answered+reviewPromptTokens*reviews ||
+		report.Report.CompletionTokens != harnessCompletionTokens*answered+reviewCompletionTokens*reviews {
+		t.Fatalf("%s 的首轮和复核 Token 合计不符：%d/%d", suite, report.Report.PromptTokens, report.Report.CompletionTokens)
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {

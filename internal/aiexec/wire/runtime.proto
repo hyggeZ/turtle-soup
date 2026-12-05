@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package turtle_soup.ai.v1;
+
+option go_package = "turtle-soup/internal/aiexec/wire";
+
+// 运行时只执行模型请求。权限、预算和业务判定交给调用方。
+service ModelRuntime {
+  rpc Complete(CompleteRequest) returns (CompleteResponse);
+}
+
+message CompleteRequest {
+  string prompt = 1;
+  bytes input_json = 2;
+  uint32 max_tokens = 3;
+}
+
+message CompleteResponse {
+  string content = 1;
+  string model = 2;
+  uint32 prompt_tokens = 3;
+  uint32 completion_tokens = 4;
+  double latency_ms = 5;
+}

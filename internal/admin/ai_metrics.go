@@ -7,14 +7,15 @@ import (
 )
 
 type aiMetric struct {
-	Model         string  `json:"model"`
-	PromptVersion string  `json:"promptVersion"`
-	Calls         int64   `json:"calls"`
-	Successes     int64   `json:"successes"`
-	InvalidOutput int64   `json:"invalidOutput"`
-	OtherErrors   int64   `json:"otherErrors"`
-	AvgMS         float64 `json:"avgMs"`
-	P95MS         float64 `json:"p95Ms"`
+	Model          string  `json:"model"`
+	PromptVersion  string  `json:"promptVersion"`
+	Calls          int64   `json:"calls"`
+	Successes      int64   `json:"successes"`
+	Clarifications int64   `json:"clarifications"`
+	InvalidOutput  int64   `json:"invalidOutput"`
+	OtherErrors    int64   `json:"otherErrors"`
+	AvgMS          float64 `json:"avgMs"`
+	P95MS          float64 `json:"p95Ms"`
 }
 
 // 耗时覆盖读取对局历史、模型请求和判定校验，不包含结果落库。
@@ -26,8 +27,9 @@ func (h *Handler) aiMetrics(c *gin.Context) {
 	rows, err := h.db.Query(c.Request.Context(), `
 		SELECT model,prompt_version,COUNT(*),
 			COUNT(*) FILTER (WHERE success),
+			COUNT(*) FILTER (WHERE error_kind='clarification'),
 			COUNT(*) FILTER (WHERE error_kind='invalid_output'),
-			COUNT(*) FILTER (WHERE NOT success AND error_kind<>'invalid_output'),
+			COUNT(*) FILTER (WHERE NOT success AND error_kind NOT IN ('invalid_output','clarification')),
 			AVG(latency_ms),
 			percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)
 		FROM ai_attempts WHERE created_at >= NOW()-INTERVAL '7 days'
@@ -41,7 +43,7 @@ func (h *Handler) aiMetrics(c *gin.Context) {
 	for rows.Next() {
 		var item aiMetric
 		if err := rows.Scan(&item.Model, &item.PromptVersion, &item.Calls,
-			&item.Successes, &item.InvalidOutput, &item.OtherErrors, &item.AvgMS, &item.P95MS); err != nil {
+			&item.Successes, &item.Clarifications, &item.InvalidOutput, &item.OtherErrors, &item.AvgMS, &item.P95MS); err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "读取模型指标失败"})
 			return
 		}

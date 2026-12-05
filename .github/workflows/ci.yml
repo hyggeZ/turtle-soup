@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   go:
-    name: Go 与 PostgreSQL
+    name: Go 与中间件集成
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     services:
@@ -27,6 +27,28 @@ jobs:
           --health-interval 3s
           --health-timeout 3s
           --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 3s
+          --health-timeout 2s
+          --health-retries 20
+      rabbitmq:
+        image: rabbitmq:4-management
+        env:
+          RABBITMQ_DEFAULT_USER: turtle_ci
+          RABBITMQ_DEFAULT_PASS: turtle_ci
+          RABBITMQ_DEFAULT_VHOST: turtle_ci
+        ports:
+          - 5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_running"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,10 +57,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: go.sum
-      - name: Go 测试和数据库集成验证
+      - name: Go 测试和中间件集成验证
         # 包之间串行，避免共用数据库的迁移锁相互影响。
         env:
           TEST_DATABASE_URL: postgres://turtle_ci:turtle_ci@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/turtle_ci?sslmode=disable
+          TEST_REDIS_ADDR: 127.0.0.1:${{ job.services.redis.ports['6379'] }}
+          TEST_RABBITMQ_URL: amqp://turtle_ci:turtle_ci@127.0.0.1:${{ job.services.rabbitmq.ports['5672'] }}/turtle_ci
         run: |
           export SNAPSHOT_CONTRACT_OUTPUT="$RUNNER_TEMP/snapshot-contract-results.json"
           go test -mod=readonly -count=1 -p=1 ./...
@@ -82,9 +106,17 @@ jobs:
       - run: npm run build
 
   e2e:
-    name: 浏览器端到端
+    name: 浏览器端到端（${{ matrix.mode }}）
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: single
+            split: '0'
+          - mode: split
+            split: '1'
     services:
       postgres:
         image: postgres:16-alpine
@@ -122,16 +154,19 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps --only-shell chromium
+      - name: 校验分阶段压测统计
+        run: node --test e2e/performance.test.js
       - name: 回归玩家和管理员操作
         working-directory: e2e
         env:
           E2E_DATABASE_URL: postgres://turtle_e2e:turtle_e2e@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/turtle_e2e?sslmode=disable
+          E2E_AI_RUNTIME: ${{ matrix.split }}
         run: npm test
       - name: 保留失败时的浏览器追踪
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: browser-traces
+          name: browser-traces-${{ matrix.mode }}
           path: e2e/test-results/
           if-no-files-found: ignore
           retention-days: 5

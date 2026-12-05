@@ -48,8 +48,15 @@ func (h *Handler) Register(router *gin.Engine) {
 
 // CurrentUser 读取请求中的会话，供其他业务模块判断登录状态。
 func (h *Handler) CurrentUser(ctx *gin.Context) (User, error) {
-	defer telemetry.Begin(ctx.Request.Context(), "auth.session")()
-	return h.SessionUser(ctx.Request.Context(), ctx.Request)
+	stage, end := telemetry.StartStage(ctx.Request.Context(), "auth.session")
+	user, err := h.SessionUser(stage, ctx.Request)
+	// 匿名访问和过期会话是正常结果，只有查询失败才计为阶段错误。
+	if errors.Is(err, ErrNotFound) {
+		end(nil)
+	} else {
+		end(err)
+	}
+	return user, err
 }
 
 // SessionUser 供长连接在握手后重新核验 Cookie；不会向已升级的连接写 HTTP 响应。

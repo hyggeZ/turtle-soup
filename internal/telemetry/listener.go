@@ -1,32 +1,31 @@
-package main
+package telemetry
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
 	"net/netip"
 	"strings"
 	"time"
-
-	"turtle-soup/internal/telemetry"
 )
 
-// 指标监听在独立回环端口，业务路由和代理不转发这个接口。
-func startMetrics(raw string) (*telemetry.Metrics, *http.Server, error) {
+// StartMetrics 只在独立环回端口提供抓取接口。
+func StartMetrics(env, raw string) (*Metrics, *http.Server, error) {
 	addr := strings.TrimSpace(raw)
 	if addr == "" {
 		return nil, nil, nil
 	}
 	local, err := netip.ParseAddrPort(addr)
 	if err != nil || !local.Addr().IsLoopback() {
-		return nil, nil, errors.New("METRICS_ADDR 必须是回环 IP 和端口")
+		return nil, nil, fmt.Errorf("%s 必须是回环 IP 和端口", env)
 	}
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
 		return nil, nil, err
 	}
-	metrics := telemetry.NewMetrics()
+	metrics := newMetrics(true)
 	mux := http.NewServeMux()
 	mux.Handle("GET /metrics", metrics.Handler())
 	server := &http.Server{

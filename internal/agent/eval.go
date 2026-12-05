@@ -129,6 +129,8 @@ func distribution(values []float64) MetricDistribution {
 
 func evalError(err error) string {
 	switch {
+	case errors.Is(err, ErrClarify):
+		return "clarification"
 	case errors.Is(err, ErrInvalidOutput):
 		return "invalid_output"
 	case errors.Is(err, ErrUnavailable):

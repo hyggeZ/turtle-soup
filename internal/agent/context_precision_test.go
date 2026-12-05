@@ -141,15 +141,14 @@ func TestContextPrecision(t *testing.T) {
 			baseline.add(nil, sample.EarlyRounds, len(base))
 			current.add(picked, sample.EarlyRounds, len(data))
 			t.Logf("标注轮次=%v 选中轮次=%v 历史JSON字节=%d→%d", sample.EarlyRounds, picked, len(base), len(data))
-			if sample.ID != "early_alias_without_quotes_yes" && !slices.Equal(picked, sample.EarlyRounds) {
+			if !slices.Equal(picked, sample.EarlyRounds) {
 				t.Error("本样例选入的旧证据与人工标注不一致")
 			}
 		})
 	}
 	baseline.log(t, "最近24轮")
 	current.log(t, "现行检索")
-	// 当前有一个无引号代号未命中。允许后续补齐，但其余样例不得丢证据或引入无关原文。
-	if current.marked != 10 || current.withoutEvidence != 7 || current.relevant < 9 ||
+	if current.marked != 10 || current.withoutEvidence != 7 || current.relevant != 10 ||
 		current.picked != current.relevant || current.falseRetrieval != 0 {
 		t.Fatalf("旧证据检索回归：%+v", current)
 	}
@@ -174,6 +173,17 @@ func BenchmarkContextPrecision(b *testing.B) {
 		for b.Loop() {
 			sample := fixture.Cases[i%len(fixture.Cases)]
 			if _, _, err := contextHistory(fixture.Histories[sample.History], sample.Input); err != nil {
+				b.Fatal(err)
+			}
+			i++
+		}
+	})
+	b.Run("FullGame", func(b *testing.B) {
+		b.ReportAllocs()
+		i := 0
+		for b.Loop() {
+			sample := fixture.Cases[i%len(fixture.Cases)]
+			if _, _, err := EncodeHistoryForEvaluation(fixture.Histories[sample.History], sample.Input, ContextFull); err != nil {
 				b.Fatal(err)
 			}
 			i++

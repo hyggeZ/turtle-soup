@@ -28,6 +28,8 @@ if [ ! -f "$password_dir/admin-password" ]; then
 fi
 
 sudo install -m 0644 "$script_dir/turtle-soup.service" /etc/systemd/system/turtle-soup.service
+# 安装执行器单位供后续启用，默认只启动主站。
+sudo install -m 0644 "$script_dir/turtle-soup-ai-runtime.service" /etc/systemd/system/turtle-soup-ai-runtime.service
 sudo install -m 0644 "$script_dir/turtle-soup.nginx.conf" /etc/nginx/sites-available/turtle-soup-private
 sudo ln -sfn /etc/nginx/sites-available/turtle-soup-private /etc/nginx/sites-enabled/turtle-soup-private
 sudo nginx -t

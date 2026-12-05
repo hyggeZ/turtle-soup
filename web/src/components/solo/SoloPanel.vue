@@ -162,6 +162,11 @@ async function execute(entry) {
     await loadGames()
   } catch (cause) {
     if (version !== actionVersion || props.user?.id !== userId) return
+    if (cause.code === 'AI_CLARIFY') {
+      clearRetry(entry.gameId, userId)
+      error.value = cause.message
+      return
+    }
     const rejected = cause.status >= 400 && cause.status < 500 &&
       cause.status !== 408 && cause.message !== '上一条操作仍在处理'
     // 明确拒绝的操作没有生效，解除锁定；处理中的操作和网络超时沿用原 ID。

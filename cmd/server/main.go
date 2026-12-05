@@ -19,6 +19,10 @@ import (
 	"turtle-soup/internal/admin"
 	"turtle-soup/internal/agent"
 	"turtle-soup/internal/forum"
+	"turtle-soup/internal/observability"
+	"turtle-soup/internal/profiling"
+	"turtle-soup/internal/puzzleqa"
+	"turtle-soup/internal/qaqueue"
 	"turtle-soup/internal/room"
 	"turtle-soup/internal/telemetry"
 	"turtle-soup/migrations"
@@ -41,6 +45,18 @@ func main() {
 		log.Fatal("初始化日志失败: ", err)
 	}
 	defer monitor.Close()
+	tracer, shutdownTrace, err := observability.OpenTracer("turtle-soup-server")
+	if err != nil {
+		log.Fatal("初始化链路追踪失败: ", err)
+	}
+	monitor.SetTracer(tracer)
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		if err := shutdownTrace(ctx); err != nil {
+			log.Print("停止链路追踪失败: ", err)
+		}
+	}()
 	config, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		log.Fatal("数据库配置无效: ", err)
@@ -67,13 +83,20 @@ func main() {
 	}
 	stopRecover()
 
-	metrics, metricsServer, err := startMetrics(os.Getenv("METRICS_ADDR"))
+	metrics, metricsServer, err := telemetry.StartMetrics("METRICS_ADDR", os.Getenv("METRICS_ADDR"))
 	if err != nil {
 		log.Fatal("初始化监控端口失败: ", err)
 	}
 	if metricsServer != nil {
 		defer metricsServer.Close()
 		monitor.SetMetrics(metrics)
+	}
+	profile, err := profiling.Start("PPROF_ADDR", os.Getenv("PPROF_ADDR"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	if profile != nil {
+		defer profile.Close()
 	}
 	router := newRouter(monitor)
 	registerReadiness(router, db.Ping)
@@ -90,14 +113,57 @@ func main() {
 	auth := account.NewHandler(account.NewPGStore(db), os.Getenv("COOKIE_SECURE") == "true")
 	auth.Register(router)
 	rooms := room.NewHandler(db, auth)
-	forumHandler := forum.NewHandler(forum.NewStore(db), auth)
+	forumStore := forum.NewStore(db)
+	cache, err := openRedis(os.Getenv("REDIS_URL"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	if cache != nil {
+		defer cache.Close()
+		cacheCtx, stopCache := context.WithTimeout(context.Background(), 2*time.Second)
+		err := forumStore.EnablePublicFeedCache(cacheCtx, cache)
+		stopCache()
+		if err != nil {
+			log.Print("启用题库缓存失败，直接从 PostgreSQL 读取")
+		}
+	}
+	forumHandler := forum.NewHandler(forumStore, auth)
 	forumHandler.SetRoomNotifier(rooms.NotifyRoom)
 	forumHandler.Register(router)
 	admins := admin.NewHandler(db, auth, monitor)
 	admins.SetRoomNotifier(rooms.NotifyRoom)
 	admins.Register(router)
 	rooms.Register(router)
-	agent.NewHandler(agent.NewStore(db), auth, agent.NewQwenFromEnv()).Register(router)
+	model, closeAI, err := newAIModel()
+	if err != nil {
+		log.Fatal("AI 执行配置无效：", err)
+	}
+	defer closeAI()
+	agent.NewHandler(agent.NewStore(db), auth, model).Register(router)
+	reviewer := puzzleqa.NewQwen(model)
+	qa := puzzleqa.NewHandler(auth, reviewer, db)
+	qa.Register(router)
+	jobs := puzzleqa.NewJobs(db)
+	stopCleanup := jobs.StartCleanup(context.Background())
+	defer stopCleanup()
+	if endpoint := strings.TrimSpace(os.Getenv("RABBITMQ_URL")); endpoint != "" {
+		var observe observability.PhaseSink
+		if metrics != nil {
+			observe = metrics.ObservePhase
+		}
+		wake := make(chan struct{}, 1)
+		stop, err := qaqueue.Start(context.Background(), endpoint, jobs, qa.QueueReviewer(), tracer, observe, wake)
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer stop()
+		qa.RegisterJobs(router, jobs, func() {
+			select {
+			case wake <- struct{}{}:
+			default:
+			}
+		})
+	}
 	server := newHTTPServer(router)
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)

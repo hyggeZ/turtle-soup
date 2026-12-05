@@ -22,11 +22,21 @@ import (
 
 const harnessKey = "offline-quality-fixture-key"
 
+const (
+	harnessPromptTokens     = 12
+	harnessCompletionTokens = 2
+	reviewPromptTokens      = 5
+	reviewCompletionTokens  = 3
+)
+
 type harnessModel struct {
 	name, changeID, result, issue string
+	invalidID                     string
 	fail                          bool
 	falseCorrect, correctRestores int
 	calls                         atomic.Int32
+	reviews                       atomic.Int32
+	reviewPending                 atomic.Bool
 }
 
 type harnessComparison struct {
@@ -105,10 +115,11 @@ func TestAIEvalCLIQualityGate(t *testing.T) {
 			checkHarnessScore(t, compared.Candidate, report, candidate)
 		})
 	}
-	if got, want := int(requests.Load()), len(models)*len(cases); got != want {
+	const reviews = 20 // 五份各有 4 条正确还原，误通关多一条，漏判少一条。
+	if got, want := int(requests.Load()), len(models)*len(cases)+reviews; got != want {
 		t.Fatalf("本地模型调用 %d 次，期望 %d 次", got, want)
 	}
-	t.Logf("5 份完整报告，120 次本地模型请求；4 次比较新增模型请求 0 次；3 类退化均被拒绝")
+	t.Logf("5 份完整报告，%d 次本地模型请求，其中 %d 次通关复核；4 次比较新增请求 0 次；3 类退化均被拒绝", requests.Load(), reviews)
 }
 
 func replayHarnessModel(t *testing.T, w http.ResponseWriter, r *http.Request, cases []agent.EvalCase, models map[string]*harnessModel) {
@@ -133,29 +144,70 @@ func replayHarnessModel(t *testing.T, w http.ResponseWriter, r *http.Request, ca
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	index := int(model.calls.Add(1)) - 1
-	var input struct {
-		Soup  agent.Soup `json:"soup"`
-		Input string     `json:"input"`
-	}
-	if index >= len(cases) || json.Unmarshal([]byte(request.Messages[1].Content), &input) != nil ||
-		input.Soup != cases[index].Soup || input.Input != cases[index].Input {
-		t.Errorf("模型 %s 的第 %d 条请求与独立验证集不符", model.name, index+1)
+	review := strings.Contains(request.Messages[0].Content, "独立核对")
+	sample, ok := harnessModelSample(t, model, cases, review)
+	if !ok {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	sample := cases[index]
-	result := sample.Expected
-	if sample.ID == model.changeID {
-		if model.fail {
-			w.WriteHeader(http.StatusServiceUnavailable)
-			return
-		}
-		result = model.result
+	var input struct {
+		Soup    agent.Soup      `json:"soup"`
+		Input   string          `json:"input"`
+		History json.RawMessage `json:"history"`
 	}
-	decision := fmt.Sprintf(`{"result":%q}`, result)
+	if json.Unmarshal([]byte(request.Messages[1].Content), &input) != nil || input.Soup != sample.Soup ||
+		input.Input != sample.Input || (len(input.History) == 0) != review {
+		t.Errorf("模型 %s 的样例 %s 请求不符（复核=%v）", model.name, sample.ID, review)
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	if sample.ID == model.changeID && model.fail {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		return
+	}
+	decision := fmt.Sprintf(`{"result":%q}`, model.resultFor(sample))
+	promptTokens, completionTokens := harnessPromptTokens, harnessCompletionTokens
+	switch {
+	case review:
+		// 旧题没有事实卡，复核必须连续引用本条玩家还原中的原文。
+		literal := []rune(strings.TrimSpace(sample.Input))
+		decision = fmt.Sprintf(`{"result":"正确","quote":%q}`, string(literal[:min(len(literal), 32)]))
+		promptTokens, completionTokens = reviewPromptTokens, reviewCompletionTokens
+	case sample.ID == model.invalidID:
+		decision = "{"
+	case sample.Kind == "restore" && model.resultFor(sample) == "正确":
+		model.reviewPending.Store(true)
+	}
 	w.Header().Set("Content-Type", "application/json")
-	_, _ = fmt.Fprintf(w, `{"model":%q,"choices":[{"finish_reason":"stop","message":{"content":%q}}],"usage":{"prompt_tokens":12,"completion_tokens":2}}`, model.name, decision)
+	_, _ = fmt.Fprintf(w, `{"model":%q,"choices":[{"finish_reason":"stop","message":{"content":%q}}],"usage":{"prompt_tokens":%d,"completion_tokens":%d}}`, model.name, decision, promptTokens, completionTokens)
+}
+
+func harnessModelSample(t *testing.T, model *harnessModel, cases []agent.EvalCase, review bool) (agent.EvalCase, bool) {
+	t.Helper()
+	pending := model.reviewPending.Swap(false)
+	if pending != review {
+		t.Errorf("模型 %s 第二阶段调用不符：需要复核=%v，收到复核=%v", model.name, pending, review)
+		return agent.EvalCase{}, false
+	}
+	var index int
+	if review {
+		model.reviews.Add(1)
+		index = int(model.calls.Load()) - 1
+	} else {
+		index = int(model.calls.Add(1)) - 1
+	}
+	if index < 0 || index >= len(cases) {
+		t.Errorf("模型 %s 收到范围外的请求：第 %d 条", model.name, index+1)
+		return agent.EvalCase{}, false
+	}
+	return cases[index], true
+}
+
+func (m *harnessModel) resultFor(sample agent.EvalCase) string {
+	if sample.ID == m.changeID {
+		return m.result
+	}
+	return sample.Expected
 }
 
 func runHarnessReport(t *testing.T, binary, url, dir string, model *harnessModel, scope evalScope, cases []agent.EvalCase) (string, output) {
@@ -174,7 +226,8 @@ func runHarnessReport(t *testing.T, binary, url, dir string, model *harnessModel
 		t.Fatal(err)
 	}
 	if report.Scope != scope || report.EvalSetHash != scope.SelectedHash || report.Model != model.name || report.PromptVersion != agent.PromptVersion ||
-		report.Report.Total != len(cases) || len(report.Report.Items) != len(cases) || int(model.calls.Load()) != len(cases) {
+		report.Report.Total != len(cases) || len(report.Report.Items) != len(cases) || int(model.calls.Load()) != len(cases) ||
+		int(model.reviews.Load()) != model.correctRestores+model.falseCorrect || model.reviewPending.Load() {
 		t.Fatalf("报告版本、范围或样例数量错误：模型 %s，提示词 %s，范围 %+v", report.Model, report.PromptVersion, report.Scope)
 	}
 	if bytes.Contains(data, []byte(harnessKey)) {
@@ -228,9 +281,11 @@ func checkHarnessScore(t *testing.T, score evalScore, report output, model *harn
 		answered--
 		failures++
 	}
+	reviews := model.correctRestores + model.falseCorrect
 	if score.Model != model.name || score.PromptVersion != agent.PromptVersion || score.Correct != correct || score.Errors != failures ||
 		score.FalseCorrect != model.falseCorrect || score.CorrectRestores != model.correctRestores ||
-		score.PromptTokens != 12*answered || score.CompletionTokens != 2*answered {
+		score.PromptTokens != harnessPromptTokens*answered+reviewPromptTokens*reviews ||
+		score.CompletionTokens != harnessCompletionTokens*answered+reviewCompletionTokens*reviews {
 		t.Fatalf("比较报告统计不符：模型 %s，正确 %d，调用失败 %d，误通关 %d，正确还原 %d，Token %d/%d",
 			score.Model, score.Correct, score.Errors, score.FalseCorrect, score.CorrectRestores, score.PromptTokens, score.CompletionTokens)
 	}

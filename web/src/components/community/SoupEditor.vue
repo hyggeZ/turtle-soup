@@ -1,14 +1,23 @@
 <script setup>
 // 发布与编辑共用表单，编辑时保存打开草稿所用的版本。
-import { nextTick, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
 import { request, send } from '../../api'
 import ConfirmDialog from '../shared/ConfirmDialog.vue'
+import SoupDraftQA from './SoupDraftQA.vue'
+import SoupTruthEditor from './SoupTruthEditor.vue'
+import { copyTruth, prepareTruth, truthProblem } from './soupDraft'
 import { usePublishCooldown } from './usePublishCooldown'
 
 const props = defineProps({ editId: { type: Number, default: 0 }, userId: { type: Number, required: true } })
 const emit = defineEmits(['created', 'saved', 'cancel'])
 const { seconds, blocked, remember } = usePublishCooldown('soup', () => props.userId)
-const form = reactive({ title: '', surface: '', answer: '', genre: '本格', difficulty: 3, horror: 0 })
+function emptyForm() {
+  return { title: '', surface: '', answer: '', genre: '本格', difficulty: 3, horror: 0, truth: copyTruth() }
+}
+
+const form = reactive(emptyForm())
+const draft = computed(() => ({ ...form, truth: prepareTruth(form.truth) }))
+const problem = computed(() => truthProblem(draft.value.truth))
 const titleInput = ref(null)
 const error = ref('')
 const busy = ref(false)
@@ -33,6 +42,7 @@ function applySoup(soup) {
   Object.assign(form, {
     title: soup.title, surface: soup.surface, answer: soup.answer,
     genre: soup.genre, difficulty: soup.difficulty, horror: soup.horror,
+    truth: copyTruth(soup.truth),
   })
   version.value = soup.version
 }
@@ -40,7 +50,7 @@ function applySoup(soup) {
 async function load() {
   const key = ++loadKey
   const id = props.editId
-  Object.assign(form, { title: '', surface: '', answer: '', genre: '本格', difficulty: 3, horror: 0 })
+  Object.assign(form, emptyForm())
   version.value = 0
   busy.value = false
   conflict.value = false
@@ -69,12 +79,16 @@ async function submit() {
   const id = props.editId
   const userId = props.userId
   if (busy.value || loading.value || !ready.value || conflict.value || (!id && blocked(userId))) return
+  if (problem.value) {
+    error.value = problem.value
+    return
+  }
   const key = loadKey
   busy.value = true
   error.value = ''
   try {
     const path = id ? `/api/soups/${id}` : '/api/soups'
-    const body = id ? { ...form, version: version.value } : form
+    const body = id ? { ...draft.value, version: version.value } : draft.value
     const result = await send(path, id ? 'PATCH' : 'POST', body)
     if (key === loadKey) emit(id ? 'saved' : 'created', result.id)
   } catch (cause) {
@@ -141,6 +155,8 @@ onUnmounted(() => { loadKey++ })
             <p class="game-setting-help">标题、汤面与汤底均为必填。</p>
           </aside>
         </div>
+        <SoupTruthEditor v-model="form.truth" />
+        <SoupDraftQA :draft="draft" :problem="problem" />
         <div v-if="conflict" class="editor-conflict">
           <p class="game-feed-error" role="alert">题目已被更新，当前草稿已保留。</p>
           <button type="button" class="game-stamp game-stamp--paper game-stamp--small" :disabled="loadingLatest" @click="viewLatest">
@@ -154,6 +170,15 @@ onUnmounted(() => { loadKey++ })
               <dt>汤面</dt><dd>{{ latest.surface }}</dd>
               <dt>汤底</dt><dd>{{ latest.answer }}</dd>
               <dt>题目设置</dt><dd>{{ latest.genre }} · 难度 {{ latest.difficulty }} · 恐怖程度 {{ latest.horror }}</dd>
+              <dt>主持判定依据</dt>
+              <dd v-if="latest.truth?.facts?.length">
+                <ul><li v-for="(fact, index) in latest.truth.facts" :key="index">{{ fact.required ? '必须还原' : '补充事实' }} · {{ fact.text }}</li></ul>
+              </dd>
+              <dd v-else>未填写</dd>
+              <template v-if="latest.truth?.alternatives?.length">
+                <dt>等价表述</dt>
+                <dd><ul><li v-for="(text, index) in latest.truth.alternatives" :key="index">{{ text }}</li></ul></dd>
+              </template>
             </dl>
             <button type="button" class="game-stamp game-stamp--paper game-stamp--small" @click="confirmReplace = true">用最新版本替换草稿</button>
           </section>

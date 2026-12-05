@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { expect, test as base } from '@playwright/test'
-import { modelQuestion } from './qwen.js'
+import { clarifyQuestion, illnessFact, lockFact, modelQuestion, modelRestore, qaSuggestion } from './qwen.js'
 
 const playerPassword = 'only-local-e2e-2026'
 
@@ -81,13 +81,17 @@ function memberStatus(page, username, status) {
 }
 
 test('注册、发题与编辑、多人重连、AI 主持和后台审核', async ({ actors }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(75_000)
   const { author, player, solo, admin } = actors
   const id = randomBytes(5).toString('hex')
   const names = { author: `e2e_host_${id}`, player: `e2e_guest_${id}`, solo: `e2e_solo_${id}` }
   const title = `上锁的房间 ${id}`
   const surface = '门从里面锁着。倒在房内的人没有把钥匙交给任何人。'
-  const answer = `汤底 ${id}：死者自己锁了门，随后因旧病发作倒地。`
+  const answer = `汤底 ${id}：${modelRestore}`
+  const truth = {
+    facts: [{ text: lockFact, required: true }, { text: illnessFact, required: true }],
+    alternatives: ['房内的人自己锁门，之后因原有疾病发作倒下。'],
+  }
   const firstQuestion = '除了死者，当时屋里还有别人吗？'
   const nextQuestion = '钥匙还在屋里吗？'
   const adminPassword = process.env.E2E_ADMIN_PASSWORD
@@ -99,25 +103,67 @@ test('注册、发题与编辑、多人重连、AI 主持和后台审核', async
     await registerAndLogin(solo, names.solo)
   })
 
-  await test.step('发布题目并验证其他玩家读不到汤底', async () => {
+  await test.step('作者维护判定依据、检查草稿，再主动发布题目', async () => {
     await author.getByRole('button', { name: '发布题目', exact: true }).click()
     await author.getByLabel('标题').fill(title)
     await author.getByLabel('汤面').fill(surface)
     await author.getByLabel('汤底').fill(answer)
-    await author.getByRole('button', { name: '发布题目', exact: true }).click()
+    for (let i = 0; i < truth.facts.length; i++) {
+      const fact = truth.facts[i]
+      await author.getByRole('button', { name: '添加事实' }).click()
+      await author.getByLabel(`事实 ${i + 1}`, { exact: true }).fill(fact.text)
+      await expect(author.getByRole('checkbox', { name: `事实 ${i + 1} 必须还原` })).toBeChecked()
+    }
+    await author.getByRole('button', { name: '添加等价表述' }).click()
+    await author.getByLabel('等价表述 1', { exact: true }).fill(truth.alternatives[0])
+    const [review] = await Promise.all([
+      author.waitForResponse(res => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/soups/qa'),
+      author.getByRole('button', { name: '检查草稿' }).click(),
+    ])
+    const queued = process.env.E2E_ASYNC_QA === '1'
+    expect(review.status()).toBe(queued ? 202 : 200)
+    expect(review.headers()['cache-control']).toBe('private, no-store')
+    expect(review.request().postDataJSON()).toMatchObject({ title, surface, answer, truth })
+    if (queued) {
+      expect(review.headers()['preference-applied']).toBe('respond-async')
+      const job = await review.json()
+      expect(job.id).toBeGreaterThan(0)
+      expect(job).not.toHaveProperty('draft')
+      const denied = await player.request.get(`/api/soups/qa/jobs/${job.id}`)
+      expect(denied.status()).toBe(404)
+    }
+    await expect(author.getByRole('region', { name: '检查结果' })).toContainText(qaSuggestion, { timeout: 15_000 })
+    await expect(author.getByLabel('汤底')).toHaveValue(answer)
+    expect((await (await player.request.get('/api/soups')).json()).map(soup => soup.title)).not.toContain(title)
+
+    const [publish] = await Promise.all([
+      author.waitForResponse(res => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/soups'),
+      author.getByRole('button', { name: '发布题目', exact: true }).click(),
+    ])
+    expect(publish.status()).toBe(201)
     await expect(author.getByRole('heading', { name: title })).toBeVisible()
     await expect(author.getByText('题目已发布', { exact: true })).toBeVisible()
+    const { id: soupId } = await publish.json()
+    const authorDetail = await author.request.get(`/api/soups/${soupId}`)
+    expect(authorDetail.headers()['cache-control']).toBe('private, no-store')
+    expect(await authorDetail.json()).toMatchObject({ title, answer, version: 1, truth })
+  })
 
+  await test.step('社区玩家可以读汤面，私有事实和汤底均不可见', async () => {
     await openCommunity(player)
     const [detail] = await Promise.all([
       player.waitForResponse(res => res.request().method() === 'GET' && /^\/api\/soups\/\d+$/.test(new URL(res.url()).pathname)),
       player.getByRole('button', { name: title, exact: true }).click(),
     ])
     expect(detail.ok(), '普通玩家应能读取汤面').toBe(true)
-    expect(JSON.stringify(await detail.json())).not.toContain(answer)
+    const publicSoup = await detail.json()
+    expect(publicSoup).not.toHaveProperty('answer')
+    expect(publicSoup).not.toHaveProperty('truth')
+    expect(publicSoup).not.toHaveProperty('version')
     await expect(player.getByRole('heading', { name: title })).toBeVisible()
     await expect(player.getByText(surface, { exact: true })).toBeVisible()
     await expect(player.getByText(answer, { exact: true })).toHaveCount(0)
+    await expect(player.getByText(lockFact, { exact: true })).toHaveCount(0)
   })
 
   await test.step('两个编辑页只保存一次，另一页保留冲突草稿', async () => {
@@ -135,6 +181,7 @@ test('注册、发题与编辑、多人重连、AI 主持和后台审核', async
       await author.getByRole('button', { name: '编辑题目' }).click()
       await twin.getByRole('button', { name: '编辑题目' }).click()
       await expect(author.getByLabel('汤面')).toHaveValue(surface)
+      await expect(author.getByLabel('事实 1', { exact: true })).toHaveValue(lockFact)
       await expect(twin.getByLabel('汤面')).toHaveValue(surface)
       await author.getByLabel('汤面').fill(updated)
       await twin.getByLabel('汤面').fill(draft)
@@ -143,7 +190,7 @@ test('注册、发题与编辑、多人重连、AI 主持和后台审核', async
         waitForEdit(author), author.getByRole('button', { name: '保存修改' }).click(),
       ])
       expect(saved.ok()).toBe(true)
-      expect((await saved.json()).version).toBe(2)
+      expect(await saved.json()).toMatchObject({ version: 2, truth })
       await expect(author.getByText('修改已保存', { exact: true })).toBeVisible()
 
       const [conflict] = await Promise.all([
@@ -214,15 +261,42 @@ test('注册、发题与编辑、多人重连、AI 主持和后台审核', async
     await expect(author.getByRole('region', { name: '对局记录' }).getByText(nextQuestion)).toBeVisible()
   })
 
-  await test.step('通过独立账号开启 AI 对局并收到约定的判定', async () => {
+  await test.step('单人提问可澄清，澄清文本保留在输入框且不记入对局', async () => {
     await solo.getByRole('button', { name: /^单人模式/ }).click()
     await chooseSoup(solo, title)
     await solo.getByRole('button', { name: /^开始推理/ }).click()
-    await solo.getByLabel('输入一个可以回答是、否或无关的问题').fill(modelQuestion)
+    const question = solo.getByLabel('输入一个可以回答是、否或无关的问题')
+    await question.fill(clarifyQuestion)
+    const [clarification] = await Promise.all([
+      solo.waitForResponse(res => res.request().method() === 'POST' && /^\/api\/ai\/solo\/\d+\/actions$/.test(new URL(res.url()).pathname)),
+      solo.getByRole('button', { name: /^提问/ }).click(),
+    ])
+    expect(clarification.status()).toBe(422)
+    expect(await clarification.json()).toMatchObject({ code: 'AI_CLARIFY' })
+    await expect(solo.getByRole('alert')).toHaveText('请把问题拆成一句可以用是或否回答的话')
+    await expect(question).toHaveValue(clarifyQuestion)
+    await expect(solo.getByText('还没有提问。', { exact: true })).toBeVisible()
+    const game = await solo.request.get(new URL(clarification.url()).pathname.replace(/\/actions$/, ''))
+    expect(await game.json()).toMatchObject({ status: 'active', events: [] })
+
+    await question.fill(modelQuestion)
     await solo.getByRole('button', { name: /^提问/ }).click()
     await expect(solo.getByText(/^本次判定：是 ·/)).toBeVisible()
     await expect(solo.getByText(modelQuestion, { exact: true })).toBeVisible()
     await expect(solo.getByText(answer, { exact: true })).toHaveCount(0)
+  })
+
+  await test.step('独立复核拦截缺少必需事实的通关，完整还原后才揭底', async () => {
+    const restore = solo.getByLabel('完整还原')
+    await restore.fill(lockFact)
+    await solo.getByRole('button', { name: /^提交还原/ }).click()
+    await expect(solo.getByText(/^本次判定：不完整 ·/)).toBeVisible()
+    await expect(solo.getByText(answer, { exact: true })).toHaveCount(0)
+
+    await restore.fill(modelRestore)
+    await solo.getByRole('button', { name: /^提交还原/ }).click()
+    await expect(solo.getByRole('heading', { name: '本局结束' })).toBeVisible()
+    await expect(solo.getByText(answer, { exact: true })).toBeVisible()
   })
 
   await test.step('后台审核、操作审计与社区可见性', async () => {

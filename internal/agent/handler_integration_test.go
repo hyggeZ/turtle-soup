@@ -54,7 +54,7 @@ func (d *testDecider) JudgeRestore(_ context.Context, _ Soup, _ []Exchange, rest
 	case "未知判定":
 		return Decision{Result: "也许", Model: "mock"}, nil
 	}
-	return Decision{Result: "正确", Model: "mock", PromptVersion: PromptVersion}, nil
+	return Decision{Result: "正确", Model: "mock", PromptVersion: PromptVersion, verified: true}, nil
 }
 
 // 真实数据库验收用户隔离、并发互斥、操作幂等和模型失败后的状态。

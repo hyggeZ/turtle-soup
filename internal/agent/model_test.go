@@ -9,7 +9,11 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"turtle-soup/internal/aiexec"
 )
+
+type chatRequest = aiexec.ChatRequest
 
 type mockHTTP struct {
 	respond func(*http.Request) *http.Response
@@ -76,6 +80,23 @@ func TestQwenRejectsUnsafeOutput(t *testing.T) {
 		if !errors.Is(err, ErrInvalidOutput) {
 			t.Fatalf("不安全输出未被拒绝：%q %v", content, err)
 		}
+	}
+}
+
+func TestQwenRejectsInvalidResponseEnvelope(t *testing.T) {
+	valid := "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{\\\"result\\\":\\\"是\\\"}\"}}]}"
+	for name, body := range map[string]string{
+		"多个响应对象": valid + "{}",
+		"超过响应上限": valid + strings.Repeat(" ", 64<<10),
+	} {
+		t.Run(name, func(t *testing.T) {
+			client := mockHTTP{respond: func(*http.Request) *http.Response { return modelResponse(body) }}
+			model := &Qwen{Key: "test-key", BaseURL: "https://example.test", Model: "qwen-plus", Client: client}
+			_, err := model.DecideQuestion(context.Background(), Soup{}, nil, "问题")
+			if !errors.Is(err, ErrInvalidOutput) {
+				t.Fatalf("异常响应未被拒绝：%v", err)
+			}
+		})
 	}
 }
 

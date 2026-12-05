@@ -38,6 +38,8 @@ func run(args []string, stdout io.Writer) error {
 			return runCompare(args[1:], stdout)
 		case "stability":
 			return runStability(args[1:], stdout)
+		case "host":
+			return runHost(args[1:], stdout)
 		}
 	}
 	flags := flag.NewFlagSet("ai-eval", flag.ContinueOnError)

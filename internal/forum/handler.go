@@ -12,6 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"turtle-soup/internal/account"
+	"turtle-soup/internal/puzzletruth"
 )
 
 type Handler struct {
@@ -163,7 +164,13 @@ func (h *Handler) list(ctx *gin.Context) {
 		}
 		cursor = &ListCursor{CreatedAt: created, ID: id}
 	}
-	items, err := h.store.ListAfter(ctx.Request.Context(), viewer, filter, 20, cursor)
+	var items []Soup
+	if viewer == 0 && cursor == nil && filter == (ListFilter{Horror: -1}) &&
+		ctx.Request.Header.Get("Cookie") == "" && ctx.Request.Header.Get("Authorization") == "" {
+		items, err = h.store.publicFeed(ctx.Request.Context())
+	} else {
+		items, err = h.store.ListAfter(ctx.Request.Context(), viewer, filter, publicFeedLimit, cursor)
+	}
 	if err != nil {
 		replyError(ctx, err)
 		return
@@ -188,20 +195,27 @@ func (h *Handler) get(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, item)
 }
 
-type soupInput struct {
-	Title      string `json:"title"`
-	Surface    string `json:"surface"`
-	Answer     string `json:"answer"`
-	Genre      string `json:"genre"`
-	Difficulty int    `json:"difficulty"`
-	Horror     int    `json:"horror"`
+// SoupDraft 是发布和编辑共用的请求，Truth 只对作者可见。
+type SoupDraft struct {
+	Title      string             `json:"title"`
+	Surface    string             `json:"surface"`
+	Answer     string             `json:"answer"`
+	Genre      string             `json:"genre"`
+	Difficulty int                `json:"difficulty"`
+	Horror     int                `json:"horror"`
+	Truth      *puzzletruth.Truth `json:"truth"`
 }
 
-func (input *soupInput) valid() bool {
+func (input *SoupDraft) valid() bool {
 	input.Title = strings.TrimSpace(input.Title)
 	input.Surface = strings.TrimSpace(input.Surface)
 	input.Answer = strings.TrimSpace(input.Answer)
 	input.Genre = strings.TrimSpace(input.Genre)
+	for _, text := range []string{input.Title, input.Surface, input.Answer} {
+		if strings.ContainsRune(text, 0) {
+			return false
+		}
+	}
 	return len([]rune(input.Title)) >= 2 && len([]rune(input.Title)) <= 80 &&
 		len([]rune(input.Surface)) >= 5 && len([]rune(input.Surface)) <= 2000 &&
 		len([]rune(input.Answer)) >= 5 && len([]rune(input.Answer)) <= 5000 &&
@@ -214,8 +228,8 @@ func (h *Handler) create(ctx *gin.Context) {
 	if !ok {
 		return
 	}
-	ctx.Request.Body = http.MaxBytesReader(ctx.Writer, ctx.Request.Body, 16<<10)
-	var input soupInput
+	ctx.Request.Body = http.MaxBytesReader(ctx.Writer, ctx.Request.Body, 64<<10)
+	var input SoupDraft
 	if ctx.ShouldBindJSON(&input) != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "请填写完整题目"})
 		return
@@ -224,7 +238,11 @@ func (h *Handler) create(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "请检查标题、汤面、汤底及分类评分"})
 		return
 	}
-	id, err := h.store.Create(ctx.Request.Context(), user, input.Title, input.Surface, input.Answer, input.Genre, input.Difficulty, input.Horror)
+	if err := input.Truth.Normalize(); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	id, err := h.store.Create(ctx.Request.Context(), user, input)
 	if err != nil {
 		replyError(ctx, err)
 		return
@@ -242,9 +260,9 @@ func (h *Handler) update(ctx *gin.Context) {
 	if !ok {
 		return
 	}
-	ctx.Request.Body = http.MaxBytesReader(ctx.Writer, ctx.Request.Body, 16<<10)
+	ctx.Request.Body = http.MaxBytesReader(ctx.Writer, ctx.Request.Body, 64<<10)
 	var input struct {
-		soupInput
+		SoupDraft
 		Version json.RawMessage `json:"version"`
 	}
 	if ctx.ShouldBindJSON(&input) != nil || !input.valid() {
@@ -260,7 +278,11 @@ func (h *Handler) update(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "题目版本必须是正整数"})
 		return
 	}
-	item, err := h.store.Update(ctx.Request.Context(), user, id, version, input.Title, input.Surface, input.Answer, input.Genre, input.Difficulty, input.Horror)
+	if err := input.Truth.Normalize(); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	item, err := h.store.Update(ctx.Request.Context(), user, id, version, input.SoupDraft)
 	if err != nil {
 		replyError(ctx, err)
 		return

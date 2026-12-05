@@ -6,9 +6,9 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"net/http"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -16,6 +16,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
+
+	"turtle-soup/internal/observability"
 )
 
 const maxFileBytes = 10 << 20
@@ -58,6 +62,7 @@ type Store struct {
 	records    []Record
 	writeError string
 	metrics    *Metrics
+	tracer     trace.Tracer
 }
 
 func NewStore(dir string) (*Store, error) {
@@ -82,6 +87,9 @@ func (s *Store) Close() error {
 // SetMetrics 在注册路由前设置可选的聚合指标。
 func (s *Store) SetMetrics(metrics *Metrics) { s.metrics = metrics }
 
+// SetTracer 在注册路由前设置可选的 OpenTelemetry 追踪器。
+func (s *Store) SetTracer(tracer trace.Tracer) { s.tracer = tracer }
+
 func newID() string {
 	data := make([]byte, 16)
 	if _, err := rand.Read(data); err != nil {
@@ -93,18 +101,33 @@ func newID() string {
 func (s *Store) Middleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		started := time.Now()
-		trace := &requestTrace{record: Record{TraceID: newID(), Time: started, Method: c.Request.Method, Spans: []Span{}}}
-		ctx := context.WithValue(c.Request.Context(), contextKey{}, trace)
+		ctx, root := s.startRequest(c, started)
+		id := ""
+		if root != nil {
+			id = root.SpanContext().TraceID().String()
+		} else {
+			id = newID()
+		}
+		current := &requestTrace{record: Record{TraceID: id, Time: started, Method: c.Request.Method, Spans: []Span{}}}
+		ctx = context.WithValue(ctx, contextKey{}, current)
+		ctx = observability.WithPhaseSink(ctx, func(name string, start, end time.Time, failed bool) {
+			addSpan(current, name, start, end, failed)
+		})
 		c.Request = c.Request.WithContext(ctx)
-		c.Header("X-Trace-ID", trace.record.TraceID)
+		c.Header("X-Trace-ID", id)
 		c.Next()
-		trace.mu.Lock()
-		trace.record.Route = c.FullPath()
-		trace.record.Status = c.Writer.Status()
-		elapsed := time.Since(started)
-		trace.record.DurationMS = ms(elapsed)
-		record := trace.record
-		trace.mu.Unlock()
+		ended := time.Now()
+		elapsed := ended.Sub(started)
+		current.mu.Lock()
+		current.record.Route = c.FullPath()
+		current.record.Status = c.Writer.Status()
+		current.record.DurationMS = ms(elapsed)
+		record := current.record
+		current.mu.Unlock()
+		if root != nil {
+			root.SetAttributes(attribute.Int("http.response.status_code", record.Status))
+			observability.Finish(root, record.Status >= http.StatusInternalServerError, trace.WithTimestamp(ended))
+		}
 		if record.Route == "" {
 			record.Route = "unmatched"
 		}
@@ -117,6 +140,9 @@ func (s *Store) Middleware() gin.HandlerFunc {
 func (s *Store) observeRequest(record Record, elapsed time.Duration) {
 	if s.metrics == nil {
 		return
+	}
+	if record.Status != 101 {
+		s.metrics.observeStages(record.Spans)
 	}
 	if strings.HasPrefix(record.Route, "/api/") {
 		s.metrics.observeAPI(record.Status, record.DBCount)
@@ -147,16 +173,8 @@ func startMS(trace *requestTrace, start time.Time) float64 {
 	return max(0, ms(start.Sub(trace.record.Time)))
 }
 
-func begin(ctx context.Context) (*requestTrace, time.Time) {
-	trace, _ := ctx.Value(contextKey{}).(*requestTrace)
-	if trace == nil {
-		return nil, time.Time{}
-	}
-	return trace, time.Now()
-}
-
-func addSpan(trace *requestTrace, name string, start time.Time, failed bool) {
-	duration := ms(time.Since(start))
+func addSpan(trace *requestTrace, name string, start, end time.Time, failed bool) {
+	duration := ms(end.Sub(start))
 	trace.mu.Lock()
 	trace.record.Spans = append(trace.record.Spans, Span{
 		Name: name, StartMS: startMS(trace, start), DurationMS: duration, Failed: failed,
@@ -169,24 +187,14 @@ func addSpan(trace *requestTrace, name string, start time.Time, failed bool) {
 
 // Begin 记录业务阶段；结束函数必须在该阶段返回时调用。
 func Begin(ctx context.Context, name string) func() {
-	trace, start := begin(ctx)
-	if trace == nil {
-		return func() {}
-	}
-	return func() {
-		addSpan(trace, name, start, false)
-	}
+	_, end := StartStage(ctx, name)
+	return func() { end(nil) }
 }
 
 // BeginResult 除耗时外，还标记业务阶段是否失败；错误内容不会写入日志。
 func BeginResult(ctx context.Context, name string) func(error) {
-	trace, start := begin(ctx)
-	if trace == nil {
-		return func(error) {}
-	}
-	return func(err error) {
-		addSpan(trace, name, start, err != nil)
-	}
+	_, end := StartStage(ctx, name)
+	return end
 }
 
 // 取连接阶段包括池内等待与连接检查，单独记录，避免混入 SQL 耗时。
@@ -194,16 +202,18 @@ func (s *Store) TraceAcquireStart(ctx context.Context, _ *pgxpool.Pool, _ pgxpoo
 	if ctx.Value(contextKey{}) == nil {
 		return ctx
 	}
-	return context.WithValue(ctx, acquireKey{}, time.Now())
+	ctx, stage := startTimer(ctx, "db.acquire")
+	return context.WithValue(ctx, acquireKey{}, stage)
 }
 
 func (s *Store) TraceAcquireEnd(ctx context.Context, _ *pgxpool.Pool, data pgxpool.TraceAcquireEndData) {
 	trace, _ := ctx.Value(contextKey{}).(*requestTrace)
-	start, ok := ctx.Value(acquireKey{}).(time.Time)
+	stage, ok := ctx.Value(acquireKey{}).(stageTimer)
 	if trace == nil || !ok {
 		return
 	}
-	addSpan(trace, "db.acquire", start, data.Err != nil)
+	end := stage.end(data.Err != nil)
+	addSpan(trace, "db.acquire", stage.start, end, data.Err != nil)
 }
 
 // 数据库追踪只记录耗时和错误标记，不记录 SQL、参数或用户资料。
@@ -211,12 +221,13 @@ func (s *Store) TraceQueryStart(ctx context.Context, _ *pgx.Conn, _ pgx.TraceQue
 	if ctx.Value(contextKey{}) == nil {
 		return ctx
 	}
-	return context.WithValue(ctx, queryKey{}, time.Now())
+	ctx, stage := startTimer(ctx, "db.query")
+	return context.WithValue(ctx, queryKey{}, stage)
 }
 
 func (s *Store) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryEndData) {
 	trace, _ := ctx.Value(contextKey{}).(*requestTrace)
-	start, ok := ctx.Value(queryKey{}).(time.Time)
+	stage, ok := ctx.Value(queryKey{}).(stageTimer)
 	if trace == nil || !ok {
 		return
 	}
@@ -224,12 +235,13 @@ func (s *Store) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.TraceQu
 	if data.Err != nil {
 		name = "db.error"
 	}
-	duration := ms(time.Since(start))
+	end := stage.end(data.Err != nil)
+	duration := ms(end.Sub(stage.start))
 	trace.mu.Lock()
 	trace.record.DBCount++
 	trace.record.DBMS += duration
 	trace.record.Spans = append(trace.record.Spans, Span{
-		Name: name, StartMS: startMS(trace, start), DurationMS: duration, Failed: data.Err != nil,
+		Name: name, StartMS: startMS(trace, stage.start), DurationMS: duration, Failed: data.Err != nil,
 	})
 	trace.mu.Unlock()
 }
@@ -273,66 +285,4 @@ func (s *Store) rotate() error {
 	}
 	s.file = file
 	return nil
-}
-
-type RouteStats struct {
-	Route  string  `json:"route"`
-	Count  int     `json:"count"`
-	Errors int     `json:"errors"`
-	AvgMS  float64 `json:"avgMs"`
-	P95MS  float64 `json:"p95Ms"`
-}
-
-type Snapshot struct {
-	LogBytes    int64        `json:"logBytes"`
-	MaxLogBytes int64        `json:"maxLogBytes"`
-	WriteError  string       `json:"writeError,omitempty"`
-	RecentCount int          `json:"recentCount"`
-	ErrorCount  int          `json:"errorCount"`
-	Connections int          `json:"connections"`
-	Routes      []RouteStats `json:"routes"`
-	Recent      []Record     `json:"recent"`
-}
-
-// Snapshot 只汇总最近 300 次请求；磁盘大小统计两个日志文件。
-func (s *Store) Snapshot() Snapshot {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	result := Snapshot{MaxLogBytes: 2 * maxFileBytes, WriteError: s.writeError, Routes: []RouteStats{}, Recent: []Record{}}
-	result.RecentCount = len(s.records)
-	for _, name := range []string{"requests.jsonl", "requests.previous.jsonl"} {
-		if info, err := os.Stat(filepath.Join(s.dir, name)); err == nil {
-			result.LogBytes += info.Size()
-		}
-	}
-	groups := map[string][]float64{}
-	errors := map[string]int{}
-	for i := len(s.records) - 1; i >= 0; i-- {
-		record := s.records[i]
-		if record.Status >= 400 {
-			result.ErrorCount++
-		}
-		if len(result.Recent) < 50 {
-			result.Recent = append(result.Recent, record)
-		}
-		if record.Status == 101 {
-			result.Connections++
-			continue
-		}
-		groups[record.Route] = append(groups[record.Route], record.DurationMS)
-		if record.Status >= 400 {
-			errors[record.Route]++
-		}
-	}
-	for route, times := range groups {
-		sort.Float64s(times)
-		total := 0.0
-		for _, value := range times {
-			total += value
-		}
-		index := (95*len(times)+99)/100 - 1
-		result.Routes = append(result.Routes, RouteStats{Route: route, Count: len(times), Errors: errors[route], AvgMS: total / float64(len(times)), P95MS: times[index]})
-	}
-	sort.Slice(result.Routes, func(i, j int) bool { return result.Routes[i].Count > result.Routes[j].Count })
-	return result
 }

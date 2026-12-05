@@ -10,6 +10,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
+	"turtle-soup/internal/puzzletruth"
 	"turtle-soup/internal/room"
 )
 
@@ -24,23 +26,24 @@ var ErrRoomBusy = errors.New("房间设置繁忙，请稍后重试删除")
 var errRetryDelete = errors.New("重试删除题目")
 
 type Soup struct {
-	ID         int64     `json:"id"`
-	AuthorID   int64     `json:"authorId"`
-	Author     string    `json:"author"`
-	Title      string    `json:"title"`
-	Surface    string    `json:"surface"`
-	Answer     string    `json:"answer,omitempty"`
-	Version    int64     `json:"version,omitempty"`
-	Genre      string    `json:"genre"`
-	Difficulty int       `json:"difficulty"`
-	Horror     int       `json:"horror"`
-	Likes      int       `json:"likes"`
-	Bookmarks  int       `json:"bookmarks"`
-	Comments   int       `json:"comments"`
-	Liked      bool      `json:"liked"`
-	Bookmarked bool      `json:"bookmarked"`
-	Hidden     bool      `json:"hidden"`
-	CreatedAt  time.Time `json:"createdAt"`
+	ID         int64              `json:"id"`
+	AuthorID   int64              `json:"authorId"`
+	Author     string             `json:"author"`
+	Title      string             `json:"title"`
+	Surface    string             `json:"surface"`
+	Answer     string             `json:"answer,omitempty"`
+	Version    int64              `json:"version,omitempty"`
+	Truth      *puzzletruth.Truth `json:"truth,omitempty"`
+	Genre      string             `json:"genre"`
+	Difficulty int                `json:"difficulty"`
+	Horror     int                `json:"horror"`
+	Likes      int                `json:"likes"`
+	Bookmarks  int                `json:"bookmarks"`
+	Comments   int                `json:"comments"`
+	Liked      bool               `json:"liked"`
+	Bookmarked bool               `json:"bookmarked"`
+	Hidden     bool               `json:"hidden"`
+	CreatedAt  time.Time          `json:"createdAt"`
 }
 
 type Comment struct {
@@ -62,7 +65,10 @@ type Profile struct {
 	Followed    bool   `json:"followed"`
 }
 
-type Store struct{ db *pgxpool.Pool }
+type Store struct {
+	db        *pgxpool.Pool
+	feedCache redis.UniversalClient
+}
 
 func NewStore(db *pgxpool.Pool) *Store { return &Store{db: db} }
 
@@ -92,7 +98,8 @@ const soupFields = `s.id, s.author_id, u.username, s.title, s.surface, s.genre,
 
 const soupDetailFields = soupFields + `,
 	CASE WHEN s.author_id=$1 THEN s.answer ELSE '' END,
-	CASE WHEN s.author_id=$1 THEN s.version ELSE 0 END`
+	CASE WHEN s.author_id=$1 THEN s.version ELSE 0 END,
+	CASE WHEN s.author_id=$1 THEN s.truth END`
 
 func scanSoup(row pgx.Row, detail bool) (Soup, error) {
 	var soup Soup
@@ -100,7 +107,7 @@ func scanSoup(row pgx.Row, detail bool) (Soup, error) {
 		&soup.Genre, &soup.Difficulty, &soup.Horror, &soup.CreatedAt,
 		&soup.Likes, &soup.Bookmarks, &soup.Comments, &soup.Liked, &soup.Bookmarked, &soup.Hidden}
 	if detail {
-		fields = append(fields, &soup.Answer, &soup.Version)
+		fields = append(fields, &soup.Answer, &soup.Version, &soup.Truth)
 	}
 	err := row.Scan(fields...)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -168,7 +175,7 @@ func (s *Store) Get(ctx context.Context, viewer, id int64) (Soup, error) {
 		WHERE s.id=$2 AND s.deleted_at IS NULL AND (s.hidden_at IS NULL OR s.author_id=$1)`, viewer, id), true)
 }
 
-func (s *Store) Create(ctx context.Context, author int64, title, surface, answer, genre string, difficulty, horror int) (int64, error) {
+func (s *Store) Create(ctx context.Context, author int64, input SoupDraft) (int64, error) {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return 0, err
@@ -187,8 +194,9 @@ func (s *Store) Create(ctx context.Context, author int64, title, surface, answer
 	}
 	var id int64
 	// 使用取得锁后的语句时间，与额度窗口的 statement_timestamp() 保持一致。
-	err = tx.QueryRow(ctx, `INSERT INTO soups(author_id,title,surface,answer,genre,difficulty,horror,created_at)
-		VALUES($1,$2,$3,$4,$5,$6,$7,statement_timestamp()) RETURNING id`, author, title, surface, answer, genre, difficulty, horror).Scan(&id)
+	err = tx.QueryRow(ctx, `INSERT INTO soups(author_id,title,surface,answer,genre,difficulty,horror,truth,created_at)
+		VALUES($1,$2,$3,$4,$5,$6,$7,COALESCE(NULLIF($8::jsonb,'null'::jsonb),'{}'::jsonb),statement_timestamp()) RETURNING id`,
+		author, input.Title, input.Surface, input.Answer, input.Genre, input.Difficulty, input.Horror, input.Truth).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
@@ -196,7 +204,7 @@ func (s *Store) Create(ctx context.Context, author int64, title, surface, answer
 }
 
 // Update 在已有题目行锁内检查权限、编辑版本和活跃对局。
-func (s *Store) Update(ctx context.Context, user, id, version int64, title, surface, answer, genre string, difficulty, horror int) (Soup, error) {
+func (s *Store) Update(ctx context.Context, user, id, version int64, input SoupDraft) (Soup, error) {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return Soup{}, err
@@ -230,8 +238,11 @@ func (s *Store) Update(ctx context.Context, user, id, version int64, title, surf
 	if active {
 		return Soup{}, ErrActiveGame
 	}
+	// 旧客户端省略判定依据时，只有谜底未改才沿用旧依据。
 	_, err = tx.Exec(ctx, `UPDATE soups SET title=$2,surface=$3,answer=$4,genre=$5,difficulty=$6,horror=$7,
-		updated_at=NOW(),version=version+1 WHERE id=$1`, id, title, surface, answer, genre, difficulty, horror)
+		truth=COALESCE(NULLIF($8::jsonb,'null'::jsonb), CASE WHEN answer=$4 AND surface=$3 THEN truth ELSE '{}'::jsonb END),
+		updated_at=NOW(),version=version+1 WHERE id=$1`,
+		id, input.Title, input.Surface, input.Answer, input.Genre, input.Difficulty, input.Horror, input.Truth)
 	if err != nil {
 		return Soup{}, err
 	}

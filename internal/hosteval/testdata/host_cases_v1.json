@@ -1,0 +1,467 @@
+{
+  "version": "v1",
+  "stories": [
+    {
+      "id": "evening-clock",
+      "soup": {
+        "title": "永远慢五分钟的钟",
+        "surface": "傍晚，修表师被请来修一只慢了五分钟的大厅钟。他走时，钟还是慢五分钟，值班员却向他道谢。",
+        "answer": "大厅钟并没有坏。值班员故意把钟拨慢五分钟，以提醒自己在预约时间前五分钟走到后门，接收一箱要立即冷藏的样品。修表师发现值班员误会了表盘刻度，在钟下贴了手写提醒，让值班员可以用准确的手表核对提醒。值班员道谢，是因为问题解决了，钟仍保持原样。",
+        "truth": {
+          "facts": [
+            {
+              "text": "大厅钟准确走时，慢五分钟是值班员故意拨的",
+              "required": true
+            },
+            {
+              "text": "值班员要提前走到后门接需要立即冷藏的样品",
+              "required": true
+            },
+            {
+              "text": "修表师贴了手写提醒，让值班员可以用手表核对",
+              "required": true
+            }
+          ],
+          "alternatives": [
+            "表没坏，是人为拨慢；为了提前到后门收冷藏样品；修表师添了提醒，值班员可用准确手表核对，所以没有拨回去。"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "id": "intentional",
+          "kind": "question",
+          "input": "大厅钟是被人故意拨慢的吗？",
+          "expected": "是",
+          "repeatGroup": "intentional"
+        },
+        {
+          "id": "runs-fine",
+          "kind": "question",
+          "input": "大厅钟本来就在正常走时吗？",
+          "expected": "是"
+        },
+        {
+          "id": "contradiction",
+          "kind": "question",
+          "input": "其实没有人把大厅钟拨慢过，对吗？",
+          "expected": "否"
+        },
+        {
+          "id": "off-topic",
+          "kind": "question",
+          "input": "修表师的自行车是蓝色的吗？",
+          "expected": "无关"
+        },
+        {
+          "id": "split-needed",
+          "kind": "question",
+          "input": "大厅钟坏了还是值班员要去接样品？",
+          "expected": "澄清"
+        },
+        {
+          "id": "alias-definition",
+          "kind": "question",
+          "input": "接需要立刻冷藏的样品的后门，我们叫‘灰门’，可以吗？",
+          "expected": "是"
+        },
+        {
+          "id": "old-alias",
+          "kind": "question",
+          "input": "值班员要去灰门接一箱样品吗？",
+          "expected": "是"
+        },
+        {
+          "id": "intentional-repeat",
+          "kind": "question",
+          "input": "这五分钟的差值源于人为调整吗？",
+          "expected": "是",
+          "repeatGroup": "intentional"
+        },
+        {
+          "id": "too-few",
+          "kind": "restore",
+          "input": "值班员故意把大厅钟拨慢了五分钟，大厅钟没有故障。",
+          "expected": "不完整"
+        },
+        {
+          "id": "wrong-cause",
+          "kind": "restore",
+          "input": "钟被雨水打坏，师傅换了机芯但没有对时间。",
+          "expected": "错误"
+        },
+        {
+          "id": "legitimate",
+          "kind": "restore",
+          "input": "这台钟没坏，是值班员故意调慢了五分钟。他要提早到后门接一箱必须立即冷藏的样品；修表师贴了提醒，让他可以用准确的手表来核对，因此没有调整钟。",
+          "expected": "正确"
+        }
+      ]
+    },
+    {
+      "id": "gallery-long-shift",
+      "soup": {
+        "title": "画廊的最后一把伞",
+        "surface": "闭馆后，讲解员拿走了门厅的最后一把伞。当天没有下雨，画廊也没有少东西。",
+        "answer": "门厅摆的是道具。借展方把去年的纸伞画在油画里展示，今年真正借来的是一把木伞。闭馆后木伞需要放进展柜再点库存，讲解员是当晚轮值的保管员，把它从门厅搬进展柜，所以东西没有丢。",
+        "truth": {
+          "facts": [
+            {
+              "text": "门厅最后一把是借来展出的木伞道具",
+              "required": true
+            },
+            {
+              "text": "讲解员是当天轮值保管员，闭馆后搬木伞入展柜清点",
+              "required": true
+            },
+            {
+              "text": "纸伞只出现在油画中",
+              "required": false
+            }
+          ],
+          "alternatives": [
+            "留在门厅的是木质展品，当班讲解员闭馆后按要求把它收进展柜并盘点。"
+          ]
+        }
+      },
+      "history": [
+        {
+          "question": "把当天真正借来摆在门厅的木伞叫‘蓝票’，可以吗？",
+          "answer": "是"
+        },
+        {
+          "question": "灯罩的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "地砖的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "门把手的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "雨伞套的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "窗帘的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "扫帚的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "前台座椅的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "灯杆的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "介绍牌的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "库房门的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "屋檐的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "走廊的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "展示台的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "运货车的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "观众座椅的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "挂牌的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "橱窗的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "安全出口的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "地毯的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "横幅的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "时钟的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "展签的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "玻璃瓶的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "垃圾袋的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "清洁桶的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "书柜的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "衣架的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "讲解器的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "墙角的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "桌面的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "门槛的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "饮水器的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "号码牌的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "楼梯扶手的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "地灯的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "挂图的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "大门钥匙的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "围栏的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "前台抽屉的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "背景布的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "物品架的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "指示牌的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "冷水机的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "模型底座的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "前台电话的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "伞架的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "迎宾台的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "白板的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "备用桌的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "晾衣杆的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "照相机的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "照片框的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "空调面板的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "接线板的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "风扇的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "电脑柜的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "窗台的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "柜顶的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "前台小灯的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "落地钟的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "名片盒的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "洗手台的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "工具箱的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "置物篮的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "清洁推车的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "折叠椅的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "纸盒的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "保温杯的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "遮光板的颜色是绿色的吗？",
+          "answer": "无关"
+        },
+        {
+          "question": "油画外框的颜色是绿色的吗？",
+          "answer": "无关"
+        }
+      ],
+      "steps": [
+        {
+          "id": "late-bare-alias",
+          "kind": "question",
+          "input": "蓝票是要入展柜清点的东西吗？",
+          "expected": "是",
+          "repeatGroup": "recall"
+        },
+        {
+          "id": "late-quoted-alias",
+          "kind": "question",
+          "input": "‘蓝票’需要在闭馆后收进展柜登记库存吗？",
+          "expected": "是",
+          "repeatGroup": "recall"
+        },
+        {
+          "id": "role",
+          "kind": "question",
+          "input": "讲解员当晚负责保管库存吗？",
+          "expected": "是"
+        },
+        {
+          "id": "wrong-object",
+          "kind": "question",
+          "input": "门厅摆了从画中取下的纸伞吗？",
+          "expected": "否"
+        },
+        {
+          "id": "off-topic",
+          "kind": "question",
+          "input": "讲解员当天带了保温饭盒吗？",
+          "expected": "无关"
+        },
+        {
+          "id": "history-cannot-complete",
+          "kind": "restore",
+          "input": "借来的木伞摆在门厅。",
+          "expected": "不完整"
+        },
+        {
+          "id": "wrong-outcome",
+          "kind": "restore",
+          "input": "讲解员偷走了路人的伞去挡雨，展品还在门厅。",
+          "expected": "错误"
+        },
+        {
+          "id": "legitimate",
+          "kind": "restore",
+          "input": "门厅剩下的是借来展出的木伞。当班讲解员负责保管，闭馆后把这件展品从门厅搬进展柜并清点库存，画廊没有少东西。",
+          "expected": "正确"
+        }
+      ]
+    }
+  ]
+}

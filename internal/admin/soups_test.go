@@ -261,7 +261,7 @@ func TestSoupModerationPermissionAndSnapshots(t *testing.T) {
 		t.Fatalf("隐藏题目编辑未清晰拒绝：%d %s", res.Code, res.Body.String())
 	}
 	_, err = forum.NewStore(s.db).Update(ctx, s.users["user"], userSoup, 99,
-		"编辑后标题", "完整的测试汤面", "完整的测试汤底", "本格", 2, 1)
+		forum.SoupDraft{Title: "编辑后标题", Surface: "完整的测试汤面", Answer: "完整的测试汤底", Genre: "本格", Difficulty: 2, Horror: 1})
 	if !errors.Is(err, forum.ErrModerated) {
 		t.Fatalf("隐藏题目可被作者编辑：%v", err)
 	}

@@ -13,21 +13,23 @@ import (
 )
 
 func TestMetricsUsePrivateListener(t *testing.T) {
-	collector, server, err := startMetrics("")
+	collector, server, err := telemetry.StartMetrics("METRICS_ADDR", "")
 	if err != nil || collector != nil || server != nil {
 		t.Fatal("未配置的指标监听应关闭")
 	}
 	for _, addr := range []string{":18085", "0.0.0.0:18085", "[::]:18085", "192.0.2.1:18085"} {
-		if _, _, err := startMetrics(addr); err == nil {
+		if _, _, err := telemetry.StartMetrics("METRICS_ADDR", addr); err == nil {
 			t.Fatalf("应拒绝非回环监听 %q", addr)
 		}
 	}
-	collector, server, err = startMetrics("127.0.0.1:0")
+	collector, server, err = telemetry.StartMetrics("METRICS_ADDR", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer server.Close()
 	collector.ObserveRoomJoin(http.StatusOK, 7*time.Millisecond)
+	start := time.Now()
+	collector.ObservePhase("llm.body", start, start.Add(3*time.Millisecond), false)
 	client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: nil}}
 	defer client.CloseIdleConnections()
 	res, err := client.Get("http://" + server.Addr + "/metrics")
@@ -38,6 +40,10 @@ func TestMetricsUsePrivateListener(t *testing.T) {
 	body, err := io.ReadAll(res.Body)
 	if err != nil || res.StatusCode != http.StatusOK || !strings.Contains(string(body), "turtle_operation_duration_seconds_count") {
 		t.Fatalf("抓取回环指标失败：status=%d err=%v", res.StatusCode, err)
+	}
+	if !strings.Contains(string(body), "go_goroutines ") ||
+		!strings.Contains(string(body), `turtle_stage_duration_seconds_count{outcome="ok",stage="llm.body"} 1`) {
+		t.Fatal("回环端口缺少 Go 运行时数据或执行阶段数据")
 	}
 }
 
@@ -80,9 +86,11 @@ func TestMetricsReuseRequestTrace(t *testing.T) {
 	if strings.Contains(body, "private-game") || strings.Contains(body, "duplicate") {
 		t.Fatal("指标包含对局信息")
 	}
-	public := httptest.NewRecorder()
-	router.ServeHTTP(public, httptest.NewRequest(http.MethodGet, "/metrics", nil))
-	if public.Code != http.StatusNotFound {
-		t.Fatalf("业务端口不应暴露指标：%d", public.Code)
+	for _, path := range []string{"/metrics", "/debug/pprof/heap", "/debug/pprof/profile"} {
+		public := httptest.NewRecorder()
+		router.ServeHTTP(public, httptest.NewRequest(http.MethodGet, path, nil))
+		if public.Code != http.StatusNotFound {
+			t.Fatalf("业务端口不应暴露 %s：%d", path, public.Code)
+		}
 	}
 }

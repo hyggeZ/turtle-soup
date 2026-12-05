@@ -86,8 +86,25 @@ func TestRunWithHoldout(t *testing.T) {
 		t.Fatal(err)
 	}
 	var calls atomic.Int32
+	var firstCalls atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		i := int(calls.Add(1)) - 1
+		calls.Add(1)
+		var body struct {
+			Messages []struct{ Content string }
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || len(body.Messages) != 2 {
+			t.Errorf("请求消息格式错误：%v", err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		if strings.Contains(body.Messages[0].Content, "独立核对") {
+			current := cases[int(firstCalls.Load())-1]
+			quote := string([]rune(strings.TrimSpace(current.Input))[:2])
+			content := fmt.Sprintf(`{"result":"正确","quote":%q}`, quote)
+			fmt.Fprintf(w, `{"choices":[{"finish_reason":"stop","message":{"content":%q}}]}`, content)
+			return
+		}
+		i := int(firstCalls.Add(1)) - 1
 		if i >= len(cases) {
 			t.Error("请求数超过验证集大小")
 			w.WriteHeader(http.StatusBadRequest)
@@ -107,8 +124,14 @@ func TestRunWithHoldout(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
+	wantCalls := len(cases)
+	for _, sample := range cases {
+		if sample.Kind == "restore" && sample.Expected == "正确" {
+			wantCalls++
+		}
+	}
 	if result.Scope.Suite != "holdout" || !result.Scope.Complete || result.Scope.Selected != len(cases) ||
-		result.Scope.SelectedHash != result.EvalSetHash || result.Report.Correct != len(cases) || int(calls.Load()) != len(cases) {
+		result.Scope.SelectedHash != result.EvalSetHash || result.Report.Correct != len(cases) || int(calls.Load()) != wantCalls {
 		t.Fatalf("验证集全量报告错误：%+v，命中=%d，调用=%d", result.Scope, result.Report.Correct, calls.Load())
 	}
 	for _, sample := range cases {

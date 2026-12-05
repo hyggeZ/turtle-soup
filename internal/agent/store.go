@@ -72,7 +72,8 @@ func (s *Store) Create(ctx context.Context, user, soupID int64) (int64, error) {
 	}
 	var author int64
 	var soup Soup
-	err = tx.QueryRow(ctx, `SELECT author_id,title,surface,answer FROM soups WHERE id=$1 AND deleted_at IS NULL AND hidden_at IS NULL FOR UPDATE`, soupID).Scan(&author, &soup.Title, &soup.Surface, &soup.Answer)
+	err = tx.QueryRow(ctx, `SELECT author_id,title,surface,answer,truth,version FROM soups WHERE id=$1 AND deleted_at IS NULL AND hidden_at IS NULL FOR UPDATE`,
+		soupID).Scan(&author, &soup.Title, &soup.Surface, &soup.Answer, &soup.Truth, &soup.Version)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return 0, ErrNotFound
 	}
@@ -114,7 +115,8 @@ func (s *Store) Create(ctx context.Context, user, soupID int64) (int64, error) {
 		return 0, ErrActiveGamesLimit
 	}
 	var id int64
-	err = tx.QueryRow(ctx, `INSERT INTO ai_games(user_id,soup_id,title,surface,answer) VALUES($1,$2,$3,$4,$5) RETURNING id`, user, soupID, soup.Title, soup.Surface, soup.Answer).Scan(&id)
+	err = tx.QueryRow(ctx, `INSERT INTO ai_games(user_id,soup_id,title,surface,answer,truth,soup_version) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+		user, soupID, soup.Title, soup.Surface, soup.Answer, soup.Truth, soup.Version).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
@@ -167,7 +169,9 @@ func (s *Store) ClaimWithAvailability(ctx context.Context, user, id int64, opera
 	var status string
 	var busyOp *string
 	var leaseActive bool
-	err = tx.QueryRow(ctx, `SELECT title,surface,answer,status,busy_op,COALESCE(busy_until > NOW(),FALSE) FROM ai_games WHERE id=$1 AND user_id=$2 FOR UPDATE`, id, user).Scan(&soup.Title, &soup.Surface, &soup.Answer, &status, &busyOp, &leaseActive)
+	err = tx.QueryRow(ctx, `SELECT title,surface,answer,truth,soup_version,status,busy_op,COALESCE(busy_until > NOW(),FALSE)
+		FROM ai_games WHERE id=$1 AND user_id=$2 FOR UPDATE`, id, user).
+		Scan(&soup.Title, &soup.Surface, &soup.Answer, &soup.Truth, &soup.Version, &status, &busyOp, &leaseActive)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return reservation{}, Decision{}, false, ErrNotFound
 	}
@@ -203,26 +207,7 @@ func (s *Store) ClaimWithAvailability(ctx context.Context, user, id int64, opera
 		if count >= 100 {
 			return reservation{}, Decision{}, false, ErrLimit
 		}
-		var calls int
-		// 跨账号共用当天额度；冲突更新会锁住同一天的计数行。
-		err := tx.QueryRow(ctx, `INSERT INTO ai_global_usage(usage_day,calls)
-			VALUES(CURRENT_DATE,1)
-			ON CONFLICT (usage_day) DO UPDATE SET calls=ai_global_usage.calls+1
-			WHERE ai_global_usage.calls < $1 RETURNING calls`, globalDailyLimit).Scan(&calls)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return reservation{}, Decision{}, false, ErrDailyLimit
-		}
-		if err != nil {
-			return reservation{}, Decision{}, false, err
-		}
-		err = tx.QueryRow(ctx, `INSERT INTO ai_daily_usage(user_id,usage_day,calls)
-			VALUES($1,CURRENT_DATE,1)
-			ON CONFLICT (user_id,usage_day) DO UPDATE SET calls=ai_daily_usage.calls+1
-			WHERE ai_daily_usage.calls < 120 RETURNING calls`, user).Scan(&calls)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return reservation{}, Decision{}, false, ErrDailyLimit
-		}
-		if err != nil {
+		if err := chargeModelCall(ctx, tx, user); err != nil {
 			return reservation{}, Decision{}, false, err
 		}
 	}
@@ -231,6 +216,42 @@ func (s *Store) ClaimWithAvailability(ctx context.Context, user, id int64, opera
 		return reservation{}, Decision{}, false, err
 	}
 	return reservation{Soup: soup}, Decision{}, false, tx.Commit(ctx)
+}
+
+// ChargeModelCall 只在需要第二次判定时占用复核额度。
+func (s *Store) ChargeModelCall(ctx context.Context, user int64) error {
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	if err := chargeModelCall(ctx, tx, user); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func chargeModelCall(ctx context.Context, tx pgx.Tx, user int64) error {
+	var calls int
+	// 始终先更新全局额度，再更新个人额度。个人额度不足时一起回滚。
+	err := tx.QueryRow(ctx, `INSERT INTO ai_global_usage(usage_day,calls)
+		VALUES(CURRENT_DATE,1)
+		ON CONFLICT (usage_day) DO UPDATE SET calls=ai_global_usage.calls+1
+		WHERE ai_global_usage.calls < $1 RETURNING calls`, globalDailyLimit).Scan(&calls)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrDailyLimit
+	}
+	if err != nil {
+		return err
+	}
+	err = tx.QueryRow(ctx, `INSERT INTO ai_daily_usage(user_id,usage_day,calls)
+		VALUES($1,CURRENT_DATE,1)
+		ON CONFLICT (user_id,usage_day) DO UPDATE SET calls=ai_daily_usage.calls+1
+		WHERE ai_daily_usage.calls < 120 RETURNING calls`, user).Scan(&calls)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrDailyLimit
+	}
+	return err
 }
 
 func (s *Store) History(ctx context.Context, gameID int64) ([]Exchange, error) {
@@ -262,6 +283,9 @@ func (s *Store) readHistory(ctx context.Context, gameID int64, turns int) ([]Exc
 
 // Complete 验证租约仍属于当前操作后提交结果；答对或主动揭底会结束对局。
 func (s *Store) Complete(ctx context.Context, user, id int64, operationID, kind, body string, decision Decision) (string, error) {
+	if kind == "restore" && decision.Result == "正确" && !decision.verified {
+		return "", ErrInvalidOutput
+	}
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return "", err
@@ -277,7 +301,10 @@ func (s *Store) Complete(ctx context.Context, user, id int64, operationID, kind,
 	if status != "active" || busyOp == nil || *busyOp != operationID {
 		return "", ErrBusy
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO ai_events(game_id,operation_id,kind,body,result,model,prompt_version,latency_ms,prompt_tokens,completion_tokens) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, id, operationID, kind, body, decision.Result, decision.Model, PromptVersion, decision.LatencyMS, decision.PromptTokens, decision.CompletionTokens)
+	_, err = tx.Exec(ctx, `INSERT INTO ai_events(game_id,operation_id,kind,body,result,model,prompt_version,latency_ms,prompt_tokens,completion_tokens,evidence,verified)
+		VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,COALESCE(NULLIF($11::jsonb,'null'::jsonb),'[]'::jsonb),$12)`,
+		id, operationID, kind, body, decision.Result, decision.Model, PromptVersion, decision.LatencyMS,
+		decision.PromptTokens, decision.CompletionTokens, decision.evidence, decision.verified)
 	if err != nil {
 		return "", err
 	}
@@ -310,9 +337,14 @@ func (s *Store) Release(ctx context.Context, user, id int64, operationID string)
 // RecordAttempt 记录整个判定阶段的耗时，不写入模型请求和响应内容。
 func (s *Store) RecordAttempt(ctx context.Context, gameID int64, kind, model string, elapsed float64, err error) error {
 	errorKind := ""
-	if errors.Is(err, ErrInvalidOutput) {
+	switch {
+	case errors.Is(err, ErrClarify):
+		errorKind = "clarification"
+	case errors.Is(err, ErrDailyLimit):
+		errorKind = "quota"
+	case errors.Is(err, ErrInvalidOutput):
 		errorKind = "invalid_output"
-	} else if err != nil {
+	case err != nil:
 		errorKind = "provider_error"
 	}
 	_, writeErr := s.db.Exec(ctx, `INSERT INTO ai_attempts(game_id,kind,model,prompt_version,latency_ms,success,error_kind) VALUES($1,$2,$3,$4,$5,$6,$7)`, gameID, kind, model, PromptVersion, elapsed, err == nil, errorKind)

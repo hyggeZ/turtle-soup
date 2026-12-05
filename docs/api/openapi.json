@@ -3,15 +3,165 @@
   "info": {
     "title": "海龟汤 HTTP API",
     "version": "1.0.0",
-    "description": "房间快照接口规范。涵盖成员可见数据、历史分页、增量追赶和主持待办。"
+    "description": "涵盖房间快照、题目编辑与草稿检查，以及单人主持操作。"
   },
   "servers": [
     { "url": "http://127.0.0.1:18080", "description": "本地 Go 服务" }
   ],
   "tags": [
-    { "name": "房间" }
+    { "name": "房间" },
+    { "name": "题目" },
+    { "name": "单人主持" }
   ],
   "paths": {
+    "/api/soups": {
+      "post": {
+        "tags": ["题目"],
+        "summary": "发布题目",
+        "operationId": "createSoup",
+        "description": "保存标题、汤面、汤底和题目设置。作者可以通过 `truth` 同时保存仅自己可见的主持判定依据。",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SoupDraft" } } } },
+        "responses": {
+          "201": { "description": "题目已发布，返回新题 ID。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreatedSoup" } } } },
+          "400": { "description": "题目或判定依据不符合发布规则。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "description": "需要有效的登录会话。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": {
+            "description": "发布次数已达上限。",
+            "headers": { "Retry-After": { "description": "重新尝试前应等待的秒数。", "schema": { "type": "integer", "minimum": 1 } } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "500": { "description": "无法读取登录状态或保存题目。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/soups/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "description": "题目 ID。", "schema": { "$ref": "#/components/schemas/ID" } }],
+      "get": {
+        "tags": ["题目"],
+        "summary": "读取题目详情",
+        "operationId": "getSoup",
+        "description": "访客与非作者读取公开内容。题目作者登录后可同时读取 `answer`、`version` 和可选的 `truth`，包括自己被隐藏的题目。公开响应没有这三个字段。",
+        "security": [{}, { "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "按访问身份返回公开详情或作者详情。",
+            "headers": { "Cache-Control": { "description": "作者详情响应使用 private, no-store。", "schema": { "type": "string", "const": "private, no-store" } } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SoupDetail" } } }
+          },
+          "400": { "description": "题目 ID 不合法。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "题目已删除、不存在，或访问者不是隐藏题目的作者。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "500": { "description": "无法读取题目详情。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      },
+      "patch": {
+        "tags": ["题目"],
+        "summary": "作者保存题目修改",
+        "operationId": "updateSoup",
+        "description": "提交完整题目内容与读取作者详情时得到的 `version`。提供 `truth` 对象会替换事实表，`{}` 会清空。省略 `truth` 或传 `null` 时，汤面或汤底变化会清空旧依据，两者保持一致时保留旧依据。",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SoupEdit" } } } },
+        "responses": {
+          "200": { "description": "已更新的作者详情，包含新编辑版本。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuthorSoup" } } } },
+          "400": { "description": "题目 ID、版本、题目内容或判定依据不合法。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "description": "需要有效的登录会话。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "403": { "description": "只有题目作者可编辑。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "题目不存在或已删除。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": {
+            "description": "题目已隐藏、仍有进行中的对局，或编辑版本冲突。版本冲突的 code 为 SOUP_VERSION_CONFLICT。",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          },
+          "428": { "description": "请求缺少编辑版本，code 为 SOUP_VERSION_REQUIRED。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VersionRequired" } } } },
+          "500": { "description": "无法读取登录状态或保存题目。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/soups/qa": {
+      "post": {
+        "tags": ["题目"],
+        "summary": "检查题目草稿",
+        "operationId": "reviewSoupDraft",
+        "description": "将登录用户提交的草稿交给 AI 检查，返回建议供作者复核。启用审题队列后，可用 Prefer: respond-async 和 Idempotency-Key 提交异步任务，按 Location 查询状态。未启用队列时仍同步返回报告。只检查请求中的草稿，发布仍由作者提交。所有响应使用 Cache-Control: private, no-store。",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          { "name": "Prefer", "in": "header", "description": "可提供 respond-async，请求服务器在已启用队列时异步检查。", "schema": { "type": "string" }, "example": "respond-async" },
+          { "name": "Idempotency-Key", "in": "header", "description": "异步受理时必填。作者范围内，相同键和相同草稿返回原任务，键相同而草稿不同会返回 409。", "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{8,80}$" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QADraft" } } } },
+        "responses": {
+          "200": {
+            "description": "结构化检查结果。",
+            "headers": { "Cache-Control": { "schema": { "type": "string", "const": "private, no-store" } } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QAReport" } } }
+          },
+          "202": {
+            "description": "任务已登记，返回任务 ID 和当前状态。重复提交可返回既有的完成或失败状态。",
+            "headers": {
+              "Cache-Control": { "schema": { "type": "string", "const": "private, no-store" } },
+              "Preference-Applied": { "schema": { "type": "string", "const": "respond-async" } },
+              "Location": { "description": "查询任务状态的相对路径。", "schema": { "type": "string", "pattern": "^/api/soups/qa/jobs/[1-9][0-9]*$" } }
+            },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QAJob" } } }
+          },
+          "400": { "description": "草稿或判定依据不合法，请求包含未声明字段，或异步幂等键缺失或不合法。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "description": "需要有效的登录会话。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": { "description": "同一幂等键已用于不同的草稿。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "description": "检查请求过于频繁、已用完额度、检查并发已满，或队列的未完成任务已达上限。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "500": { "description": "无法读取登录状态。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "502": { "description": "模型返回的检查结果不符合格式。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "503": { "description": "检查服务暂不可用。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/soups/qa/jobs/{id}": {
+      "get": {
+        "tags": ["题目"],
+        "summary": "查询异步草稿检查任务",
+        "operationId": "getSoupDraftReviewJob",
+        "description": "启用审题队列时提供。只有任务提交者可以读取其状态与结果。所有响应使用 Cache-Control: private, no-store。",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "description": "异步审题任务 ID。", "schema": { "$ref": "#/components/schemas/ID" } }],
+        "responses": {
+          "200": {
+            "description": "任务状态、完成报告或简要失败原因。",
+            "headers": { "Cache-Control": { "schema": { "type": "string", "const": "private, no-store" } } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QAJob" } } }
+          },
+          "401": { "description": "需要有效的登录会话。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "任务 ID 无效、任务不存在、结果保留期已过，或访问者不是提交者。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "500": { "description": "无法读取登录状态。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "503": { "description": "暂时无法读取任务状态。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/ai/solo/{id}/actions": {
+      "post": {
+        "tags": ["单人主持"],
+        "summary": "向单人主持提交提问、还原或查看汤底",
+        "operationId": "submitSoloAction",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "description": "当前用户的单人对局 ID。", "schema": { "$ref": "#/components/schemas/ID" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SoloAction" } } } },
+        "responses": {
+          "200": { "description": "判定、揭晓结果或已完成操作的重放。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SoloDecision" } } } },
+          "400": { "description": "对局 ID、操作类型、操作编号或内容长度不合法。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "401": { "description": "需要有效的登录会话。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "题目或当前用户的对局不存在。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": { "description": "操作与当前对局状态或既有操作编号冲突。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "422": {
+            "description": "提问需要澄清。客户端提示玩家拆分或改写问题，当前请求没有生成正式问答记录。",
+            "content": { "application/json": {
+              "schema": { "$ref": "#/components/schemas/SoloClarification" },
+              "example": { "error": "请把问题拆成一句可以用是或否回答的话", "code": "AI_CLARIFY" }
+            } }
+          },
+          "429": { "description": "单人主持调用额度已达上限。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "500": { "description": "无法读取登录状态或处理单人对局操作。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "502": { "description": "AI 判定格式无效。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "503": { "description": "AI 主持暂不可用。", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
     "/api/rooms/{id}": {
       "get": {
         "tags": ["房间"],
@@ -104,7 +254,205 @@
       "Error": {
         "type": "object",
         "required": ["error"],
-        "properties": { "error": { "type": "string", "minLength": 1 } }
+        "properties": {
+          "error": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "description": "仅部分错误包含供客户端识别的业务代码。" }
+        }
+      },
+      "PuzzleTruth": {
+        "type": "object",
+        "description": "作者私有的判定依据。服务端去掉文本首尾空白，同一事实的文字不可重复。只要包含事实或可接受的其他说法，就必须至少有一条必需事实。",
+        "additionalProperties": false,
+        "properties": {
+          "facts": {
+            "type": "array",
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "additionalProperties": false,
+              "properties": {
+                "text": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "\\S" },
+                "required": { "type": "boolean", "default": false }
+              }
+            }
+          },
+          "alternatives": {
+            "type": "array",
+            "maxItems": 4,
+            "items": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S" }
+          }
+        },
+        "if": {
+          "anyOf": [
+            { "required": ["facts"], "properties": { "facts": { "type": "array", "minItems": 1 } } },
+            { "required": ["alternatives"], "properties": { "alternatives": { "type": "array", "minItems": 1 } } }
+          ]
+        },
+        "then": {
+          "required": ["facts"],
+          "properties": {
+            "facts": {
+              "type": "array",
+              "contains": { "type": "object", "required": ["required"], "properties": { "required": { "const": true } } }
+            }
+          }
+        }
+      },
+      "SoupDraft": {
+        "type": "object",
+        "description": "题目文本长度按去掉首尾空白后的 Unicode 字符数计算。",
+        "required": ["title", "surface", "answer", "genre", "difficulty"],
+        "properties": {
+          "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+          "surface": { "type": "string", "minLength": 5, "maxLength": 2000 },
+          "answer": { "type": "string", "minLength": 5, "maxLength": 5000 },
+          "genre": { "type": "string", "enum": ["本格", "变格"] },
+          "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "horror": { "type": "integer", "minimum": 0, "maximum": 5, "default": 0 },
+          "truth": { "oneOf": [{ "$ref": "#/components/schemas/PuzzleTruth" }, { "type": "null" }] }
+        }
+      },
+      "SoupEdit": {
+        "type": "object",
+        "allOf": [{ "$ref": "#/components/schemas/SoupDraft" }],
+        "required": ["version"],
+        "properties": { "version": { "$ref": "#/components/schemas/ID" } }
+      },
+      "VersionRequired": {
+        "type": "object",
+        "required": ["error", "code"],
+        "additionalProperties": false,
+        "properties": { "error": { "type": "string", "minLength": 1 }, "code": { "const": "SOUP_VERSION_REQUIRED" } }
+      },
+      "CreatedSoup": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": { "id": { "$ref": "#/components/schemas/ID" } }
+      },
+      "SoupFields": {
+        "type": "object",
+        "required": ["id", "authorId", "author", "title", "surface", "genre", "difficulty", "horror", "likes", "bookmarks", "comments", "liked", "bookmarked", "hidden", "createdAt"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/ID" },
+          "authorId": { "$ref": "#/components/schemas/ID" },
+          "author": { "type": "string" },
+          "title": { "type": "string" },
+          "surface": { "type": "string" },
+          "genre": { "type": "string", "enum": ["本格", "变格"] },
+          "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "horror": { "type": "integer", "minimum": 0, "maximum": 5 },
+          "likes": { "type": "integer", "minimum": 0 },
+          "bookmarks": { "type": "integer", "minimum": 0 },
+          "comments": { "type": "integer", "minimum": 0 },
+          "liked": { "type": "boolean" },
+          "bookmarked": { "type": "boolean" },
+          "hidden": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "PublicSoup": {
+        "type": "object",
+        "allOf": [{ "$ref": "#/components/schemas/SoupFields" }],
+        "unevaluatedProperties": false
+      },
+      "AuthorSoup": {
+        "type": "object",
+        "allOf": [{ "$ref": "#/components/schemas/SoupFields" }],
+        "required": ["answer", "version"],
+        "properties": {
+          "answer": { "type": "string" },
+          "version": { "$ref": "#/components/schemas/ID" },
+          "truth": { "$ref": "#/components/schemas/PuzzleTruth" }
+        },
+        "unevaluatedProperties": false
+      },
+      "SoupDetail": {
+        "oneOf": [{ "$ref": "#/components/schemas/PublicSoup" }, { "$ref": "#/components/schemas/AuthorSoup" }]
+      },
+      "QADraft": {
+        "type": "object",
+        "allOf": [{ "$ref": "#/components/schemas/SoupDraft" }],
+        "unevaluatedProperties": false
+      },
+      "QAJob": {
+        "type": "object",
+        "required": ["id", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/components/schemas/ID" },
+          "status": { "type": "string", "enum": ["queued", "running", "succeeded", "failed"] },
+          "report": { "$ref": "#/components/schemas/QAReport" },
+          "error": { "type": "string", "minLength": 1 }
+        },
+        "oneOf": [
+          { "properties": { "status": { "enum": ["queued", "running"] }, "report": false, "error": false } },
+          { "required": ["report"], "properties": { "status": { "const": "succeeded" }, "error": false } },
+          { "required": ["error"], "properties": { "status": { "const": "failed" }, "report": false } }
+        ]
+      },
+      "QAReport": {
+        "type": "object",
+        "required": ["verdict", "issues"],
+        "additionalProperties": false,
+        "properties": {
+          "verdict": { "type": "string", "enum": ["pass", "revise"] },
+          "issues": { "type": "array", "maxItems": 6, "items": { "$ref": "#/components/schemas/QAIssue" } }
+        },
+        "if": { "properties": { "verdict": { "const": "revise" } } },
+        "then": { "properties": { "issues": { "type": "array", "minItems": 1 } } },
+        "else": { "properties": { "issues": { "type": "array", "items": { "type": "object", "properties": { "severity": { "const": "warning" } } } } } }
+      },
+      "QAIssue": {
+        "type": "object",
+        "required": ["code", "severity", "detail", "suggestion"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "type": "string", "enum": ["surface_spoiler", "unclear_surface", "answer_gap", "insufficient_clues", "ambiguous_fact", "rubric_mismatch", "other"] },
+          "severity": { "type": "string", "enum": ["warning", "error"] },
+          "detail": { "type": "string", "minLength": 1, "maxLength": 180, "pattern": "\\S" },
+          "suggestion": { "type": "string", "minLength": 1, "maxLength": 180, "pattern": "\\S" }
+        }
+      },
+      "SoloAction": {
+        "type": "object",
+        "required": ["type", "operationId"],
+        "properties": {
+          "type": { "type": "string", "enum": ["question", "restore", "reveal"] },
+          "body": { "type": "string", "description": "去掉首尾空白后，提问最长 500 字，还原最长 2000 字。查看汤底时省略或提交空字符串。" },
+          "operationId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{8,100}$" }
+        },
+        "if": { "properties": { "type": { "const": "reveal" } } },
+        "then": { "properties": { "body": { "type": "string", "pattern": "^\\s*$" } } },
+        "else": {
+          "required": ["body"],
+          "properties": { "body": { "type": "string", "pattern": "\\S", "maxLength": 2000 } },
+          "if": { "properties": { "type": { "const": "question" } } },
+          "then": { "properties": { "body": { "type": "string", "maxLength": 500 } } }
+        }
+      },
+      "SoloDecision": {
+        "type": "object",
+        "required": ["ok", "result", "model", "latencyMs", "promptTokens", "completionTokens", "promptVersion"],
+        "properties": {
+          "ok": { "type": "boolean", "const": true },
+          "result": { "type": "string", "enum": ["是", "否", "无关", "正确", "错误", "不完整", "已查看汤底"] },
+          "model": { "type": "string" },
+          "latencyMs": { "type": "number", "minimum": 0 },
+          "promptTokens": { "type": "integer", "minimum": 0 },
+          "completionTokens": { "type": "integer", "minimum": 0 },
+          "promptVersion": { "type": "string" },
+          "duplicate": { "type": "boolean", "description": "请求复用了已完成操作的结果。" },
+          "answer": { "type": "string", "description": "还原正确或主动查看汤底时返回。" }
+        }
+      },
+      "SoloClarification": {
+        "type": "object",
+        "required": ["error", "code"],
+        "additionalProperties": false,
+        "properties": { "error": { "type": "string", "minLength": 1 }, "code": { "const": "AI_CLARIFY" } }
       },
       "RoomSnapshot": {
         "type": "object",
