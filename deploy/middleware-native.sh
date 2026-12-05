@@ -5,17 +5,24 @@ umask 077
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ $EUID -eq 0 ]] || fail '请通过 sudo 运行'
-[[ $# -le 1 && $(uname -m) == x86_64 && -d /run/systemd/system ]] ||
-  fail '需要 x86_64 systemd 主机，可选参数为 Jaeger 官方归档路径'
+[[ $(uname -m) == x86_64 && -d /run/systemd/system ]] || fail '需要 x86_64 systemd 主机'
+if [[ ${1:-} == --quay-layer ]]; then
+  [[ $# -eq 2 ]] || fail '请指定 Jaeger 官方 Quay 二进制层路径'
+else
+  [[ $# -le 1 ]] || fail '可选参数为 Jaeger 官方发布归档路径'
+fi
 source /etc/os-release
 [[ ${ID:-} == ubuntu ]] || fail '此脚本只支持 Ubuntu 的原生软件包'
 
 base=/etc/turtle-soup/native
+settings=/etc/turtle-soup-middleware
 bin=/usr/local/lib/turtle-soup-native
 units_dir=/etc/systemd/system
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 sample=${TURTLE_OTEL_SAMPLE_RATIO:-0.1}
+resume=${TURTLE_NATIVE_RESUME:-0}
 [[ $sample =~ ^(0(\.[0-9]+)?|1(\.0+)?)$ ]] || fail '采样比例需要在 0 到 1 之间'
+[[ $resume == 0 || $resume == 1 ]] || fail 'TURTLE_NATIVE_RESUME 只能设为 0 或 1'
 managed=(turtle-soup-redis.service turtle-soup-rabbitmq.service turtle-soup-jaeger.service turtle-soup-prometheus.service)
 defaults=(redis-server.service redis.service rabbitmq-server.service prometheus.service epmd.service epmd.socket)
 ports=(6381 5674 25672 4369 4318 16685 16686 19090)
@@ -24,17 +31,29 @@ packages=(redis-server rabbitmq-server prometheus erlang-base)
 
 exec 9>/run/lock/turtle-soup-native.lock
 flock -n 9 || fail '已经有中间件安装任务在运行'
-for path in "$base" "$bin" /etc/redis /etc/rabbitmq /etc/prometheus; do
+guard_paths=("$base" "$settings" "$bin")
+if [[ $resume == 0 ]]; then
+  guard_paths+=(/etc/redis /etc/rabbitmq /etc/prometheus)
+fi
+for path in "${guard_paths[@]}"; do
   [[ ! -e $path && ! -L $path ]] || fail "已有配置目录：$path"
 done
 for package in "${packages[@]}"; do
-  if dpkg-query -W "$package" >/dev/null 2>&1; then
+  if [[ $resume == 1 ]]; then
+    [[ $(dpkg-query -W -f='${db:Status-Status}' "$package") == installed ]] || fail "软件包未完整安装：$package"
+  elif dpkg-query -W "$package" >/dev/null 2>&1; then
     fail "检测到已有软件包或残留配置：$package"
   fi
 done
-for unit in "${managed[@]}" "${defaults[@]}"; do
+for unit in "${managed[@]}"; do
   [[ $(systemctl show --property=LoadState --value "$unit") == not-found &&
       ! -e $units_dir/$unit.d && ! -L $units_dir/$unit.d ]] || fail "系统已配置：$unit"
+done
+for unit in "${defaults[@]}"; do
+  state=$(systemctl show --property=LoadState --value "$unit")
+  expected_state=not-found
+  [[ $resume == 0 ]] || expected_state=masked
+  [[ $state == "$expected_state" && ! -e $units_dir/$unit.d && ! -L $units_dir/$unit.d ]] || fail "默认服务状态不符：$unit"
 done
 for port in "${ports[@]}" "${default_ports[@]}"; do
   [[ -z $(ss -H -ltn "sport = :$port") ]] || fail "端口已被占用：$port"
@@ -62,7 +81,7 @@ cleanup() {
     rm -f -- "$units_dir/$unit"
   done
   if [[ $created == true ]]; then
-    rm -rf -- "$base" "$bin"
+    rm -rf -- "$base" "$settings" "$bin"
   fi
   # 软件包可能已解包，保留默认服务屏蔽，防止系统重启时启动其广域监听。
   if [[ $install_attempted == true ]]; then
@@ -78,28 +97,40 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-jaeger_archive=${1:-"$work/jaeger.tar.gz"}
-if [[ $# -eq 0 ]]; then
-  curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 180 \
-    --output "$jaeger_archive" \
-    https://github.com/jaegertracing/jaeger/releases/download/v2.23.0/jaeger-2.23.0-linux-amd64.tar.gz
+if [[ ${1:-} == --quay-layer ]]; then
+  jaeger_archive=$2
+  # Jaeger 官方 Quay 2.23.0 linux/amd64 镜像中包含可执行文件的 OCI 层。
+  expected=c70b461de3f95e54f8a4569fceab4cb58e0aa6c6530f2a13c54216d4b7d6ea47
+  member_pattern='(^|/)cmd/jaeger/jaeger-linux$'
+else
+  jaeger_archive=${1:-"$work/jaeger.tar.gz"}
+  if [[ $# -eq 0 ]]; then
+    curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 180 \
+      --output "$jaeger_archive" \
+      https://github.com/jaegertracing/jaeger/releases/download/v2.23.0/jaeger-2.23.0-linux-amd64.tar.gz
+  fi
+  expected=4b7bd152ed31d2205e4e73b873d289c61cd3fabaecc86443070143448d40b753
+  member_pattern='(^|/)jaeger$'
 fi
-expected=4b7bd152ed31d2205e4e73b873d289c61cd3fabaecc86443070143448d40b753
 actual=$(sha256sum -- "$jaeger_archive")
 [[ ${actual%% *} == "$expected" ]] || fail 'Jaeger 官方归档校验不符'
-member=$(tar -tzf "$jaeger_archive" | awk '/(^|\/)jaeger$/ {print}')
-[[ $member == jaeger || $member =~ ^[[:alnum:]./_-]+/jaeger$ ]] || fail 'Jaeger 归档缺少唯一的 Linux 二进制'
+member=$(tar -tzf "$jaeger_archive" | awk -v pattern="$member_pattern" '$0 ~ pattern { print }')
+[[ $member =~ ^[[:alnum:]./_-]+$ ]] || fail 'Jaeger 归档缺少唯一的 Linux 二进制'
 tar -xOzf "$jaeger_archive" -- "$member" > "$work/jaeger"
 chmod 0700 "$work/jaeger"
 "$work/jaeger" validate --config "$script_dir/observability/jaeger-native.yml"
 
-for unit in "${defaults[@]}"; do
-  systemctl mask "$unit" >/dev/null
-  masks+=("$unit")
-done
-install_attempted=true
-DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends \
-  redis-server rabbitmq-server prometheus
+if [[ $resume == 0 ]]; then
+  for unit in "${defaults[@]}"; do
+    systemctl mask "$unit" >/dev/null
+    masks+=("$unit")
+  done
+  install_attempted=true
+  DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends \
+    redis-server rabbitmq-server prometheus
+else
+  install_attempted=true
+fi
 for unit in "${defaults[@]}"; do
   [[ $(systemctl show --property=LoadState --value "$unit") == masked ]] ||
     fail "软件包的默认服务未能屏蔽：$unit"
@@ -111,10 +142,11 @@ done
 redis_pass=$(openssl rand -hex 32)
 rabbit_pass=$(openssl rand -hex 32)
 created=true
-install -d -m 0755 "$base" "$bin"
+install -d -m 0700 "$base"
+install -d -m 0755 "$settings" "$bin"
 install -m 0755 "$work/jaeger" "$bin/jaeger"
-install -m 0644 "$script_dir/observability/jaeger-native.yml" "$base/jaeger.yml"
-install -m 0644 "$script_dir/observability/prometheus.yml" "$base/prometheus.yml"
+install -m 0644 "$script_dir/observability/jaeger-native.yml" "$settings/jaeger.yml"
+install -m 0644 "$script_dir/observability/prometheus.yml" "$settings/prometheus.yml"
 cat > "$work/redis.conf" <<EOF
 bind 127.0.0.1
 port 6381
@@ -127,7 +159,7 @@ maxmemory 64mb
 maxmemory-policy allkeys-lru
 dir /var/lib/turtle-soup-redis
 EOF
-install -o root -g redis -m 0640 "$work/redis.conf" "$base/redis.conf"
+install -o root -g redis -m 0640 "$work/redis.conf" "$settings/redis.conf"
 cat > "$work/rabbitmq.conf" <<EOF
 listeners.tcp.1 = 127.0.0.1:5674
 distribution.listener.interface = 127.0.0.1
@@ -140,9 +172,9 @@ loopback_users.turtle_soup = true
 default_user_tags.administrator = false
 vm_memory_high_watermark.absolute = 320MB
 EOF
-install -o root -g rabbitmq -m 0640 "$work/rabbitmq.conf" "$base/rabbitmq.conf"
+install -o root -g rabbitmq -m 0640 "$work/rabbitmq.conf" "$settings/rabbitmq.conf"
 printf '[].\n' > "$work/rabbitmq.plugins"
-install -m 0644 "$work/rabbitmq.plugins" "$base/rabbitmq.plugins"
+install -m 0644 "$work/rabbitmq.plugins" "$settings/rabbitmq.plugins"
 
 write_unit() {
   local name=$1 description=$2 memory=$3
@@ -171,17 +203,18 @@ write_unit turtle-soup-redis.service 'Turtle Soup Redis' 128M <<EOF
 User=redis
 Group=redis
 StateDirectory=turtle-soup-redis
-ExecStart=/usr/bin/redis-server $base/redis.conf
+ExecStart=/usr/bin/redis-server $settings/redis.conf
 EOF
 write_unit turtle-soup-rabbitmq.service 'Turtle Soup RabbitMQ' 512M <<EOF
 User=rabbitmq
 Group=rabbitmq
 StateDirectory=turtle-soup-rabbitmq
+ReadWritePaths=/var/log/rabbitmq
 Environment=HOME=/var/lib/turtle-soup-rabbitmq
 Environment=ERL_EPMD_ADDRESS=127.0.0.1
 Environment=RABBITMQ_NODENAME=rabbit@localhost
-Environment=RABBITMQ_CONFIG_FILE=$base/rabbitmq.conf
-Environment=RABBITMQ_ENABLED_PLUGINS_FILE=$base/rabbitmq.plugins
+Environment=RABBITMQ_CONFIG_FILE=$settings/rabbitmq.conf
+Environment=RABBITMQ_ENABLED_PLUGINS_FILE=$settings/rabbitmq.plugins
 Environment=RABBITMQ_MNESIA_BASE=/var/lib/turtle-soup-rabbitmq/mnesia
 Environment=RABBITMQ_LOGS=-
 Environment="RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS=+S 2:2 +SDcpu 1 +SDio 1"
@@ -190,13 +223,13 @@ EOF
 write_unit turtle-soup-jaeger.service 'Turtle Soup Jaeger' 256M <<EOF
 DynamicUser=true
 Environment=JAEGER_LISTEN_HOST=127.0.0.1
-ExecStart=$bin/jaeger --config=$base/jaeger.yml
+ExecStart=$bin/jaeger --config=$settings/jaeger.yml
 EOF
 write_unit turtle-soup-prometheus.service 'Turtle Soup Prometheus' 320M <<EOF
 User=prometheus
 Group=prometheus
 StateDirectory=turtle-soup-prometheus
-ExecStart=/usr/bin/prometheus --config.file=$base/prometheus.yml --web.listen-address=127.0.0.1:19090 --storage.tsdb.path=/var/lib/turtle-soup-prometheus --storage.tsdb.retention.time=2d --storage.tsdb.retention.size=256MB
+ExecStart=/usr/bin/prometheus --config.file=$settings/prometheus.yml --web.listen-address=127.0.0.1:19090 --storage.tsdb.path=/var/lib/turtle-soup-prometheus --storage.tsdb.retention.time=2d --storage.tsdb.retention.size=256MB
 EOF
 
 cat > "$base/main.env" <<EOF
@@ -224,7 +257,7 @@ ready=false
 for attempt in {1..60}; do
   if [[ -n $(ss -H -ltn 'sport = :5674') ]] &&
     REDISCLI_AUTH="$redis_pass" redis-cli -h 127.0.0.1 -p 6381 ping 2>/dev/null | grep -qx PONG &&
-    curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:16686/api/services >/dev/null &&
+    curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:16686/ >/dev/null &&
     curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:19090/-/ready >/dev/null; then
     ready=true
     break

@@ -14,8 +14,6 @@ extensions:
   jaeger_query:
     storage:
       traces: local_memory
-    ai:
-      agent_url: ""
     http:
       endpoint: 127.0.0.1:16686
     grpc:
