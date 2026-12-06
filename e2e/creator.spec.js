@@ -76,7 +76,7 @@ test('创作建议人工采纳，后台有脱敏轨迹，玩家只读主动选�
     await expect(admin.getByRole('heading', { name: 'Agent Harness 控制台' })).toBeVisible()
     await admin.getByRole('button', { name: new RegExp(`#${runId} 构思新题`) }).click()
     await expect(admin.getByText('工具 · read_draft')).toBeVisible()
-    await expect(admin.getByText('48 Token', { exact: false })).toBeVisible()
+    await expect(admin.getByText('72 Token', { exact: false })).toBeVisible()
     await expect(admin.getByText('测试电源', { exact: false })).toHaveCount(0)
   } finally {
     await player.close()

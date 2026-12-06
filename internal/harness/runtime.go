@@ -91,6 +91,7 @@ func Run(ctx context.Context, model Model, system, input string, tools []Tool, r
 	messages := []Message{{Role: "system", Content: system}, {Role: "user", Content: input}}
 	seen := make(map[string]bool)
 	calls, tokens := 0, 0
+	repairing := false
 	for turn := range MaxTurns {
 		if err := ctx.Err(); err != nil {
 			return "", err
@@ -117,7 +118,21 @@ func Run(ctx context.Context, model Model, system, input string, tools []Tool, r
 			if len(message.Content) > 12<<10 || strings.TrimSpace(message.Content) == "" {
 				return "", ErrProtocol
 			}
-			return message.Content, ctx.Err()
+			content := strings.TrimSpace(message.Content)
+			if content[0] == '{' && json.Valid([]byte(content)) {
+				return content, ctx.Err()
+			}
+			if repairing || turn == MaxTurns-1 {
+				return "", ErrProtocol
+			}
+			// 仅补一次结构化整理，沿用本轮工具证据和原有预算。整理阶段不再调工具。
+			repairing = true
+			definitions = nil
+			messages = append(messages, message, Message{Role: "user", Content: "根据原任务和已取得的工具结果，按系统要求完成最终建议。仅输出一个 JSON 对象，不要围栏；没有依据的可选字段请省略。"})
+			continue
+		}
+		if repairing {
+			return "", ErrProtocol
 		}
 		if turn == MaxTurns-1 || calls+len(message.ToolCalls) > MaxCalls {
 			return "", ErrBudget

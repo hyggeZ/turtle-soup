@@ -53,9 +53,10 @@ export async function startQwen(port = qwenPort, modelDelay = 0) {
       if (body.model === qwenModel && prompt.startsWith('你是海龟汤作者的创作助手。')) {
         const toolResult = body.messages.find(message => message.role === 'tool')
         const readDraft = body.tools?.some(tool => tool.function.name === 'read_draft')
+        const jsonOnly = body.response_format?.type === 'json_object' && !body.tools?.length
         const message = !toolResult && readDraft
           ? { tool_calls: [{ id: 'fixture-draft', type: 'function', function: { name: 'read_draft', arguments: '{}' } }] }
-          : { content: JSON.stringify({
+          : !jsonOnly ? { content: '这里是普通文本建议。' } : { content: JSON.stringify({
             advice: '可以围绕钟表的时间差安排线索。',
             proposal: { title: '停摆的钟', surface: '这只钟每天正午都停一次。', answer: '店主在正午断开了测试电源。' },
             hints: ['注意事件发生的时间。'],
