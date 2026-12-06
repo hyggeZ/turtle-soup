@@ -61,10 +61,11 @@ type HTTPClient interface {
 }
 
 type Provider struct {
-	Key     string
-	BaseURL string
-	Model   string
-	Client  HTTPClient
+	Key             string
+	BaseURL         string
+	Model           string
+	Client          HTTPClient
+	ReasoningEffort string
 }
 
 // NewProviderFromEnv 读取百炼配置。默认禁止重定向，以免转发私有题目和凭据。

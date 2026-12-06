@@ -31,14 +31,15 @@ func (p ChatProvider) Next(ctx context.Context, messages []Message, tools []Defi
 		definitions = append(definitions, function{Type: "function", Function: tool})
 	}
 	payload := struct {
-		Model          string          `json:"model"`
-		Messages       []Message       `json:"messages"`
-		Tools          []function      `json:"tools,omitempty"`
-		MaxTokens      int             `json:"max_tokens"`
-		Temperature    float64         `json:"temperature"`
-		EnableThinking bool            `json:"enable_thinking"`
-		ResponseFormat json.RawMessage `json:"response_format,omitempty"`
-	}{Model: p.Model, Messages: messages, Tools: definitions, MaxTokens: 1800}
+		Model           string          `json:"model"`
+		Messages        []Message       `json:"messages"`
+		Tools           []function      `json:"tools,omitempty"`
+		MaxTokens       int             `json:"max_tokens"`
+		Temperature     float64         `json:"temperature"`
+		EnableThinking  bool            `json:"enable_thinking"`
+		ReasoningEffort string          `json:"reasoning_effort,omitempty"`
+		ResponseFormat  json.RawMessage `json:"response_format,omitempty"`
+	}{Model: p.Model, Messages: messages, Tools: definitions, MaxTokens: 1800, ReasoningEffort: p.ReasoningEffort}
 	if len(tools) == 0 {
 		payload.ResponseFormat = json.RawMessage(`{"type":"json_object"}`)
 	}

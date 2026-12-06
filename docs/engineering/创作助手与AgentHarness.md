@@ -46,7 +46,7 @@ DeepSeek Harness 提供的模块式扩展和 Web 入口是设计参考。本项�
 
 | 资源 | 配置 | 用途 |
 | --- | --- | --- |
-| 百炼模型 | `CREATOR_ENABLED=true`。双进程用 `CREATOR_API_KEY`，可选 `CREATOR_BASE_URL` 和 `CREATOR_MODEL` | 创作任务需要支持非流式 Function Calling 的模型。单进程可以沿用 `DASHSCOPE_API_KEY`、`QWEN_BASE_URL` 和 `QWEN_MODEL`；未指定模型时默认为 `qwen-plus`。双进程主站通过权限受限的配置加载创作专用变量，主持与质检继续走独立执行器。 |
+| 百炼模型 | `CREATOR_ENABLED=true`。双进程用 `CREATOR_API_KEY`，可选 `CREATOR_BASE_URL` 和 `CREATOR_MODEL` | 创作任务需要支持非流式 Function Calling 的模型。单进程可以沿用 `DASHSCOPE_API_KEY`、`QWEN_BASE_URL` 和 `QWEN_MODEL`；未指定模型时默认为 `qwen-plus`。若兼容端点支持 `reasoning_effort`，可通过 `CREATOR_REASONING_EFFORT` 单独配置创作调用的推理强度。双进程主站通过权限受限的配置加载创作专用变量，主持与质检继续走独立执行器。 |
 | 中文 Embedding | `EMBEDDING_BASE_URL`、`EMBEDDING_MODEL`、`EMBEDDING_API_KEY` | 可选。使用兼容 `/embeddings` 的供应商，百炼同工作区若有权限可复用 Key。首轮可选 `text-embedding-v4`，单次最多发送 9 个输入。 |
 | 公共题库 MCP | `CATALOG_DATABASE_URL` | 可选。给本机 stdio 客户端配置 PostgreSQL 只读账号。工具只需要公开题查询所用列。无模型 API 调用。 |
 

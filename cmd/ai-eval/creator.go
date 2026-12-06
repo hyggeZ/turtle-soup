@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"slices"
+	"strings"
 	"time"
 
 	"turtle-soup/internal/agent"
@@ -39,6 +40,7 @@ func runCreator(args []string, stdout io.Writer) error {
 	if model := os.Getenv("CREATOR_MODEL"); model != "" {
 		provider.Model = model
 	}
+	provider.ReasoningEffort = strings.TrimSpace(os.Getenv("CREATOR_REASONING_EFFORT"))
 	if !provider.Ready() {
 		return errors.New("需配置支持工具调用的百炼模型及 DASHSCOPE_API_KEY")
 	}

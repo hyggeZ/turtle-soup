@@ -40,6 +40,9 @@ func creatorModel() harness.Model {
 	if model := env("CREATOR_MODEL"); model != "" {
 		provider.Model = model
 	}
+	if effort := env("CREATOR_REASONING_EFFORT"); effort != "" {
+		provider.ReasoningEffort = effort
+	}
 	return harness.ChatProvider{Provider: provider}
 }
 
