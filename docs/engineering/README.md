@@ -1,5 +1,7 @@
 # 工程记录
 
+- [AI 试玩、任务恢复与 Agent 评测](AI试玩与Agent评测.md)
+
 - [创作助手与 Agent Harness](创作助手与AgentHarness.md)
 
 - [运行观测与性能诊断](运行观测与性能诊断.md)

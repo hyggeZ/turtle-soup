@@ -15,6 +15,58 @@
     { "name": "创作助手" }
   ],
   "paths": {
+    "/api/creator/playtests": {
+      "get": {
+        "tags": ["创作助手"], "summary": "列出登录作者七天内的私有试玩任务",
+        "security": [{ "sessionCookie": [] }],
+        "responses": { "200": { "description": "状态、最近任务和是否可开始试玩。" }, "401": { "description": "需要登录。" } }
+      },
+      "post": {
+        "tags": ["创作助手"], "summary": "以当前草稿快照后台启动 AI 试玩",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [{ "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SoupDraft" } } } },
+        "responses": {
+          "202": { "description": "任务已受理，或返回同一幂等键已有的任务。" },
+          "400": { "description": "草稿或幂等键无效。" },
+          "401": { "description": "需要登录。" },
+          "409": { "description": "同一个幂等键已经用于另一版草稿。" },
+          "429": { "description": "任务或日额度达到上限。" },
+          "503": { "description": "试玩服务尚未启用或暂不可用。" }
+        }
+      }
+    },
+    "/api/creator/playtests/{id}": {
+      "get": {
+        "tags": ["创作助手"], "summary": "读取作者自己的试玩进度、判定和质检报告",
+        "description": "模型截断或校验失败时，已完成的其他步骤可继续。未能校验的判词标记为未判定，缺失的质检通过 checkpoint.reviewError 说明。步骤的 errorCode 记录失败原因。",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/ID" } }],
+        "responses": { "200": { "description": "任务状态和已保存结果。" }, "404": { "description": "任务不存在、属于其他账号或已过期。" } }
+      }
+    },
+    "/api/creator/playtests/{id}/{action}": {
+      "post": {
+        "tags": ["创作助手"], "summary": "继续、取消或确认查看自己的试玩",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/ID" } },
+          { "name": "action", "in": "path", "required": true, "schema": { "enum": ["resume", "cancel", "accept"] } }
+        ],
+        "responses": {
+          "200": { "description": "返回最新任务状态。" },
+          "404": { "description": "任务不存在或无权访问。" },
+          "409": { "description": "任务当前状态不允许该操作。" }
+        }
+      }
+    },
+    "/api/admin/harness/playtests": {
+      "get": {
+        "tags": ["创作助手"], "summary": "查看试玩状态、步骤数和错误类别",
+        "security": [{ "sessionCookie": [] }],
+        "responses": { "200": { "description": "只含运行元数据，最多 50 条。" }, "403": { "description": "需要管理员权限。" } }
+      }
+    },
     "/api/creator/capabilities": {
       "get": {
         "tags": ["创作助手"],

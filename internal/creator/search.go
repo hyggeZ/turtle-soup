@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -48,6 +49,7 @@ type Embedder interface {
 type Search struct {
 	Catalog   Catalog
 	Embedding Embedder
+	Index     VectorIndex
 }
 
 type SearchResult struct {
@@ -93,7 +95,25 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 		})
 	}
 	sortRanks()
-	if semantic && s.Embedding != nil && len(ranks) > 0 {
+	if semantic && s.Embedding != nil && s.Index != nil {
+		keyword := make([]Reference, 0, 12)
+		for _, item := range ranks {
+			if item.score <= 0 || len(keyword) >= 12 {
+				break
+			}
+			keyword = append(keyword, item.ref)
+		}
+		semanticCtx, stop := context.WithTimeout(ctx, 9*time.Second)
+		defer stop()
+		vectors, err := s.Embedding.Embed(semanticCtx, []string{query})
+		if err == nil && len(vectors) == 1 {
+			dense, indexErr := s.Index.Nearest(semanticCtx, vectors[0], 12)
+			if indexErr == nil && len(dense) > 0 {
+				return SearchResult{Mode: "hybrid_index", References: fuseReferences(keyword, dense)}, ctx.Err()
+			}
+		}
+		mode = "keyword_fallback"
+	} else if semantic && s.Embedding != nil && len(ranks) > 0 {
 		// Re-rank a bounded candidate set without indexing any private content.
 		inputs := []string{query}
 		for _, item := range ranks[:min(8, len(ranks))] {
@@ -118,6 +138,46 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 		result.References = append(result.References, item.ref)
 	}
 	return result, ctx.Err()
+}
+
+func fuseReferences(keyword, dense []Reference) []Reference {
+	type candidate struct {
+		ref   Reference
+		score float64
+	}
+	items := map[int64]candidate{}
+	for _, results := range [][]Reference{keyword, dense} {
+		for i, ref := range results {
+			item := items[ref.ID]
+			item.ref = ref
+			item.score += 1 / float64(60+i+1)
+			items[ref.ID] = item
+		}
+	}
+	ranks := make([]candidate, 0, len(items))
+	for _, item := range items {
+		ranks = append(ranks, item)
+	}
+	slices.SortFunc(ranks, func(a, b candidate) int {
+		if a.score > b.score {
+			return -1
+		}
+		if a.score < b.score {
+			return 1
+		}
+		if a.ref.ID < b.ref.ID {
+			return -1
+		}
+		if a.ref.ID > b.ref.ID {
+			return 1
+		}
+		return 0
+	})
+	result := make([]Reference, 0, min(5, len(ranks)))
+	for _, item := range ranks[:min(5, len(ranks))] {
+		result = append(result, item.ref)
+	}
+	return result
 }
 
 func grams(text string) []string {

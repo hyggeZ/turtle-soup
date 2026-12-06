@@ -1,0 +1,79 @@
+{
+  "suite": "original-host-stories-playtest-v1",
+  "model": "Qwen3.8-Flash-Next",
+  "outputFloor": 900,
+  "reasoningEffort": "none",
+  "items": [
+    {
+      "story": "evening-clock",
+      "trial": 1,
+      "completed": false,
+      "failure": "output_limit",
+      "clarifications": 0,
+      "issues": 0,
+      "steps": [
+        {
+          "stage": "blind_plan",
+          "elapsedMs": 514,
+          "model": "Qwen3.8-Flash-Next",
+          "tokens": 200
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 544,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 723
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 987,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 882
+        }
+      ],
+      "elapsedMs": 4608
+    },
+    {
+      "story": "gallery-long-shift",
+      "trial": 1,
+      "completed": false,
+      "failure": "step_failed",
+      "clarifications": 0,
+      "restore": "不完整",
+      "issues": 0,
+      "steps": [
+        {
+          "stage": "blind_plan",
+          "elapsedMs": 308,
+          "model": "Qwen3.8-Flash-Next",
+          "tokens": 182
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 398,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 667
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 1637,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 1121
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 1292,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 1035
+        },
+        {
+          "stage": "restore",
+          "elapsedMs": 865,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 794
+        }
+      ],
+      "elapsedMs": 8295
+    }
+  ]
+}

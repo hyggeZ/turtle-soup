@@ -110,7 +110,7 @@ func (j *Jobs) Finish(ctx context.Context, claim JobClaim, report Report, review
 			claim.ID, claim.Attempt, data)
 		return rows.RowsAffected() == 1, err
 	}
-	if !errors.Is(reviewErr, errInvalidReport) && claim.Attempt < maxJobAttempts {
+	if !errors.Is(reviewErr, ErrInvalidReport) && claim.Attempt < maxJobAttempts {
 		delay := 2 * claim.Attempt
 		rows, err := j.db.Exec(ctx, `UPDATE qa_jobs SET status='queued',lease_until=NULL,
 			run_at=NOW()+make_interval(secs=>$3::int),publish_at=NOW()+make_interval(secs=>$3::int)`+ownedAttempt,
@@ -118,7 +118,7 @@ func (j *Jobs) Finish(ctx context.Context, claim JobClaim, report Report, review
 		return rows.RowsAffected() == 1, err
 	}
 	code := "unavailable"
-	if errors.Is(reviewErr, errInvalidReport) {
+	if errors.Is(reviewErr, ErrInvalidReport) {
 		code = "invalid"
 	}
 	rows, err := j.db.Exec(ctx, `UPDATE qa_jobs SET status='failed',error_code=$3,draft=NULL,lease_until=NULL`+ownedAttempt,

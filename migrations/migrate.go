@@ -77,6 +77,12 @@ var qaJobsSQL string
 //go:embed 023_creator_runs.sql
 var creatorRunsSQL string
 
+//go:embed 024_creator_playtests.sql
+var creatorPlaytestsSQL string
+
+//go:embed 025_creator_reference_index.sql
+var creatorReferenceIndexSQL string
+
 // Apply 只执行尚未应用的脚本；锁避免多进程同时改表。
 func Apply(ctx context.Context, db *pgxpool.Pool) error {
 	tx, err := db.Begin(ctx)
@@ -98,7 +104,7 @@ func Apply(ctx context.Context, db *pgxpool.Pool) error {
 		authSQL, forumSQL, gameSQL, rolesSQL, gameIntegritySQL, agentSQL, commentsSQL, soupManageSQL,
 		aiGlobalUsageSQL, userProfileSQL, roomLifecycleSQL, commentCursorSQL, soupModerationSQL, commentPublishLimitSQL,
 		waitingRoomModerationSQL, roomAnswerParentIndexSQL, roomEventReplyIndexSQL, adminAuditLogsSQL, soupEditVersionSQL,
-		puzzleTruthSQL, publicFeedCacheSQL, qaJobsSQL, creatorRunsSQL,
+		puzzleTruthSQL, publicFeedCacheSQL, qaJobsSQL, creatorRunsSQL, creatorPlaytestsSQL, creatorReferenceIndexSQL,
 	}
 	for i, script := range scripts {
 		version := i + 1

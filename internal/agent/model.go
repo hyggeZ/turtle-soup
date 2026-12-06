@@ -66,13 +66,16 @@ type Qwen struct {
 	Model           string
 	Client          HTTPClient
 	ContextStrategy ContextStrategy
+	OutputFloor     int
+	ReasoningEffort string
 	runtime         aiexec.Executor
 }
 
 // NewQwenFromEnv 保留主站直接调用百炼的方式，也供离线评测使用。
 func NewQwenFromEnv() *Qwen {
 	provider := aiexec.NewProviderFromEnv()
-	return &Qwen{Key: provider.Key, BaseURL: provider.BaseURL, Model: provider.Model, Client: provider.Client}
+	return &Qwen{Key: provider.Key, BaseURL: provider.BaseURL, Model: provider.Model, Client: provider.Client,
+		OutputFloor: provider.OutputFloor, ReasoningEffort: provider.ReasoningEffort}
 }
 
 // NewQwenWithRuntime 只更换模型执行方式。主持规则和判词校验仍在主站。
@@ -88,7 +91,8 @@ func (q *Qwen) Executor() aiexec.Executor {
 	if q.runtime != nil {
 		return q.runtime
 	}
-	return &aiexec.Provider{Key: q.Key, BaseURL: q.BaseURL, Model: q.Model, Client: q.Client}
+	return &aiexec.Provider{Key: q.Key, BaseURL: q.BaseURL, Model: q.Model, Client: q.Client,
+		OutputFloor: q.OutputFloor, ReasoningEffort: q.ReasoningEffort}
 }
 
 func (q *Qwen) Ready() bool {
@@ -167,14 +171,17 @@ func (q *Qwen) complete(ctx context.Context, prompt string, payload any, maxToke
 		return Decision{}, "", err
 	}
 	reply, err := exec.Complete(ctx, aiexec.Request{Prompt: prompt, Input: userData, MaxTokens: maxTokens})
+	decision := Decision{Model: reply.Model, LatencyMS: reply.LatencyMS, PromptTokens: reply.PromptTokens,
+		CompletionTokens: reply.CompletionTokens, PromptVersion: PromptVersion}
+	if errors.Is(err, aiexec.ErrOutputLimit) {
+		return decision, "", errors.Join(ErrInvalidOutput, aiexec.ErrOutputLimit)
+	}
 	if errors.Is(err, aiexec.ErrInvalidOutput) {
 		return Decision{}, "", ErrInvalidOutput
 	}
 	if err != nil {
 		return Decision{}, "", ErrUnavailable
 	}
-	decision := Decision{Model: reply.Model, LatencyMS: reply.LatencyMS, PromptTokens: reply.PromptTokens,
-		CompletionTokens: reply.CompletionTokens, PromptVersion: PromptVersion}
 	return decision, reply.Content, nil
 }
 

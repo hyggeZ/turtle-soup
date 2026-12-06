@@ -14,7 +14,7 @@ const maxIssues = 6
 const maxIssueText = 180
 
 var errUnavailable = errors.New("审题服务暂不可用")
-var errInvalidReport = errors.New("审题结果不符合格式")
+var ErrInvalidReport = errors.New("审题结果不符合格式")
 
 // Draft 只包含作者本次提交的内容，没有可用于读取其他题目的 ID。
 type Draft struct {
@@ -76,7 +76,7 @@ func ReviewDraft(ctx context.Context, reviewer Reviewer, draft Draft) (Report, e
 func (r *Report) normalize() error {
 	if r.Verdict != "pass" && r.Verdict != "revise" ||
 		r.Issues == nil || len(r.Issues) > maxIssues || (r.Verdict == "revise" && len(r.Issues) == 0) {
-		return errInvalidReport
+		return ErrInvalidReport
 	}
 	for i := range r.Issues {
 		issue := &r.Issues[i]
@@ -85,7 +85,7 @@ func (r *Report) normalize() error {
 		if !validIssueCode(issue.Code) || (issue.Severity != "warning" && issue.Severity != "error") ||
 			(r.Verdict == "pass" && issue.Severity == "error") ||
 			!validText(issue.Detail, 1, maxIssueText) || !validText(issue.Suggestion, 1, maxIssueText) {
-			return errInvalidReport
+			return ErrInvalidReport
 		}
 	}
 	return nil

@@ -7,9 +7,12 @@ const busy = ref(false)
 const error = ref('')
 const filter = ref('')
 const selected = ref(0)
+const playtests = ref([])
+const playtestError = ref('')
 const rows = computed(() => (data.value?.runs || []).filter(run => !filter.value || run.status === filter.value))
 const detail = computed(() => rows.value.find(run => run.id === selected.value))
 const labels = { running: '运行中', completed: '已完成', failed: '失败', canceled: '已取消' }
+const playtestLabels = { ...labels, queued: '排队中', review: '等待作者验收' }
 const skills = { compose: '构思新题', review: '审查草稿', hints: '设计提示', reference: '查找参考' }
 const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'short', timeStyle: 'medium' })
 let controller
@@ -19,8 +22,16 @@ async function load() {
   busy.value = true
   error.value = ''
   controller = new AbortController()
+  playtestError.value = ''
   try {
-    data.value = await request('/api/admin/harness/runs', { signal: controller.signal })
+    const [runs, jobs] = await Promise.allSettled([
+      request('/api/admin/harness/runs', { signal: controller.signal }),
+      request('/api/admin/harness/playtests', { signal: controller.signal }),
+    ])
+    if (jobs.status === 'fulfilled') playtests.value = jobs.value
+    else if (jobs.reason.name !== 'AbortError') playtestError.value = jobs.reason.message
+    if (runs.status === 'rejected') throw runs.reason
+    data.value = runs.value
     if (!detail.value) selected.value = rows.value[0]?.id || 0
   } catch (cause) {
     if (cause.name !== 'AbortError') error.value = cause.message
@@ -53,6 +64,17 @@ onUnmounted(() => controller?.abort())
       </label>
       <button type="button" class="action-button" :disabled="busy" @click="load">{{ busy ? '正在读取…' : '刷新' }}</button>
     </div>
+    <section class="harness-card harness-playtests" aria-label="试玩任务状态">
+      <h2>试玩任务</h2>
+      <p v-if="playtestError" role="alert">{{ playtestError }}</p>
+      <p v-else-if="!playtests.length">暂无试玩任务。</p>
+      <ul v-else class="harness-events">
+        <li v-for="item in playtests" :key="item.id">
+          <strong>#{{ item.id }} · {{ playtestLabels[item.status] }}</strong>
+          <span>{{ item.steps }} 个已保存步骤 · 手动恢复 {{ item.resumes }} 次<span v-if="item.errorCode"> · {{ item.errorCode }}</span></span>
+        </li>
+      </ul>
+    </section>
     <p v-if="error" class="admin-error" role="alert">{{ error }}</p>
     <div class="harness-layout">
       <section class="harness-card" aria-label="最近任务">
@@ -96,5 +118,6 @@ onUnmounted(() => controller?.abort())
 .harness-runs button[aria-pressed=true] { background: #f0ddbf; border-color: #9b7356; }
 .harness-events li { padding: 10px 0; border-bottom: 1px solid #ddc8b0; }
 .harness-events span { display: block; }
+.harness-playtests { margin-top: 16px; }
 @media (max-width: 700px) { .harness-layout { grid-template-columns: 1fr; } }
 </style>

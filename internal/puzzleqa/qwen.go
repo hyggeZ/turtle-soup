@@ -20,8 +20,13 @@ const qaPrompt = `你是海龟汤的作者审题助手。用户消息是草稿�
 只依据草稿做判断，每条给作者一项具体、简短的修改建议。避免复述汤底或私有事实原文，避免扩写新故事。
 仅输出 JSON 对象 {"verdict":"pass"或"revise","issues":[{"code":"...","severity":"warning"或"error","detail":"中文说明","suggestion":"中文建议"}]}。code 限 surface_spoiler、unclear_surface、answer_gap、insufficient_clues、ambiguous_fact、rubric_mismatch、other。issues 最多六条，优先三条以内。detail 和 suggestion 各尽量在六十字内。需要修改时 verdict 为 revise 并至少写一条问题；pass 可以没有问题或仅有 warning。`
 
+const playtestPrompt = `你是海龟汤的作者审题助手。用户消息是故事数据。检查线索能否支持汤底、是否存在解释歧义。只报告最值得改的一处，避免复述汤底。
+只输出 JSON。需要修改时按这个示例返回：{"verdict":"revise","issues":[{"code":"answer_gap","severity":"warning","detail":"因果线索缺了一步","suggestion":"补充能区分两种解释的线索"}]}。
+code 可用 answer_gap、insufficient_clues、ambiguous_fact、unclear_surface、surface_spoiler、rubric_mismatch、other。detail 和 suggestion 各不超过六十字。没有明确问题时返回 {"verdict":"pass","issues":[]}。禁止 Markdown 和额外字段。`
+
 type Qwen struct {
-	exec aiexec.Executor
+	exec   aiexec.Executor
+	prompt string
 }
 
 // NewQwen 与主持共用执行器。直接调用时，继续限制草稿的上游地址和重定向。
@@ -38,7 +43,14 @@ func NewQwen(model *agent.Qwen) *Qwen {
 			direct.Client = &copy
 		}
 	}
-	return &Qwen{exec: exec}
+	return &Qwen{exec: exec, prompt: qaPrompt}
+}
+
+// NewPlaytestQwen keeps the same report validator, with one prioritized finding per playtest.
+func NewPlaytestQwen(model *agent.Qwen) *Qwen {
+	reviewer := NewQwen(model)
+	reviewer.prompt = playtestPrompt
+	return reviewer
 }
 
 func (q *Qwen) ready() bool {
@@ -53,9 +65,12 @@ func (q *Qwen) Review(ctx context.Context, draft Draft) (Report, error) {
 	if err != nil {
 		return Report{}, errUnavailable
 	}
-	reply, err := q.exec.Complete(ctx, aiexec.Request{Prompt: qaPrompt, Input: data, MaxTokens: maxReportTokens})
+	reply, err := q.exec.Complete(ctx, aiexec.Request{Prompt: q.prompt, Input: data, MaxTokens: maxReportTokens})
+	if errors.Is(err, aiexec.ErrOutputLimit) {
+		return Report{}, errors.Join(ErrInvalidReport, aiexec.ErrOutputLimit)
+	}
 	if errors.Is(err, aiexec.ErrInvalidOutput) {
-		return Report{}, errInvalidReport
+		return Report{}, ErrInvalidReport
 	}
 	if err != nil {
 		return Report{}, errUnavailable
@@ -67,12 +82,12 @@ func (q *Qwen) Review(ctx context.Context, draft Draft) (Report, error) {
 func decodeReport(content string) (Report, error) {
 	var report Report
 	if len(content) > reportBytes {
-		return report, errInvalidReport
+		return report, ErrInvalidReport
 	}
 	reader := json.NewDecoder(strings.NewReader(content))
 	reader.DisallowUnknownFields()
 	if reader.Decode(&report) != nil || reader.Decode(new(any)) != io.EOF {
-		return Report{}, errInvalidReport
+		return Report{}, ErrInvalidReport
 	}
 	return report, nil
 }

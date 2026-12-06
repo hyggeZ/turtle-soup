@@ -53,7 +53,7 @@ func TestProviderProducesCompatibleRequest(t *testing.T) {
 			t.Fatal(err)
 		}
 		if payload.Model != "test-model" || payload.MaxOutputTokens != 80 || payload.EnableThinking ||
-			payload.Temperature != 0 || string(payload.ResponseFormat) != `{"type":"json_object"}` ||
+			payload.Temperature != 0 || payload.ReasoningEffort != "" || string(payload.ResponseFormat) != `{"type":"json_object"}` ||
 			len(payload.Messages) != 2 || payload.Messages[0] != (ChatMessage{"system", request.Prompt}) ||
 			payload.Messages[1] != (ChatMessage{"user", string(request.Input)}) {
 			t.Fatalf("模型请求参数不符合契约：%#v", payload)
@@ -64,6 +64,22 @@ func TestProviderProducesCompatibleRequest(t *testing.T) {
 	got, err := provider.Complete(ctx, request)
 	if err != nil || got.Content != `{"result":"是"}` || got.Model != "test-model" || got.PromptTokens != 30 || got.CompletionTokens != 8 {
 		t.Fatalf("未保留模型结果或用量：%#v %v", got, err)
+	}
+}
+
+func TestProviderReportsTruncationAndPreservesUsage(t *testing.T) {
+	provider := &Provider{Key: "fixture", BaseURL: "https://provider.example/v1", Model: "fixture", OutputFloor: 900, ReasoningEffort: "none"}
+	provider.Client = providerClient(func(req *http.Request) (*http.Response, error) {
+		var body ChatRequest
+		if err := json.NewDecoder(req.Body).Decode(&body); err != nil || body.MaxOutputTokens != 900 || body.ReasoningEffort != "none" {
+			t.Fatalf("unexpected budget or reasoning settings: %d %q; %v", body.MaxOutputTokens, body.ReasoningEffort, err)
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+			`{"choices":[{"finish_reason":"length","message":{"content":"private truncated result"}}],"usage":{"prompt_tokens":800,"completion_tokens":900}}`))}, nil
+	})
+	out, err := provider.Complete(t.Context(), Request{Prompt: "规则", Input: json.RawMessage(`{}`), MaxTokens: 80})
+	if !errors.Is(err, ErrOutputLimit) || !errors.Is(err, ErrInvalidOutput) || out.CompletionTokens != 900 || out.PromptTokens != 800 || out.Content != "" {
+		t.Fatalf("unexpected truncation result: %+v %v", out, err)
 	}
 }
 

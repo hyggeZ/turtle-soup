@@ -6,18 +6,21 @@ import (
 	"errors"
 	"flag"
 	"io"
+	"strconv"
 	"strings"
 	"time"
 
 	"turtle-soup/internal/agent"
+	"turtle-soup/internal/aiexec"
 	"turtle-soup/internal/hosteval"
 )
 
 type hostRun struct {
-	Strategy agent.ContextStrategy `json:"strategy"`
-	Trial    int                   `json:"trial"`
-	Report   hosteval.Report       `json:"report"`
-	Policy   string                `json:"policy,omitempty"`
+	Strategy    agent.ContextStrategy `json:"strategy"`
+	Trial       int                   `json:"trial"`
+	Report      hosteval.Report       `json:"report"`
+	Policy      string                `json:"policy,omitempty"`
+	OutputFloor int                   `json:"outputFloor"`
 }
 
 func runHost(args []string, stdout io.Writer) error {
@@ -30,6 +33,7 @@ func runHost(args []string, stdout io.Writer) error {
 	timeout := flags.Duration("timeout", 10*time.Minute, "整次评测时限")
 	out := flags.String("out", "-", "JSON 输出文件，- 表示标准输出")
 	judges := flags.String("judges", "baseline", "baseline、review 或 both")
+	floorsArg := flags.String("output-floors", "", "用逗号分隔的输出 Token 下限；空值沿用环境配置")
 	if flags.Parse(args) != nil || flags.NArg() != 0 || *trials < 1 || *trials > 5 || *timeout <= 0 || *out == "" {
 		return errors.New("主持评测参数无效")
 	}
@@ -59,6 +63,17 @@ func runHost(args []string, stdout io.Writer) error {
 	if !model.Ready() {
 		return errors.New("需要配置 DASHSCOPE_API_KEY 和有效的模型地址")
 	}
+	floors := []int{model.OutputFloor}
+	if *floorsArg != "" {
+		floors = nil
+		for _, raw := range strings.Split(*floorsArg, ",") {
+			value, err := strconv.Atoi(strings.TrimSpace(raw))
+			if err != nil || value < 0 || value > aiexec.MaxOutputTokens || len(floors) >= 4 {
+				return errors.New("输出下限须为最多四个 0 至 1200 的整数")
+			}
+			floors = append(floors, value)
+		}
+	}
 	result := struct {
 		Model         string    `json:"model"`
 		PromptVersion string    `json:"promptVersion"`
@@ -70,16 +85,19 @@ func runHost(args []string, stdout io.Writer) error {
 		for _, mode := range modes {
 			for _, strategy := range strategies {
 				model.ContextStrategy = strategy
-				for _, policy := range policies {
-					var decider agent.Decider = model
-					if policy == "review" {
-						decider = agent.ReviewQuestions{Model: model}
+				for _, floor := range floors {
+					model.OutputFloor = floor
+					for _, policy := range policies {
+						var decider agent.Decider = model
+						if policy == "review" {
+							decider = agent.ReviewQuestions{Model: model}
+						}
+						report, err := hosteval.Evaluate(ctx, decider, suite, mode)
+						if err != nil {
+							return err
+						}
+						result.Runs = append(result.Runs, hostRun{Strategy: strategy, Trial: trial, Report: report, Policy: policy, OutputFloor: floor})
 					}
-					report, err := hosteval.Evaluate(ctx, decider, suite, mode)
-					if err != nil {
-						return err
-					}
-					result.Runs = append(result.Runs, hostRun{Strategy: strategy, Trial: trial, Report: report, Policy: policy})
 				}
 			}
 		}

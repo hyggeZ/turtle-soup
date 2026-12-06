@@ -124,13 +124,13 @@ func TestQwenRejectsInvalidResponses(t *testing.T) {
 		err     error
 	}{
 		{"供应商不可用", http.StatusServiceUnavailable, "", errUnavailable},
-		{"无效外层 JSON", http.StatusOK, "{", errInvalidReport},
-		{"输出截断", http.StatusOK, choiceResponse("length", validReport), errInvalidReport},
-		{"多于一个候选", http.StatusOK, `{"choices":[{},{}]}`, errInvalidReport},
-		{"额外报告字段", http.StatusOK, choiceResponse("stop", `{"verdict":"pass","issues":[],"draft":"私有内容"}`), errInvalidReport},
-		{"额外报告对象", http.StatusOK, choiceResponse("stop", validReport+" {}"), errInvalidReport},
-		{"模型报告超长", http.StatusOK, choiceResponse("stop", validReport+strings.Repeat(" ", reportBytes)), errInvalidReport},
-		{"完整响应超长", http.StatusOK, choiceResponse("stop", validReport) + strings.Repeat(" ", modelResponseBytes), errInvalidReport},
+		{"无效外层 JSON", http.StatusOK, "{", ErrInvalidReport},
+		{"输出截断", http.StatusOK, choiceResponse("length", validReport), ErrInvalidReport},
+		{"多于一个候选", http.StatusOK, `{"choices":[{},{}]}`, ErrInvalidReport},
+		{"额外报告字段", http.StatusOK, choiceResponse("stop", `{"verdict":"pass","issues":[],"draft":"私有内容"}`), ErrInvalidReport},
+		{"额外报告对象", http.StatusOK, choiceResponse("stop", validReport+" {}"), ErrInvalidReport},
+		{"模型报告超长", http.StatusOK, choiceResponse("stop", validReport+strings.Repeat(" ", reportBytes)), ErrInvalidReport},
+		{"完整响应超长", http.StatusOK, choiceResponse("stop", validReport) + strings.Repeat(" ", modelResponseBytes), ErrInvalidReport},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			calls := 0

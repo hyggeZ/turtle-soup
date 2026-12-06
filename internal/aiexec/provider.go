@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -33,6 +34,7 @@ var (
 	ErrUnavailable    = errors.New("AI 服务未配置或暂时不可用")
 	ErrInvalidRequest = errors.New("AI 请求格式无效")
 	ErrInvalidOutput  = errors.New("AI 返回了无效判定")
+	ErrOutputLimit    = fmt.Errorf("%w: generation reached the output limit", ErrInvalidOutput)
 )
 
 // Request 携带主站已经选好的提示词和输入，模型配置由执行端持有。
@@ -65,6 +67,7 @@ type Provider struct {
 	BaseURL         string
 	Model           string
 	Client          HTTPClient
+	OutputFloor     int
 	ReasoningEffort string
 }
 
@@ -78,10 +81,13 @@ func NewProviderFromEnv() *Provider {
 	if model == "" {
 		model = defaultModel
 	}
+	floor, _ := strconv.Atoi(strings.TrimSpace(os.Getenv("QWEN_MIN_OUTPUT_TOKENS")))
 	return &Provider{
-		Key:     strings.TrimSpace(os.Getenv("DASHSCOPE_API_KEY")),
-		BaseURL: base,
-		Model:   model,
+		Key:             strings.TrimSpace(os.Getenv("DASHSCOPE_API_KEY")),
+		BaseURL:         base,
+		Model:           model,
+		OutputFloor:     min(max(0, floor), MaxOutputTokens),
+		ReasoningEffort: strings.TrimSpace(os.Getenv("QWEN_REASONING_EFFORT")),
 		Client: &http.Client{
 			Timeout:       15 * time.Second,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -118,6 +124,7 @@ type ChatRequest struct {
 	Messages        []ChatMessage   `json:"messages"`
 	ResponseFormat  json.RawMessage `json:"response_format"`
 	EnableThinking  bool            `json:"enable_thinking"`
+	ReasoningEffort string          `json:"reasoning_effort,omitempty"`
 	MaxOutputTokens int             `json:"max_tokens"`
 	Temperature     float64         `json:"temperature"`
 }
@@ -145,7 +152,8 @@ func (p *Provider) Complete(ctx context.Context, req Request) (_ Result, err err
 		Model:           p.Model,
 		Messages:        []ChatMessage{{Role: "system", Content: req.Prompt}, {Role: "user", Content: string(req.Input)}},
 		ResponseFormat:  json.RawMessage(`{"type":"json_object"}`),
-		MaxOutputTokens: req.MaxTokens,
+		ReasoningEffort: p.ReasoningEffort,
+		MaxOutputTokens: max(req.MaxTokens, min(p.OutputFloor, MaxOutputTokens)),
 	}
 	data, err := json.Marshal(payload)
 	if err != nil {
@@ -206,12 +214,16 @@ func (p *Provider) Complete(ctx context.Context, req Request) (_ Result, err err
 	}
 	startDecode := time.Now()
 	var result chatResponse
-	valid := len(raw) <= MaxResponseBytes && json.Unmarshal(raw, &result) == nil &&
-		len(result.Choices) == 1 && result.Choices[0].FinishReason == "stop"
+	decoded := len(raw) <= MaxResponseBytes && json.Unmarshal(raw, &result) == nil && len(result.Choices) == 1
+	valid := decoded && result.Choices[0].FinishReason == "stop"
 	if tracked {
 		observability.RecordPhase(ctx, "llm.decode", startDecode, time.Now(), !valid)
 	}
 	if !valid {
+		if decoded && result.Choices[0].FinishReason == "length" {
+			return Result{Model: p.Model, PromptTokens: result.Usage.PromptTokens, CompletionTokens: result.Usage.CompletionTokens,
+				LatencyMS: float64(time.Since(started)) / float64(time.Millisecond)}, ErrOutputLimit
+		}
 		return Result{}, ErrInvalidOutput
 	}
 	model := result.Model
@@ -233,6 +245,8 @@ func providerErrorType(err error) string {
 		return "canceled"
 	case errors.Is(err, context.DeadlineExceeded):
 		return "timeout"
+	case errors.Is(err, ErrOutputLimit):
+		return "output_limit"
 	case errors.Is(err, ErrInvalidOutput):
 		return "invalid_output"
 	default:

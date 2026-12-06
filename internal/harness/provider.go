@@ -83,6 +83,9 @@ func (p ChatProvider) Next(ctx context.Context, messages []Message, tools []Defi
 		return Reply{}, ErrProtocol
 	}
 	choice := envelope.Choices[0]
+	if choice.Finish == "length" {
+		return Reply{}, aiexec.ErrOutputLimit
+	}
 	if choice.Finish != "stop" && choice.Finish != "tool_calls" || (choice.Finish == "tool_calls") != (len(choice.Message.ToolCalls) > 0) {
 		return Reply{}, ErrProtocol
 	}

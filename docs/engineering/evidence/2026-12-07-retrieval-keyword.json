@@ -1,0 +1,236 @@
+{
+  "suite": "public-reference-v2",
+  "suiteSha256": "e61a9d928b50bba23b43dcf063159e1a11324f00933e48703ffdd7b0ce72b5c6",
+  "documents": 18,
+  "summary": [
+    {
+      "mode": "keyword",
+      "queries": 22,
+      "positiveQueries": 21,
+      "meanRecallAt5": 0.626984126984127,
+      "mrrAt5": 0.6309523809523809,
+      "negativeQueriesWithResults": 0,
+      "fallbackQueries": 0,
+      "p95Us": 1004
+    }
+  ],
+  "items": [
+    {
+      "id": "clock",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 1004,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "keyword",
+      "recallAt5": 0.5,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        4,
+        6,
+        15
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        2
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 1005,
+      "returnedIds": []
+    },
+    {
+      "id": "identification",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 995,
+      "returnedIds": [
+        5
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        12
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        9,
+        17
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 646,
+      "returnedIds": [
+        10
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        11,
+        3,
+        8,
+        10,
+        15
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "light",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        13
+      ]
+    },
+    {
+      "id": "decoy-key",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        14,
+        3
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        15
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 4,
+      "elapsedUs": 0,
+      "returnedIds": [
+        3,
+        10,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        18
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "time-halt",
+      "mode": "keyword",
+      "recallAt5": 0.6666666666666666,
+      "firstRelevantRank": 1,
+      "elapsedUs": 507,
+      "returnedIds": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        5,
+        10
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    }
+  ]
+}

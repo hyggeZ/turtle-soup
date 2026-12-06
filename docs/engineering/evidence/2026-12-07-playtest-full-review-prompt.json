@@ -1,0 +1,102 @@
+{
+  "suite": "original-host-stories-playtest-v1",
+  "model": "Qwen3.8-Flash-Next",
+  "outputFloor": 900,
+  "reasoningEffort": "none",
+  "items": [
+    {
+      "story": "evening-clock",
+      "trial": 1,
+      "completed": true,
+      "clarifications": 0,
+      "restore": "错误",
+      "issues": 0,
+      "unresolvedSteps": 1,
+      "steps": [
+        {
+          "stage": "blind_plan",
+          "elapsedMs": 494,
+          "model": "Qwen3.8-Flash-Next",
+          "tokens": 200
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 293,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 667
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 251,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 662
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 256,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 692
+        },
+        {
+          "stage": "restore",
+          "elapsedMs": 196,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 586
+        },
+        {
+          "stage": "review",
+          "elapsedMs": 463,
+          "errorCode": "invalid_output"
+        }
+      ],
+      "elapsedMs": 1955
+    },
+    {
+      "story": "gallery-long-shift",
+      "trial": 1,
+      "completed": true,
+      "clarifications": 0,
+      "restore": "不完整",
+      "issues": 0,
+      "unresolvedSteps": 1,
+      "steps": [
+        {
+          "stage": "blind_plan",
+          "elapsedMs": 311,
+          "model": "Qwen3.8-Flash-Next",
+          "tokens": 182
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 258,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 616
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 246,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 625
+        },
+        {
+          "stage": "question",
+          "elapsedMs": 210,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 621
+        },
+        {
+          "stage": "restore",
+          "elapsedMs": 192,
+          "model": "Qwen4-35B-A3B",
+          "tokens": 540
+        },
+        {
+          "stage": "review",
+          "elapsedMs": 482,
+          "errorCode": "invalid_output"
+        }
+      ],
+      "elapsedMs": 1702
+    }
+  ]
+}

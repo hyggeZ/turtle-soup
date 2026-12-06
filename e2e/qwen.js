@@ -20,7 +20,7 @@ function fixtureDecision(input, prompt) {
     return { verdict: 'revise', issues: [{ code: 'insufficient_clues', severity: 'warning', detail: '锁门的人仍有歧义。', suggestion: qaSuggestion }] }
   }
   if (input.input === clarifyQuestion) return { result: '澄清' }
-  if (input.input === modelQuestion) {
+  if (input.input === modelQuestion || input.input === '门是否由死者本人锁上？') {
     return input.soup?.truth?.facts?.length ? { result: '是', evidence: [1] } : { result: '是' }
   }
   if (![lockFact, modelRestore].includes(input.input)) return null
@@ -50,6 +50,12 @@ export async function startQwen(port = qwenPort, modelDelay = 0) {
       const body = JSON.parse(Buffer.concat(parts).toString('utf8'))
       const input = JSON.parse(body.messages.find(message => message.role === 'user').content)
       const prompt = body.messages.find(message => message.role === 'system').content
+      if (body.model === qwenModel && prompt.startsWith('你是第一次玩这道海龟汤的玩家。') &&
+          input.title?.startsWith('上锁的房间 ') && !('answer' in input) && !('truth' in input)) {
+        const message = { content: JSON.stringify({ questions: [modelQuestion, clarifyQuestion, '门是否由死者本人锁上？'], guess: modelRestore }) }
+        res.end(JSON.stringify({ choices: [{ finish_reason: 'stop', message }], usage: { prompt_tokens: 20, completion_tokens: 4 } }))
+        return
+      }
       if (body.model === qwenModel && prompt.startsWith('你是海龟汤作者的创作助手。')) {
         const toolResult = body.messages.find(message => message.role === 'tool')
         const readDraft = body.tools?.some(tool => tool.function.name === 'read_draft')

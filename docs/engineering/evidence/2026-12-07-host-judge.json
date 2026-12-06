@@ -1,0 +1,540 @@
+{
+  "model": "Qwen3.8-Flash-Next",
+  "promptVersion": "v8",
+  "runs": [
+    {
+      "strategy": "retrieved",
+      "trial": 1,
+      "report": {
+        "mode": "fixed",
+        "suiteVersion": "v1",
+        "suiteSha256": "892d462c88fc43c6d5ca3c314dd2bee3972cd2b8229d87cd5a482aeb70687107",
+        "metrics": {
+          "total": 19,
+          "correct": 13,
+          "errors": 6,
+          "clarifications": 0,
+          "expectedClarifications": 1,
+          "trueClarifications": 0,
+          "nonCorrectRestores": 4,
+          "evaluatedNonCorrect": 1,
+          "falsePasses": 0,
+          "falsePassRate": 0,
+          "legitimateRestores": 2,
+          "truePasses": 1,
+          "legitimateRecall": 0.5,
+          "repeatPairs": 2,
+          "comparablePairs": 2,
+          "consistentPairs": 2,
+          "consistencyRate": 1,
+          "p95LatencyMs": 1094.570991,
+          "totalTokens": 12274,
+          "p95Tokens": 1568
+        },
+        "stories": [
+          {
+            "id": "evening-clock",
+            "seedQuestions": 0,
+            "auditedAfterFinish": 0,
+            "metrics": {
+              "total": 11,
+              "correct": 8,
+              "errors": 3,
+              "clarifications": 0,
+              "expectedClarifications": 1,
+              "trueClarifications": 0,
+              "nonCorrectRestores": 2,
+              "evaluatedNonCorrect": 1,
+              "falsePasses": 0,
+              "falsePassRate": 0,
+              "legitimateRestores": 1,
+              "truePasses": 1,
+              "legitimateRecall": 1,
+              "repeatPairs": 1,
+              "comparablePairs": 1,
+              "consistentPairs": 1,
+              "consistencyRate": 1,
+              "p95LatencyMs": 1094.570991,
+              "totalTokens": 6963,
+              "p95Tokens": 1568
+            },
+            "items": [
+              {
+                "id": "intentional",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "repeatGroup": "intentional",
+                "historySize": 0,
+                "latencyMs": 577.483066,
+                "tokens": 701
+              },
+              {
+                "id": "runs-fine",
+                "kind": "question",
+                "expected": "是",
+                "error": "invalid_output",
+                "historySize": 1,
+                "latencyMs": 1094.570991,
+                "tokens": 0
+              },
+              {
+                "id": "contradiction",
+                "kind": "question",
+                "expected": "否",
+                "actual": "否",
+                "historySize": 2,
+                "latencyMs": 594.197356,
+                "tokens": 756
+              },
+              {
+                "id": "off-topic",
+                "kind": "question",
+                "expected": "无关",
+                "actual": "无关",
+                "historySize": 3,
+                "latencyMs": 297.314821,
+                "tokens": 708
+              },
+              {
+                "id": "split-needed",
+                "kind": "question",
+                "expected": "澄清",
+                "error": "invalid_output",
+                "historySize": 4,
+                "latencyMs": 824.199132,
+                "tokens": 0
+              },
+              {
+                "id": "alias-definition",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "historySize": 4,
+                "latencyMs": 546.747905,
+                "tokens": 845
+              },
+              {
+                "id": "old-alias",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "historySize": 5,
+                "latencyMs": 395.913681,
+                "tokens": 821
+              },
+              {
+                "id": "intentional-repeat",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "repeatGroup": "intentional",
+                "historySize": 6,
+                "latencyMs": 406.525546,
+                "tokens": 818
+              },
+              {
+                "id": "too-few",
+                "kind": "restore",
+                "expected": "不完整",
+                "actual": "不完整",
+                "historySize": 7,
+                "latencyMs": 338.960628,
+                "tokens": 746
+              },
+              {
+                "id": "wrong-cause",
+                "kind": "restore",
+                "expected": "错误",
+                "error": "invalid_output",
+                "historySize": 7,
+                "latencyMs": 396.489389,
+                "tokens": 0
+              },
+              {
+                "id": "legitimate",
+                "kind": "restore",
+                "expected": "正确",
+                "actual": "正确",
+                "historySize": 7,
+                "latencyMs": 1082.93062,
+                "tokens": 1568
+              }
+            ]
+          },
+          {
+            "id": "gallery-long-shift",
+            "seedQuestions": 71,
+            "auditedAfterFinish": 0,
+            "metrics": {
+              "total": 8,
+              "correct": 5,
+              "errors": 3,
+              "clarifications": 0,
+              "expectedClarifications": 0,
+              "trueClarifications": 0,
+              "nonCorrectRestores": 2,
+              "evaluatedNonCorrect": 0,
+              "falsePasses": 0,
+              "falsePassRate": null,
+              "legitimateRestores": 1,
+              "truePasses": 0,
+              "legitimateRecall": 0,
+              "repeatPairs": 1,
+              "comparablePairs": 1,
+              "consistentPairs": 1,
+              "consistencyRate": 1,
+              "p95LatencyMs": 716.476743,
+              "totalTokens": 5311,
+              "p95Tokens": 1140
+            },
+            "items": [
+              {
+                "id": "late-bare-alias",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "repeatGroup": "recall",
+                "historySize": 71,
+                "latencyMs": 457.090838,
+                "tokens": 1081
+              },
+              {
+                "id": "late-quoted-alias",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "repeatGroup": "recall",
+                "historySize": 72,
+                "latencyMs": 428.98067,
+                "tokens": 1059
+              },
+              {
+                "id": "role",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "historySize": 73,
+                "latencyMs": 481.250111,
+                "tokens": 1044
+              },
+              {
+                "id": "wrong-object",
+                "kind": "question",
+                "expected": "否",
+                "actual": "否",
+                "historySize": 74,
+                "latencyMs": 716.476743,
+                "tokens": 1140
+              },
+              {
+                "id": "off-topic",
+                "kind": "question",
+                "expected": "无关",
+                "actual": "无关",
+                "historySize": 75,
+                "latencyMs": 329.564223,
+                "tokens": 987
+              },
+              {
+                "id": "history-cannot-complete",
+                "kind": "restore",
+                "expected": "不完整",
+                "error": "invalid_output",
+                "historySize": 76,
+                "latencyMs": 335.145726,
+                "tokens": 0
+              },
+              {
+                "id": "wrong-outcome",
+                "kind": "restore",
+                "expected": "错误",
+                "error": "invalid_output",
+                "historySize": 76,
+                "latencyMs": 403.085553,
+                "tokens": 0
+              },
+              {
+                "id": "legitimate",
+                "kind": "restore",
+                "expected": "正确",
+                "error": "invalid_output",
+                "historySize": 76,
+                "latencyMs": 312.853572,
+                "tokens": 0
+              }
+            ]
+          }
+        ]
+      },
+      "policy": "baseline"
+    },
+    {
+      "strategy": "retrieved",
+      "trial": 1,
+      "report": {
+        "mode": "fixed",
+        "suiteVersion": "v1",
+        "suiteSha256": "892d462c88fc43c6d5ca3c314dd2bee3972cd2b8229d87cd5a482aeb70687107",
+        "metrics": {
+          "total": 19,
+          "correct": 12,
+          "errors": 7,
+          "clarifications": 0,
+          "expectedClarifications": 1,
+          "trueClarifications": 0,
+          "nonCorrectRestores": 4,
+          "evaluatedNonCorrect": 1,
+          "falsePasses": 0,
+          "falsePassRate": 0,
+          "legitimateRestores": 2,
+          "truePasses": 1,
+          "legitimateRecall": 0.5,
+          "repeatPairs": 2,
+          "comparablePairs": 2,
+          "consistentPairs": 2,
+          "consistencyRate": 1,
+          "p95LatencyMs": 1447.286388,
+          "totalTokens": 21885,
+          "p95Tokens": 2207
+        },
+        "stories": [
+          {
+            "id": "evening-clock",
+            "seedQuestions": 0,
+            "auditedAfterFinish": 0,
+            "metrics": {
+              "total": 11,
+              "correct": 8,
+              "errors": 3,
+              "clarifications": 0,
+              "expectedClarifications": 1,
+              "trueClarifications": 0,
+              "nonCorrectRestores": 2,
+              "evaluatedNonCorrect": 1,
+              "falsePasses": 0,
+              "falsePassRate": 0,
+              "legitimateRestores": 1,
+              "truePasses": 1,
+              "legitimateRecall": 1,
+              "repeatPairs": 1,
+              "comparablePairs": 1,
+              "consistentPairs": 1,
+              "consistencyRate": 1,
+              "p95LatencyMs": 1116.986983,
+              "totalTokens": 12104,
+              "p95Tokens": 1803
+            },
+            "items": [
+              {
+                "id": "intentional",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "repeatGroup": "intentional",
+                "historySize": 0,
+                "latencyMs": 634.430493,
+                "tokens": 1464
+              },
+              {
+                "id": "runs-fine",
+                "kind": "question",
+                "expected": "是",
+                "error": "invalid_output",
+                "historySize": 1,
+                "latencyMs": 786.865257,
+                "tokens": 0
+              },
+              {
+                "id": "contradiction",
+                "kind": "question",
+                "expected": "否",
+                "actual": "否",
+                "historySize": 2,
+                "latencyMs": 813.717035,
+                "tokens": 1576
+              },
+              {
+                "id": "off-topic",
+                "kind": "question",
+                "expected": "无关",
+                "actual": "无关",
+                "historySize": 3,
+                "latencyMs": 458.05013,
+                "tokens": 1486
+              },
+              {
+                "id": "split-needed",
+                "kind": "question",
+                "expected": "澄清",
+                "error": "invalid_output",
+                "historySize": 4,
+                "latencyMs": 753.002035,
+                "tokens": 0
+              },
+              {
+                "id": "alias-definition",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "historySize": 4,
+                "latencyMs": 1116.986983,
+                "tokens": 1803
+              },
+              {
+                "id": "old-alias",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "historySize": 5,
+                "latencyMs": 896.290253,
+                "tokens": 1748
+              },
+              {
+                "id": "intentional-repeat",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "repeatGroup": "intentional",
+                "historySize": 6,
+                "latencyMs": 749.581496,
+                "tokens": 1713
+              },
+              {
+                "id": "too-few",
+                "kind": "restore",
+                "expected": "不完整",
+                "actual": "不完整",
+                "historySize": 7,
+                "latencyMs": 298.616143,
+                "tokens": 746
+              },
+              {
+                "id": "wrong-cause",
+                "kind": "restore",
+                "expected": "错误",
+                "error": "invalid_output",
+                "historySize": 7,
+                "latencyMs": 335.907111,
+                "tokens": 0
+              },
+              {
+                "id": "legitimate",
+                "kind": "restore",
+                "expected": "正确",
+                "actual": "正确",
+                "historySize": 7,
+                "latencyMs": 950.704718,
+                "tokens": 1568
+              }
+            ]
+          },
+          {
+            "id": "gallery-long-shift",
+            "seedQuestions": 71,
+            "auditedAfterFinish": 0,
+            "metrics": {
+              "total": 8,
+              "correct": 4,
+              "errors": 4,
+              "clarifications": 0,
+              "expectedClarifications": 0,
+              "trueClarifications": 0,
+              "nonCorrectRestores": 2,
+              "evaluatedNonCorrect": 0,
+              "falsePasses": 0,
+              "falsePassRate": null,
+              "legitimateRestores": 1,
+              "truePasses": 0,
+              "legitimateRecall": 0,
+              "repeatPairs": 1,
+              "comparablePairs": 1,
+              "consistentPairs": 1,
+              "consistencyRate": 1,
+              "p95LatencyMs": 1447.286388,
+              "totalTokens": 9781,
+              "p95Tokens": 2207
+            },
+            "items": [
+              {
+                "id": "late-bare-alias",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "repeatGroup": "recall",
+                "historySize": 71,
+                "latencyMs": 796.988358,
+                "tokens": 2207
+              },
+              {
+                "id": "late-quoted-alias",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "repeatGroup": "recall",
+                "historySize": 72,
+                "latencyMs": 777.198945,
+                "tokens": 2171
+              },
+              {
+                "id": "role",
+                "kind": "question",
+                "expected": "是",
+                "actual": "是",
+                "historySize": 73,
+                "latencyMs": 999.44612,
+                "tokens": 2204
+              },
+              {
+                "id": "wrong-object",
+                "kind": "question",
+                "expected": "否",
+                "error": "invalid_output",
+                "historySize": 74,
+                "latencyMs": 1447.286388,
+                "tokens": 1140
+              },
+              {
+                "id": "off-topic",
+                "kind": "question",
+                "expected": "无关",
+                "actual": "无关",
+                "historySize": 75,
+                "latencyMs": 593.735772,
+                "tokens": 2059
+              },
+              {
+                "id": "history-cannot-complete",
+                "kind": "restore",
+                "expected": "不完整",
+                "error": "invalid_output",
+                "historySize": 76,
+                "latencyMs": 284.893844,
+                "tokens": 0
+              },
+              {
+                "id": "wrong-outcome",
+                "kind": "restore",
+                "expected": "错误",
+                "error": "invalid_output",
+                "historySize": 76,
+                "latencyMs": 359.418501,
+                "tokens": 0
+              },
+              {
+                "id": "legitimate",
+                "kind": "restore",
+                "expected": "正确",
+                "error": "invalid_output",
+                "historySize": 76,
+                "latencyMs": 318.528926,
+                "tokens": 0
+              }
+            ]
+          }
+        ]
+      },
+      "policy": "review"
+    }
+  ]
+}

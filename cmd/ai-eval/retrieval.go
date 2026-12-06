@@ -2,10 +2,13 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"flag"
+	"fmt"
 	"io"
+	"math"
 	"os"
 	"slices"
 	"time"
@@ -20,26 +23,12 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	if flags.Parse(args) != nil || flags.NArg() != 0 {
 		return errors.New("检索评测参数无效")
 	}
-	corpus := evalCatalog{
-		{ID: 1, Title: "钟表店", Surface: "钟表每到正午都停止走动。店员却从不修理。"},
-		{ID: 2, Title: "错过的列车", Surface: "女孩来到空荡荡的车站，却转身离开。"},
-		{ID: 3, Title: "被锁的门", Surface: "门从里面锁着，窗户也没有打开。"},
-		{ID: 4, Title: "考试结束", Surface: "教室的计时器突然停止工作，考生继续写卷。"},
-		{ID: 5, Title: "相框上的人", Surface: "他认出了照片里的人，却把名字说错。"},
-		{ID: 6, Title: "最后一分钟", Surface: "停电后，抽签机重启，屏幕倒计时归零。"},
-	}
-	tests := []struct {
-		id, query string
-		expected  []int64
-	}{
-		{"clock", "钟表 正午", []int64{1}},
-		{"stopped-timer", "计时装置突然停下", []int64{1, 4}},
-		{"station", "空车站 列车", []int64{2}},
-		{"locked-room", "无法从外面进入的房间", []int64{3}},
-		{"identification", "认错照片里的身份", []int64{5}},
-	}
+	corpus, tests := referenceCorpus, referenceQueries
 	search := creator.Search{Catalog: corpus}
 	modes := []bool{false}
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
+	defer cancel()
+	embeddingModel := ""
 	if *withEmbedding {
 		base, model, key := os.Getenv("EMBEDDING_BASE_URL"), os.Getenv("EMBEDDING_MODEL"), os.Getenv("EMBEDDING_API_KEY")
 		if base == "" || model == "" || key == "" {
@@ -50,28 +39,73 @@ func runRetrieval(args []string, stdout io.Writer) error {
 			return errors.New("向量服务地址须使用 HTTPS，或使用本机测试地址")
 		}
 		search.Embedding = embedding
+		embeddingModel = model
+		index := evalVectorIndex{corpus: corpus}
+		for i := 0; i < len(corpus); i += 8 {
+			batch := corpus[i:min(i+8, len(corpus))]
+			inputs := make([]string, len(batch))
+			for j, item := range batch {
+				inputs[j] = item.Title + "\n" + item.Surface
+			}
+			vectors, err := embedding.Embed(ctx, inputs)
+			if err != nil {
+				return errors.New("无法预先向量化原创题库")
+			}
+			index.vectors = append(index.vectors, vectors...)
+		}
+		search.Index = index
 		modes = append(modes, true)
 	}
 	type item struct {
-		ID        string  `json:"id"`
-		Mode      string  `json:"mode"`
-		Recall    float64 `json:"recallAt5"`
-		Rank      int     `json:"firstRelevantRank,omitempty"`
-		ElapsedMS int64   `json:"elapsedMs"`
-		Returned  []int64 `json:"returnedIds"`
+		ID        string   `json:"id"`
+		Mode      string   `json:"mode"`
+		Recall    *float64 `json:"recallAt5,omitempty"`
+		Rank      int      `json:"firstRelevantRank,omitempty"`
+		ElapsedUS int64    `json:"elapsedUs"`
+		Returned  []int64  `json:"returnedIds"`
+	}
+	type summary struct {
+		Mode           string  `json:"mode"`
+		Queries        int     `json:"queries"`
+		LabeledQueries int     `json:"positiveQueries"`
+		MeanRecall     float64 `json:"meanRecallAt5"`
+		MRR            float64 `json:"mrrAt5"`
+		NegativeHits   int     `json:"negativeQueriesWithResults"`
+		Fallback       int     `json:"fallbackQueries"`
+		P95US          int64   `json:"p95Us"`
+	}
+	rawCorpus, _ := json.Marshal(corpus)
+	fingerprint := sha256.New()
+	_, _ = fingerprint.Write(rawCorpus)
+	for _, item := range tests {
+		line, _ := json.Marshal([]any{item.id, item.query, item.expected})
+		_, _ = fingerprint.Write(line)
 	}
 	report := struct {
-		Suite string `json:"suite"`
-		Items []item `json:"items"`
-	}{Suite: "public-reference-v1"}
+		Suite       string    `json:"suite"`
+		Fingerprint string    `json:"suiteSha256"`
+		Documents   int       `json:"documents"`
+		Embedding   string    `json:"embeddingModel,omitempty"`
+		Summary     []summary `json:"summary"`
+		Items       []item    `json:"items"`
+	}{Suite: "public-reference-v2", Fingerprint: fmt.Sprintf("%x", fingerprint.Sum(nil)), Documents: len(corpus), Embedding: embeddingModel}
 	for _, semantic := range modes {
+		total := summary{Mode: "keyword", Queries: len(tests)}
+		if semantic {
+			total.Mode = "hybrid_index"
+		}
+		durations := make([]int64, 0, len(tests))
 		for _, test := range tests {
 			start := time.Now()
-			result, err := search.Find(context.Background(), test.query, semantic)
+			result, err := search.Find(ctx, test.query, semantic)
 			if err != nil {
 				return err
 			}
-			next := item{ID: test.id, Mode: result.Mode, ElapsedMS: time.Since(start).Milliseconds(), Returned: []int64{}}
+			next := item{ID: test.id, Mode: result.Mode, ElapsedUS: time.Since(start).Microseconds(), Returned: []int64{}}
+			durations = append(durations, next.ElapsedUS)
+			if semantic && result.Mode != "hybrid_index" {
+				total.Fallback++
+			}
 			matched := 0
 			for i, ref := range result.References {
 				next.Returned = append(next.Returned, ref.ID)
@@ -82,11 +116,68 @@ func runRetrieval(args []string, stdout io.Writer) error {
 					}
 				}
 			}
-			next.Recall = float64(matched) / float64(len(test.expected))
+			if len(test.expected) > 0 {
+				ratio := float64(matched) / float64(len(test.expected))
+				next.Recall = &ratio
+				total.MeanRecall += ratio
+				total.LabeledQueries++
+				if next.Rank > 0 {
+					total.MRR += 1 / float64(next.Rank)
+				}
+			} else if len(next.Returned) > 0 {
+				total.NegativeHits++
+			}
 			report.Items = append(report.Items, next)
 		}
+		total.MeanRecall /= float64(total.LabeledQueries)
+		total.MRR /= float64(total.LabeledQueries)
+		slices.Sort(durations)
+		total.P95US = durations[int(math.Ceil(float64(len(durations))*0.95))-1]
+		report.Summary = append(report.Summary, total)
 	}
 	encoder := json.NewEncoder(stdout)
 	encoder.SetIndent("", "  ")
 	return encoder.Encode(report)
+}
+
+// Uses the same cosine and fusion semantics as production, without needing a database.
+type evalVectorIndex struct {
+	corpus  []creator.Reference
+	vectors [][]float64
+}
+
+func (index evalVectorIndex) Nearest(ctx context.Context, query []float64, limit int) ([]creator.Reference, error) {
+	type candidate struct {
+		ref   creator.Reference
+		score float64
+	}
+	results := make([]candidate, 0, len(index.corpus))
+	for i, vector := range index.vectors {
+		if len(vector) != len(query) {
+			return nil, errors.New("评测向量维度不一致")
+		}
+		dot, a, b := 0.0, 0.0, 0.0
+		for j, value := range vector {
+			dot += value * query[j]
+			a += value * value
+			b += query[j] * query[j]
+		}
+		if dot > 0 && a > 0 && b > 0 {
+			results = append(results, candidate{index.corpus[i], dot / math.Sqrt(a*b)})
+		}
+	}
+	slices.SortStableFunc(results, func(a, b candidate) int {
+		if a.score > b.score {
+			return -1
+		}
+		if a.score < b.score {
+			return 1
+		}
+		return 0
+	})
+	matched := make([]creator.Reference, 0, min(limit, len(results)))
+	for _, item := range results[:min(limit, len(results))] {
+		matched = append(matched, item.ref)
+	}
+	return matched, ctx.Err()
 }

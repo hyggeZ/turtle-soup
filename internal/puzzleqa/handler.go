@@ -127,7 +127,7 @@ func (h *Handler) review(c *gin.Context) {
 	ctx, end := telemetry.StartStage(ctx, "ai.qa")
 	report, err := ReviewDraft(ctx, h.reviewer, draft)
 	end(err)
-	if errors.Is(err, errInvalidReport) {
+	if errors.Is(err, ErrInvalidReport) {
 		c.JSON(http.StatusBadGateway, gin.H{"error": "审题结果不符合格式，请重试"})
 		return
 	}

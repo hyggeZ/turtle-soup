@@ -13,6 +13,9 @@ internal/account/   注册、登录与会话
 internal/forum/     汤题、互动与用户资料
 internal/room/      房间与对局规则
 internal/agent/     AI 主持与单人对局
+internal/harness/   创作模型工具调用与预算
+internal/creator/   创作技能与公开题面检索
+internal/playtest/  作者私有试玩与任务恢复
 internal/aiexec/    百炼 HTTP 执行与内部 gRPC 通信
 internal/puzzletruth/ 作者确认的题目事实与通关要点
 internal/puzzleqa/   发布前草稿试玩质检
@@ -64,6 +67,8 @@ npm run dev
 也可以[单独运行或部署 AI 执行进程](docs/engineering/AI执行双进程试验.md)，由它持有百炼配置。
 
 发布或编辑题目时可以打开创作工作台，后台的 `/admin/harness` 提供创作任务轨迹。设置 `CREATOR_ENABLED=true` 后，主站使用支持 Function Calling 的百炼模型执行创作任务。玩家可以在单人房查看推理笔记及作者已确认的分级提示。操作指引、资源配置和评测命令见[创作助手与 Agent Harness](docs/engineering/创作助手与AgentHarness.md)。
+
+创作工作台的 **AI 试玩** 支持后台续跑及恢复。[试玩验收、RAG 配置与评测数据](docs/engineering/AI试玩与Agent评测.md)说明了操作路径、模型预算对照和向量索引构建方法。
 
 启动后端时会按版本执行建表与升级脚本。用本地命令初始化或重设超级管理员 `king`：
 

@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { request } from '../../api'
 import ConfirmDialog from '../shared/ConfirmDialog.vue'
+import CreatorPlaytests from './CreatorPlaytests.vue'
 
 const props = defineProps({ draft: { type: Object, required: true } })
 const emit = defineEmits(['apply', 'use-hints'])
@@ -14,6 +15,7 @@ const busy = ref(false)
 const result = ref(null)
 const submittedDraft = ref('')
 const pending = ref('')
+const section = ref('assistant')
 let controller
 let disposed = false
 const stale = computed(() => !!result.value && JSON.stringify(props.draft) !== submittedDraft.value)
@@ -67,6 +69,12 @@ async function apply() {
 
 <template>
   <section class="creator-workspace" aria-label="创作助手">
+    <nav aria-label="创作工作台" class="creator-actions">
+      <button type="button" class="game-stamp game-stamp--paper game-stamp--small" :aria-pressed="section === 'assistant'" @click="section = 'assistant'">创作助手</button>
+      <button type="button" class="game-stamp game-stamp--paper game-stamp--small" :aria-pressed="section === 'playtest'" @click="section = 'playtest'">AI 试玩</button>
+    </nav>
+    <CreatorPlaytests v-if="section === 'playtest'" :draft="draft" />
+    <div v-show="section === 'assistant'" class="creator-fields">
     <p v-if="capabilities && !capabilities.ready">创作助手尚未启用。你仍可在编辑器里填写草稿和提示。</p>
     <template v-if="capabilities?.ready">
       <label class="game-field">创作任务
@@ -118,11 +126,13 @@ async function apply() {
     <ConfirmDialog :open="!!pending" :title="pending === 'draft' ? '用建议稿替换标题、汤面和汤底？' : '用建议替换当前分级提示？'"
       message="改动将填入当前编辑器，保存前可继续修改。" confirm-text="填入编辑器"
       @cancel="pending = ''" @confirm="apply" />
+    </div>
   </section>
 </template>
 
 <style scoped>
 .creator-workspace { display: grid; gap: 12px; margin-top: 16px; }
+.creator-fields { display: grid; gap: 12px; }
 .creator-actions { display: flex; align-items: center; gap: 16px; }
 .creator-result { border-top: 1px solid #baa696; overflow-wrap: anywhere; }
 .creator-result h3 small { font-size: .75em; font-weight: normal; }

@@ -44,6 +44,8 @@ func run(args []string, stdout io.Writer) error {
 			return runCreator(args[1:], stdout)
 		case "retrieval":
 			return runRetrieval(args[1:], stdout)
+		case "playtest":
+			return runPlaytests(args[1:], stdout)
 		}
 	}
 	flags := flag.NewFlagSet("ai-eval", flag.ContinueOnError)

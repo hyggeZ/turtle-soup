@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"turtle-soup/internal/agent"
+	"turtle-soup/internal/aiexec"
 )
 
 type Mode string
@@ -126,6 +127,8 @@ func replayStep(ctx context.Context, decider agent.Decider, soup agent.Soup, his
 		item.Actual = "澄清"
 	case errors.Is(err, agent.ErrJudgeDisagreement):
 		item.Error = "judge_disagreement"
+	case errors.Is(err, aiexec.ErrOutputLimit):
+		item.Error = "output_limit"
 	case err == nil || errors.Is(err, agent.ErrInvalidOutput):
 		item.Error = "invalid_output"
 	case errors.Is(err, agent.ErrUnavailable):

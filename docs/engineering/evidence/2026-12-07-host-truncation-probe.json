@@ -1,0 +1,83 @@
+[
+  {
+    "id": "runs-fine",
+    "cap": 230,
+    "finish": "stop",
+    "has_result": true,
+    "expected_matched": true,
+    "tokens": 200,
+    "ms": 1010
+  },
+  {
+    "id": "runs-fine",
+    "cap": 512,
+    "finish": "stop",
+    "has_result": true,
+    "expected_matched": true,
+    "tokens": 200,
+    "ms": 826
+  },
+  {
+    "id": "runs-fine",
+    "cap": 900,
+    "finish": "stop",
+    "has_result": true,
+    "expected_matched": true,
+    "tokens": 200,
+    "ms": 751
+  },
+  {
+    "id": "split-needed",
+    "cap": 230,
+    "finish": "length",
+    "has_result": false,
+    "expected_matched": false,
+    "tokens": 230,
+    "ms": 861
+  },
+  {
+    "id": "split-needed",
+    "cap": 512,
+    "finish": "length",
+    "has_result": false,
+    "expected_matched": false,
+    "tokens": 512,
+    "ms": 1625
+  },
+  {
+    "id": "split-needed",
+    "cap": 900,
+    "finish": "stop",
+    "has_result": true,
+    "expected_matched": true,
+    "tokens": 573,
+    "ms": 1769
+  },
+  {
+    "id": "wrong-cause",
+    "cap": 80,
+    "finish": "length",
+    "has_result": false,
+    "expected_matched": false,
+    "tokens": 80,
+    "ms": 429
+  },
+  {
+    "id": "wrong-cause",
+    "cap": 512,
+    "finish": "stop",
+    "has_result": true,
+    "expected_matched": true,
+    "tokens": 91,
+    "ms": 432
+  },
+  {
+    "id": "wrong-cause",
+    "cap": 900,
+    "finish": "stop",
+    "has_result": true,
+    "expected_matched": true,
+    "tokens": 91,
+    "ms": 435
+  }
+]

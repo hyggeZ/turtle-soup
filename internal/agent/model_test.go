@@ -40,6 +40,14 @@ func (b *slowBody) Read(data []byte) (int, error) {
 
 func (b *slowBody) Close() error { return nil }
 
+func TestQwenSharesReasoningConfigWithItsExecutor(t *testing.T) {
+	t.Setenv("QWEN_REASONING_EFFORT", "none")
+	provider, ok := NewQwenFromEnv().Executor().(*aiexec.Provider)
+	if !ok || provider.ReasoningEffort != "none" {
+		t.Fatal("the direct executor must retain the reasoning setting")
+	}
+}
+
 func TestQwenStructuredDecision(t *testing.T) {
 	var input chatRequest
 	client := mockHTTP{respond: func(r *http.Request) *http.Response {
