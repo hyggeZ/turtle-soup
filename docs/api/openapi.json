@@ -11,9 +11,83 @@
   "tags": [
     { "name": "房间" },
     { "name": "题目" },
-    { "name": "单人主持" }
+    { "name": "单人主持" },
+    { "name": "创作助手" }
   ],
   "paths": {
+    "/api/creator/capabilities": {
+      "get": {
+        "tags": ["创作助手"],
+        "summary": "读取创作助手可用状态和技能",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": { "description": "返回 ready、semanticSearch 和 skills。" },
+          "401": { "description": "需要登录。" }
+        }
+      }
+    },
+    "/api/creator/runs": {
+      "post": {
+        "tags": ["创作助手"],
+        "summary": "执行一次创作任务",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["task", "skill"],
+            "properties": {
+              "task": { "type": "string", "minLength": 1, "maxLength": 1000 },
+              "skill": { "enum": ["compose", "review", "hints", "reference"] },
+              "publicQuery": { "type": "string", "maxLength": 160 },
+              "draft": { "type": "object", "description": "编辑器本次提交的快照。构思任务允许空草稿。" }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "返回 runId 和 result，含建议、可选建议稿、提示、质检及公开引用。" },
+          "400": { "description": "任务、技能或草稿无效。" },
+          "401": { "description": "需要登录。" },
+          "408": { "description": "执行被取消。" },
+          "422": { "description": "任务超过执行预算。" },
+          "429": { "description": "当前并发或日次数达到上限。" },
+          "502": { "description": "模型输出未通过校验。" },
+          "503": { "description": "创作模型或任务存储不可用。" },
+          "504": { "description": "执行超时。" }
+        }
+      }
+    },
+    "/api/admin/harness/runs": {
+      "get": {
+        "tags": ["创作助手"],
+        "summary": "查看创作任务状态和脱敏轨迹",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": { "description": "返回最近最多 50 条运行元数据及创作、向量检索配置状态。" },
+          "401": { "description": "需要登录。" },
+          "403": { "description": "需要管理员权限。" },
+          "503": { "description": "暂时无法读取运行记录。" }
+        }
+      }
+    },
+    "/api/ai/solo/{id}/guide": {
+      "get": {
+        "tags": ["单人主持"],
+        "summary": "读取本局问答梳理或指定的一档提示",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/ID" } },
+          { "name": "level", "in": "query", "schema": { "type": "integer", "minimum": 0, "maximum": 3, "default": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "返回 entries、nextQuestion 和 hintLevels。有效档位大于 0 时另外返回对应 hint。" },
+          "400": { "description": "对局 ID 或提示档位无效。" },
+          "401": { "description": "需要登录。" },
+          "404": { "description": "没有当前账号对应的进行中对局。" }
+        }
+      }
+    },
     "/api/soups": {
       "post": {
         "tags": ["题目"],
@@ -278,6 +352,7 @@
               }
             }
           },
+          "hints": { "type": "array", "maxItems": 3, "items": { "type": "string", "minLength": 1, "maxLength": 180 } },
           "alternatives": {
             "type": "array",
             "maxItems": 4,

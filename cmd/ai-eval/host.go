@@ -17,6 +17,7 @@ type hostRun struct {
 	Strategy agent.ContextStrategy `json:"strategy"`
 	Trial    int                   `json:"trial"`
 	Report   hosteval.Report       `json:"report"`
+	Policy   string                `json:"policy,omitempty"`
 }
 
 func runHost(args []string, stdout io.Writer) error {
@@ -28,8 +29,17 @@ func runHost(args []string, stdout io.Writer) error {
 	replaySeed := flags.Bool("replay-seed", false, "真实请求前置历史中的每一问")
 	timeout := flags.Duration("timeout", 10*time.Minute, "整次评测时限")
 	out := flags.String("out", "-", "JSON 输出文件，- 表示标准输出")
+	judges := flags.String("judges", "baseline", "baseline、review 或 both")
 	if flags.Parse(args) != nil || flags.NArg() != 0 || *trials < 1 || *trials > 5 || *timeout <= 0 || *out == "" {
 		return errors.New("主持评测参数无效")
+	}
+	policies := []string{*judges}
+	switch *judges {
+	case "baseline", "review":
+	case "both":
+		policies = []string{"baseline", "review"}
+	default:
+		return errors.New("判定策略须为 baseline、review 或 both")
 	}
 	modes, strategies, err := hostVariants(*mode, *strategy)
 	if err != nil {
@@ -60,11 +70,17 @@ func runHost(args []string, stdout io.Writer) error {
 		for _, mode := range modes {
 			for _, strategy := range strategies {
 				model.ContextStrategy = strategy
-				report, err := hosteval.Evaluate(ctx, model, suite, mode)
-				if err != nil {
-					return err
+				for _, policy := range policies {
+					var decider agent.Decider = model
+					if policy == "review" {
+						decider = agent.ReviewQuestions{Model: model}
+					}
+					report, err := hosteval.Evaluate(ctx, decider, suite, mode)
+					if err != nil {
+						return err
+					}
+					result.Runs = append(result.Runs, hostRun{Strategy: strategy, Trial: trial, Report: report, Policy: policy})
 				}
-				result.Runs = append(result.Runs, hostRun{Strategy: strategy, Trial: trial, Report: report})
 			}
 		}
 	}

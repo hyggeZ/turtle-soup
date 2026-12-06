@@ -143,6 +143,7 @@ func main() {
 	reviewer := puzzleqa.NewQwen(model)
 	qa := puzzleqa.NewHandler(auth, reviewer, db)
 	qa.Register(router)
+	registerCreator(router, db, auth, qa.QueueReviewer())
 	jobs := puzzleqa.NewJobs(db)
 	stopCleanup := jobs.StartCleanup(context.Background())
 	defer stopCleanup()

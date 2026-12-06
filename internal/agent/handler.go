@@ -14,6 +14,7 @@ import (
 )
 
 var ErrClarify = errors.New("请把问题拆成一句可以用是或否回答的话")
+var ErrJudgeDisagreement = errors.New("两次判定依据存在分歧")
 
 type Handler struct {
 	store   *Store
@@ -29,6 +30,7 @@ func (h *Handler) Register(router *gin.Engine) {
 	router.POST("/api/ai/solo", h.create)
 	router.GET("/api/ai/solo/mine", h.listMine)
 	router.GET("/api/ai/solo/:id", h.get)
+	router.GET("/api/ai/solo/:id/guide", h.guide)
 	router.POST("/api/ai/solo/:id/actions", h.action)
 }
 

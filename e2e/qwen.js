@@ -50,6 +50,22 @@ export async function startQwen(port = qwenPort, modelDelay = 0) {
       const body = JSON.parse(Buffer.concat(parts).toString('utf8'))
       const input = JSON.parse(body.messages.find(message => message.role === 'user').content)
       const prompt = body.messages.find(message => message.role === 'system').content
+      if (body.model === qwenModel && prompt.startsWith('你是海龟汤作者的创作助手。')) {
+        const toolResult = body.messages.find(message => message.role === 'tool')
+        const readDraft = body.tools?.some(tool => tool.function.name === 'read_draft')
+        const message = !toolResult && readDraft
+          ? { tool_calls: [{ id: 'fixture-draft', type: 'function', function: { name: 'read_draft', arguments: '{}' } }] }
+          : { content: JSON.stringify({
+            advice: '可以围绕钟表的时间差安排线索。',
+            proposal: { title: '停摆的钟', surface: '这只钟每天正午都停一次。', answer: '店主在正午断开了测试电源。' },
+            hints: ['注意事件发生的时间。'],
+          }) }
+        res.end(JSON.stringify({
+          choices: [{ finish_reason: message.tool_calls ? 'tool_calls' : 'stop', message }],
+          usage: { prompt_tokens: 20, completion_tokens: 4 },
+        }))
+        return
+      }
       const decision = fixtureDecision(input, prompt)
       if (body.model !== qwenModel || !decision) {
         res.writeHead(422).end(JSON.stringify({ error: '模型或提问与测试夹具不符' }))

@@ -43,7 +43,7 @@ func (q *Qwen) verifyRestore(ctx context.Context, soup Soup, input string, first
 	payload := struct {
 		Soup  Soup   `json:"soup"`
 		Input string `json:"input"`
-	}{Soup: soup, Input: input}
+	}{Soup: soup.forJudgment(), Input: input}
 	second, content, err := q.complete(ctx, verifyRestorePrompt, payload, 900)
 	first.LatencyMS += second.LatencyMS
 	first.PromptTokens += second.PromptTokens

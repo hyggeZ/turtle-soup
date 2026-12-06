@@ -1,5 +1,7 @@
 # 工程记录
 
+- [创作助手与 Agent Harness](创作助手与AgentHarness.md)
+
 - [运行观测与性能诊断](运行观测与性能诊断.md)
 - [分阶段 HTTP 压测](分阶段HTTP压测.md)
 - [Redis 题目首屏缓存](Redis题目首屏缓存.md)

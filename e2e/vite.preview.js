@@ -8,5 +8,9 @@ if (!policy) throw new Error('Nginx 站点配置缺少 CSP')
 
 export default {
   ...config,
-  preview: { ...config.preview, headers: { ...config.preview?.headers, 'Content-Security-Policy': policy } },
+  preview: {
+    ...config.preview,
+    headers: { ...config.preview?.headers, 'Content-Security-Policy': policy },
+    proxy: process.env.E2E_PREVIEW_API ? { '/api': { target: process.env.E2E_PREVIEW_API, ws: true } } : config.server.proxy,
+  },
 }

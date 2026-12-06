@@ -262,12 +262,12 @@ async function main() {
   const performance = process.argv[2] === '--performance' || queuePerformance
   const database = databaseURL(performance)
   const split = process.env.E2E_AI_RUNTIME === '1'
-  const apiPort = await availablePort(performance ? 0 : 18080)
+  const apiPort = await availablePort(0)
   const metricsAddr = performance ? `${host}:${await availablePort(0)}` : ''
   const runtimeMetricsAddr = performance && split ? `${host}:${await availablePort(0)}` : ''
   if (!performance) await availablePort(webPort)
   scratch = await mkdtemp(join(tmpdir(), 'turtle-e2e-'))
-  qwen = await startQwen(performance ? 0 : undefined, queuePerformance ? qaModelDelay : 0)
+  qwen = await startQwen(0, queuePerformance ? qaModelDelay : 0)
   if (performance && process.env.E2E_PERF_OTLP === '1') collector = await startOTLPFixture()
 
   // 覆盖应用配置并清除 PG 环境变量，防止本机服务配置改变数据库目的地址。
@@ -284,6 +284,13 @@ async function main() {
     TRUSTED_PROXIES: '',
     AI_RUNTIME_ADDR: '',
     AI_RUNTIME_TOKEN: '',
+    CREATOR_ENABLED: 'true',
+    CREATOR_MODEL: qwenModel,
+    CREATOR_API_KEY: split ? qwenKey : '',
+    CREATOR_BASE_URL: split ? `http://${host}:${qwen.address().port}` : '',
+    EMBEDDING_API_KEY: '',
+    EMBEDDING_MODEL: '',
+    EMBEDDING_BASE_URL: '',
     REDIS_URL: middlewareURL('E2E_REDIS_URL', 'redis:'),
     RABBITMQ_URL: middlewareURL('E2E_RABBITMQ_URL', 'amqp:', '/turtle_e2e'),
     ...(collector ? { OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: collector.endpoint } : {}),
@@ -312,7 +319,7 @@ async function main() {
     const port = await availablePort(0)
     const address = `${host}:${port}`
     const token = randomBytes(32).toString('hex')
-    // 百炼配置只交给独立进程，两个进程共享本次测试的 RPC 令牌。
+    // 主持和质检走独立进程，创作助手使用另一路本地模型夹具。
     const file = join(scratch, `ai-runtime${exe}`)
     const env = {
       ...inherited, AI_RUNTIME_ADDR: address, AI_RUNTIME_TOKEN: token,
@@ -350,7 +357,7 @@ async function main() {
   }
   const preview = start('Vite 预览', process.execPath,
     [vite, 'preview', '--config', join(here, 'vite.preview.js'), '--host', host, '--port', String(webPort), '--strictPort', '--outDir', dist],
-    { cwd: web, env: inherited })
+    { cwd: web, env: { ...inherited, E2E_PREVIEW_API: apiURL } })
   await ready(preview, () => httpReady(`http://${host}:${webPort}/`))
 
   const testEnv = {

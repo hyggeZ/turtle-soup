@@ -4,6 +4,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { request, send } from '../../api'
 import roomImage from '../../assets/room-city.webp'
 import SoloHistory from './SoloHistory.vue'
+import SoloGuide from './SoloGuide.vue'
 import SoupPicker from '../shared/SoupPicker.vue'
 import ConfirmDialog from '../shared/ConfirmDialog.vue'
 
@@ -345,6 +346,7 @@ onUnmounted(() => { actionVersion++; loadVersion++; listVersion++; soupVersion++
           </div>
           <div class="play-solo-side">
             <SoloHistory :events="game.events" />
+            <SoloGuide v-if="game.status === 'active'" :key="game.id" :game-id="game.id" :event-count="game.events?.length || 0" />
             <section v-if="game.status === 'active'" class="play-paper play-solo-controls">
               <div class="play-action-heading"><span class="play-action-icon">?</span><div><span class="play-eyebrow">ASK AI HOST</span><h3>继续提问</h3></div></div>
               <div v-if="retry" class="play-retry"><span>上次操作结果未确认，可沿用原操作编号重试。</span><button class="play-link" :disabled="busy" @click="execute(retry)">重试</button></div>

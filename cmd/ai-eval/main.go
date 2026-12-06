@@ -40,6 +40,10 @@ func run(args []string, stdout io.Writer) error {
 			return runStability(args[1:], stdout)
 		case "host":
 			return runHost(args[1:], stdout)
+		case "creator":
+			return runCreator(args[1:], stdout)
+		case "retrieval":
+			return runRetrieval(args[1:], stdout)
 		}
 	}
 	flags := flag.NewFlagSet("ai-eval", flag.ContinueOnError)

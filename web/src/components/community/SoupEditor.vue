@@ -3,6 +3,7 @@
 import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
 import { request, send } from '../../api'
 import ConfirmDialog from '../shared/ConfirmDialog.vue'
+import CreatorWorkspace from '../creator/CreatorWorkspace.vue'
 import SoupDraftQA from './SoupDraftQA.vue'
 import SoupTruthEditor from './SoupTruthEditor.vue'
 import { copyTruth, prepareTruth, truthProblem } from './soupDraft'
@@ -29,6 +30,8 @@ const latest = ref(null)
 const latestError = ref('')
 const loadingLatest = ref(false)
 const confirmReplace = ref(false)
+const assistantOpen = ref(false)
+const appliedNotice = ref('')
 let loadKey = 0
 
 async function readSoup(id) {
@@ -58,6 +61,8 @@ async function load() {
   latestError.value = ''
   loadingLatest.value = false
   confirmReplace.value = false
+  assistantOpen.value = false
+  appliedNotice.value = ''
   error.value = ''
   ready.value = !id
   loading.value = !!id
@@ -156,6 +161,24 @@ onUnmounted(() => { loadKey++ })
           </aside>
         </div>
         <SoupTruthEditor v-model="form.truth" />
+        <section class="game-paper-panel editor-latest">
+          <h2>玩家分级提示</h2>
+          <p class="game-field-help">按方向、追问、线索的顺序填写。发布后，玩家主动选择档位才能看到对应提示。</p>
+          <label v-for="(_, index) in form.truth.hints || []" :key="index" class="game-field">
+            第 {{ index + 1 }} 档
+            <textarea v-model="form.truth.hints[index]" rows="2" maxlength="180" />
+            <button type="button" class="game-text-link" @click="form.truth.hints.splice(index, 1)">移除此档</button>
+          </label>
+          <button type="button" class="game-stamp game-stamp--paper game-stamp--small" :disabled="form.truth.hints?.length >= 3"
+            @click="(form.truth.hints ||= []).push('')">添加一档</button>
+        </section>
+        <section class="game-paper-panel editor-latest">
+          <button type="button" class="game-stamp game-stamp--paper" :aria-expanded="assistantOpen" @click="assistantOpen = !assistantOpen">创作工作台</button>
+          <CreatorWorkspace v-if="assistantOpen" :draft="draft"
+            @apply="proposal => { Object.assign(form, proposal); appliedNotice = '已填入建议稿。请核对原有判定依据和玩家提示。' }"
+            @use-hints="hints => { form.truth.hints = [...hints]; appliedNotice = '已填入提示，请检查剧透程度。' }" />
+          <p v-if="appliedNotice" role="status">{{ appliedNotice }}</p>
+        </section>
         <SoupDraftQA :draft="draft" :problem="problem" />
         <div v-if="conflict" class="editor-conflict">
           <p class="game-feed-error" role="alert">题目已被更新，当前草稿已保留。</p>

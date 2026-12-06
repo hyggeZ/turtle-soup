@@ -6,10 +6,12 @@ import AdminPanel from './AdminPanel.vue'
 import AuditPanel from './AuditPanel.vue'
 import ContentPanel from './ContentPanel.vue'
 import TelemetryPanel from './TelemetryPanel.vue'
+import HarnessConsole from './HarnessConsole.vue'
 
 const props = defineProps({ user: { type: Object, default: null } })
 const emit = defineEmits(['logged-in', 'logout'])
-const page = ref('home')
+const initialPage = window.location.pathname.replace(/\/$/, '') === '/admin/harness' ? 'harness' : 'home'
+const page = ref(initialPage)
 const auditEntry = ref(null)
 const username = ref('')
 const password = ref('')
@@ -32,7 +34,7 @@ async function login() {
       password: password.value,
     })
     password.value = ''
-    page.value = 'home'
+    page.value = initialPage
     emit('logged-in', user)
   } catch (cause) {
     error.value = cause.message
@@ -79,6 +81,10 @@ async function login() {
           <h2>运行日志</h2><p>查看接口耗时与请求链路</p>
           <span class="module-enter">查看运行日志 <b>→</b></span>
         </a>
+        <a href="/admin/harness" class="module-ticket module-logs">
+          <h2>Agent Harness</h2><p>查看创作任务状态、工具调用和用量</p>
+          <span class="module-enter">进入控制台 <b aria-hidden="true">→</b></span>
+        </a>
         <a v-if="canAudit" ref="auditEntry" href="/admin" class="module-ticket module-audit" aria-label="进入操作审计" @click.prevent="page = 'audit'">
           <svg viewBox="0 0 96 96" class="module-icon" aria-hidden="true"><path d="M24 16h48v64H24zM35 34h26M35 48h26M35 62h17"/></svg>
           <h2>操作审计</h2><p>查看账号与题目变更</p>
@@ -91,6 +97,7 @@ async function login() {
     <ContentPanel v-else-if="user?.isAdmin && page === 'content'" :role="user.role" @back="page = 'home'" />
     <TelemetryPanel v-else-if="user?.isAdmin && page === 'telemetry'" @back="page = 'home'" />
     <AuditPanel v-else-if="user?.isAdmin && canAudit && page === 'audit'" @back="backFromAudit" />
+    <HarnessConsole v-else-if="user?.isAdmin && page === 'harness'" />
 
     <main v-else class="admin-login">
       <a class="back-ticket" href="/">← 游戏首页</a>

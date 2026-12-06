@@ -63,6 +63,8 @@ npm run dev
 
 也可以[单独运行或部署 AI 执行进程](docs/engineering/AI执行双进程试验.md)，由它持有百炼配置。
 
+发布或编辑题目时可以打开创作工作台，后台的 `/admin/harness` 提供创作任务轨迹。设置 `CREATOR_ENABLED=true` 后，主站使用支持 Function Calling 的百炼模型执行创作任务。玩家可以在单人房查看推理笔记及作者已确认的分级提示。操作指引、资源配置和评测命令见[创作助手与 Agent Harness](docs/engineering/创作助手与AgentHarness.md)。
+
 启动后端时会按版本执行建表与升级脚本。用本地命令初始化或重设超级管理员 `king`：
 
 ```powershell

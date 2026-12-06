@@ -26,6 +26,15 @@ type Soup struct {
 	Version int64              `json:"version,omitempty"`
 }
 
+func (s Soup) forJudgment() Soup {
+	if s.Truth != nil && len(s.Truth.Hints) > 0 {
+		truth := *s.Truth
+		truth.Hints = nil
+		s.Truth = &truth
+	}
+	return s
+}
+
 type Exchange struct {
 	Question string `json:"question"`
 	Answer   string `json:"answer"`
@@ -111,7 +120,7 @@ func (q *Qwen) decide(ctx context.Context, soup Soup, history []Exchange, kind, 
 		History json.RawMessage `json:"history"`
 		Excerpt bool            `json:"history_is_excerpt,omitempty"`
 		Input   string          `json:"input"`
-	}{Soup: soup, History: historyData, Excerpt: excerpt, Input: input}
+	}{Soup: soup.forJudgment(), History: historyData, Excerpt: excerpt, Input: input}
 	prompt := questionPrompt
 	maxTokens := 80
 	if kind == "restore" {

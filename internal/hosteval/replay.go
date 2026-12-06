@@ -124,6 +124,8 @@ func replayStep(ctx context.Context, decider agent.Decider, soup agent.Soup, his
 		item.Actual = decision.Result
 	case step.Kind == "question" && errors.Is(err, agent.ErrClarify):
 		item.Actual = "澄清"
+	case errors.Is(err, agent.ErrJudgeDisagreement):
+		item.Error = "judge_disagreement"
 	case err == nil || errors.Is(err, agent.ErrInvalidOutput):
 		item.Error = "invalid_output"
 	case errors.Is(err, agent.ErrUnavailable):

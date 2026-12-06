@@ -15,6 +15,7 @@ type Fact struct {
 type Truth struct {
 	Facts        []Fact   `json:"facts,omitempty"`
 	Alternatives []string `json:"alternatives,omitempty"`
+	Hints        []string `json:"hints,omitempty"`
 }
 
 // Normalize 检查草稿和已发布题共用的限制。完整为空时兼容旧题。
@@ -45,6 +46,16 @@ func (t *Truth) Normalize() error {
 	}
 	if !required && (len(t.Facts) > 0 || len(t.Alternatives) > 0) {
 		return errors.New("请至少标记一条通关必需事实")
+	}
+	if len(t.Hints) > 3 {
+		return errors.New("最多三档提示")
+	}
+	for i, hint := range t.Hints {
+		hint = strings.TrimSpace(hint)
+		if hint == "" || strings.ContainsRune(hint, 0) || utf8.RuneCountInString(hint) > 180 {
+			return errors.New("每档提示须为 1 至 180 字，请按顺序填写")
+		}
+		t.Hints[i] = hint
 	}
 	return nil
 }
