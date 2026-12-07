@@ -1,0 +1,553 @@
+{
+  "suite": "public-reference-v2",
+  "suiteSha256": "e61a9d928b50bba23b43dcf063159e1a11324f00933e48703ffdd7b0ce72b5c6",
+  "documents": 18,
+  "embeddingModel": "text-embedding-v4",
+  "summary": [
+    {
+      "mode": "keyword",
+      "queries": 22,
+      "positiveQueries": 21,
+      "meanRecallAt5": 0.626984126984127,
+      "mrrAt5": 0.6309523809523809,
+      "negativeQueriesWithResults": 0,
+      "fallbackQueries": 0,
+      "p95Us": 0
+    },
+    {
+      "mode": "hybrid_index",
+      "queries": 22,
+      "positiveQueries": 21,
+      "meanRecallAt5": 1,
+      "mrrAt5": 0.8730158730158729,
+      "negativeQueriesWithResults": 1,
+      "fallbackQueries": 0,
+      "p95Us": 305737
+    }
+  ],
+  "items": [
+    {
+      "id": "clock",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "keyword",
+      "recallAt5": 0.5,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        4,
+        6,
+        15
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        2
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "identification",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        5
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 545,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        12
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        9,
+        17
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        10
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        11,
+        3,
+        8,
+        10,
+        15
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "light",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        13
+      ]
+    },
+    {
+      "id": "decoy-key",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        14,
+        3
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        15
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 4,
+      "elapsedUs": 0,
+      "returnedIds": [
+        3,
+        10,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        18
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "time-halt",
+      "mode": "keyword",
+      "recallAt5": 0.6666666666666666,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        5,
+        10
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 141255,
+      "returnedIds": [
+        1,
+        6,
+        4,
+        13,
+        8
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 151064,
+      "returnedIds": [
+        4,
+        6,
+        15,
+        1,
+        16
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 157414,
+      "returnedIds": [
+        2,
+        15,
+        6,
+        18,
+        4
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 163582,
+      "returnedIds": [
+        3,
+        15,
+        18,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 164045,
+      "returnedIds": [
+        5,
+        10,
+        9,
+        16,
+        2
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 3,
+      "elapsedUs": 182958,
+      "returnedIds": [
+        8,
+        10,
+        6,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 132517,
+      "returnedIds": [
+        11,
+        7,
+        16,
+        12,
+        14
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 203281,
+      "returnedIds": [
+        12,
+        8,
+        16,
+        13,
+        6
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 178803,
+      "returnedIds": [
+        9,
+        17,
+        10,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 136130,
+      "returnedIds": [
+        10,
+        5,
+        4,
+        9,
+        16
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 269317,
+      "returnedIds": [
+        11,
+        10,
+        8,
+        15,
+        3
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 169025,
+      "returnedIds": [
+        12,
+        13,
+        2,
+        6,
+        16
+      ]
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 176029,
+      "returnedIds": [
+        13,
+        16,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 305737,
+      "returnedIds": [
+        14,
+        3,
+        6,
+        7,
+        15
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 212488,
+      "returnedIds": [
+        15,
+        6,
+        4,
+        2,
+        18
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 165923,
+      "returnedIds": [
+        3,
+        16,
+        10,
+        4,
+        14
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 148013,
+      "returnedIds": [
+        11,
+        17,
+        9,
+        15,
+        18
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 166034,
+      "returnedIds": [
+        18,
+        6,
+        8,
+        2,
+        15
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 177738,
+      "returnedIds": [
+        9,
+        17,
+        10,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 367722,
+      "returnedIds": [
+        4,
+        6,
+        1,
+        16,
+        8
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 239673,
+      "returnedIds": [
+        5,
+        10,
+        9,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "elapsedUs": 158164,
+      "returnedIds": [
+        12,
+        16,
+        4,
+        6,
+        2
+      ]
+    }
+  ]
+}
