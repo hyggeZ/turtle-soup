@@ -1,0 +1,53 @@
+# 将 __PUBLIC_DOMAIN__ 替换为独立游戏域名。
+# 首次签发时先加载 HTTP server，用 /var/www/turtle-soup-acme 完成校验，再加载 HTTPS server。
+map $http_upgrade $turtle_soup_connection_upgrade {
+    default upgrade;
+    '' close;
+}
+
+server {
+    listen 80;
+    server_name __PUBLIC_DOMAIN__;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/turtle-soup-acme;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 308 https://__PUBLIC_DOMAIN__$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name __PUBLIC_DOMAIN__;
+    ssl_certificate /etc/letsencrypt/live/__PUBLIC_DOMAIN__/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/__PUBLIC_DOMAIN__/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $turtle_soup_connection_upgrade;
+
+    # 管理页面和接口继续通过原有的 SSH 转发入口访问。
+    location ~ ^/(admin|api/admin)(/|$) {
+        return 404;
+    }
+
+    # 对局 WebSocket 和流式返回走应用服务，应用读取公网客户端 IP。
+    location /api/ {
+        proxy_pass http://127.0.0.1:18080;
+        proxy_cookie_flags turtle_session secure;
+        proxy_read_timeout 1800s;
+        proxy_buffering off;
+    }
+
+    # 复用现有静态入口的缓存规则和页面回退规则。
+    location / {
+        proxy_pass http://127.0.0.1:18084;
+    }
+}
