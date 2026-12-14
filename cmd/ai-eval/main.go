@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"turtle-soup/internal/agent"
+	"turtle-soup/internal/creator"
 )
 
 type output struct {
@@ -42,6 +43,10 @@ func run(args []string, stdout io.Writer) error {
 			return runHost(args[1:], stdout)
 		case "creator":
 			return runCreator(args[1:], stdout)
+		case "creator-e2e":
+			return runCreatorE2E(args[1:], stdout)
+		case "creator-mcp-fixture":
+			return creator.ServeMCP(context.Background(), os.Stdin, stdout, creator.Search{Catalog: referenceCorpus})
 		case "retrieval":
 			return runRetrieval(args[1:], stdout)
 		case "playtest":

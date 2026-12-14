@@ -3,6 +3,9 @@ package main
 import (
 	"context"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -23,14 +26,34 @@ func registerCreator(router *gin.Engine, db *pgxpool.Pool, auth *account.Handler
 		if embedding := creator.NewHTTPEmbedding(base, model, key); embedding != nil {
 			search.Embedding = embedding
 			search.Index = creator.ReferenceIndex{DB: db, Space: creator.EmbeddingSpace(base, model)}
+			if model == "text-embedding-v4" {
+				search.MinSimilarity = creator.DefaultV4Similarity
+			}
+			if minimum, err := strconv.ParseFloat(env("EMBEDDING_MIN_SIMILARITY"), 64); err == nil && minimum >= 0 && minimum <= 1 {
+				search.MinSimilarity = minimum
+			}
 		}
 	}
-	service := creator.Service{Model: creatorModel(), Reviewer: reviewer, Search: search}
+	if command, catalogURL := env("CREATOR_MCP_COMMAND"), env("CATALOG_DATABASE_URL"); filepath.IsAbs(command) && catalogURL != "" {
+		search.MCP = creator.NewCatalogMCP(func() *exec.Cmd {
+			child := exec.Command(command)
+			child.Env = []string{"CATALOG_DATABASE_URL=" + catalogURL}
+			return child
+		})
+	}
+	compactReviewer := puzzleqa.NewPlaytestQwen(host)
+	service := creator.Service{Model: creatorModel(), Reviewer: reviewer, ReviewFallback: compactReviewer, Search: search}
 	creator.Handler{Auth: auth, Service: service, Runs: creator.RunStore{DB: db}}.Register(router)
-	flow := playtest.Flow{Player: service.Model, Host: host, Reviewer: puzzleqa.NewPlaytestQwen(host)}
+	flow := playtest.Flow{Player: service.Model, Host: host, Reviewer: compactReviewer}
 	jobs := playtest.Store{DB: db}
 	playtest.Handler{Auth: auth, Store: jobs, Flow: flow}.Register(router)
-	return playtest.Start(context.Background(), jobs, flow)
+	stop := playtest.Start(context.Background(), jobs, flow)
+	return func() {
+		stop()
+		if search.MCP != nil {
+			search.MCP.Close()
+		}
+	}
 }
 
 // 双进程主站的创作编排使用专用配置，单进程仍可复用现有模型配置。

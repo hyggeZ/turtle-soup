@@ -2,6 +2,35 @@ import { randomBytes } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { modelQuestion } from './qwen.js'
 
+test('创作助手通过 MCP 子进程引用公开题面', async ({ page }) => {
+  const id = randomBytes(4).toString('hex')
+  const user = { username: `e2e_mcp_${id}`, password: 'local-creator-mcp-2026' }
+  expect((await page.request.post('/api/register', { data: user })).status()).toBe(201)
+  expect((await page.request.post('/api/login', { data: user })).ok()).toBeTruthy()
+  const title = `题库联调标识${id}`
+  const answer = `私有汤底标识${id}`
+  const published = await page.request.post('/api/soups', { data: {
+    title, surface: '主人把展签留在了封闭的柜子里。', answer, genre: '本格', difficulty: 2, horror: 0,
+  } })
+  expect(published.status(), await published.text()).toBe(201)
+  const { id: soupId } = await published.json()
+  await page.goto('/')
+  await page.getByRole('button', { name: '发布题目', exact: true }).click()
+  await page.getByRole('button', { name: '创作工作台' }).click()
+  await page.locator('select').filter({ has: page.locator('option[value="reference"]') }).selectOption('reference')
+  await page.getByLabel(/公开参考检索词/).fill(title)
+  await page.getByLabel('想让助手做什么').fill('检索并引用这道公开题面')
+  const [response] = await Promise.all([
+    page.waitForResponse(res => res.url().endsWith('/api/creator/runs') && res.request().method() === 'POST'),
+    page.getByRole('button', { name: '运行创作助手' }).click(),
+  ])
+  expect(response.status(), await response.text()).toBe(200)
+  const { result } = await response.json()
+  expect(result).toMatchObject({ searchSource: 'mcp', references: [{ id: soupId, title }] })
+  expect(JSON.stringify(result)).not.toContain(answer)
+  await expect(page.getByText(`${title} · #${soupId}`, { exact: true })).toBeVisible()
+})
+
 test('创作建议人工采纳，后台有脱敏轨迹，玩家只读主动选择的提示', async ({ browser, page, baseURL }) => {
   test.setTimeout(75_000)
   const id = randomBytes(4).toString('hex')

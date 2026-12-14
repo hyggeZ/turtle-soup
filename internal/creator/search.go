@@ -2,6 +2,7 @@ package creator
 
 import (
 	"context"
+	"log"
 	"math"
 	"slices"
 	"strings"
@@ -46,23 +47,45 @@ type Embedder interface {
 	Embed(context.Context, []string) ([][]float64, error)
 }
 
+// DefaultV4Similarity is calibrated on the public-reference development suite.
+const DefaultV4Similarity = 0.45
+
 type Search struct {
-	Catalog   Catalog
-	Embedding Embedder
-	Index     VectorIndex
+	Catalog       Catalog
+	Embedding     Embedder
+	Index         VectorIndex
+	MCP           *CatalogMCP
+	MinSimilarity float64
 }
 
 type SearchResult struct {
 	Mode       string      `json:"mode"`
 	References []Reference `json:"references"`
+	Source     string      `json:"source,omitempty"`
 }
 
 func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchResult, error) {
+	query = strings.ToLower(strings.TrimSpace(query))
+	source := ""
+	// The caller grants semantic/external lookup only for an explicit public query.
+	if semantic && s.MCP != nil {
+		keyword, err := s.MCP.Search(ctx, query)
+		if err == nil {
+			if s.Embedding != nil && s.Index != nil {
+				return s.findIndexed(ctx, query, keyword, "mcp")
+			}
+			return SearchResult{Mode: "keyword", Source: "mcp", References: credibleKeywords(query, keyword, nil)}, ctx.Err()
+		}
+		if ctx.Err() != nil {
+			return SearchResult{}, ctx.Err()
+		}
+		log.Printf("creator catalog lookup fell back: %v", err)
+		source = "mcp_fallback"
+	}
 	items, err := s.Catalog.PublicReferences(ctx)
 	if err != nil {
 		return SearchResult{}, err
 	}
-	query = strings.ToLower(strings.TrimSpace(query))
 	words := grams(query)
 	type ranked struct {
 		ref   Reference
@@ -71,17 +94,7 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 	ranks := make([]ranked, 0, len(items))
 	mode := "keyword"
 	for _, item := range items {
-		body := strings.ToLower(item.Title + " " + item.Surface)
-		hits := 0.0
-		for _, word := range words {
-			if strings.Contains(body, word) {
-				hits++
-			}
-		}
-		if query != "" && strings.Contains(body, query) {
-			hits += 2
-		}
-		ranks = append(ranks, ranked{item, hits / float64(max(1, len(words)))})
+		ranks = append(ranks, ranked{item, lexicalScore(query, words, item)})
 	}
 	sortRanks := func() {
 		slices.SortStableFunc(ranks, func(a, b ranked) int {
@@ -103,16 +116,7 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 			}
 			keyword = append(keyword, item.ref)
 		}
-		semanticCtx, stop := context.WithTimeout(ctx, 9*time.Second)
-		defer stop()
-		vectors, err := s.Embedding.Embed(semanticCtx, []string{query})
-		if err == nil && len(vectors) == 1 {
-			dense, indexErr := s.Index.Nearest(semanticCtx, vectors[0], 12)
-			if indexErr == nil && len(dense) > 0 {
-				return SearchResult{Mode: "hybrid_index", References: fuseReferences(keyword, dense)}, ctx.Err()
-			}
-		}
-		mode = "keyword_fallback"
+		return s.findIndexed(ctx, query, keyword, source)
 	} else if semantic && s.Embedding != nil && len(ranks) > 0 {
 		// Re-rank a bounded candidate set without indexing any private content.
 		inputs := []string{query}
@@ -130,14 +134,75 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 			mode = "keyword_fallback"
 		}
 	}
-	result := SearchResult{Mode: mode, References: make([]Reference, 0, 5)}
+	result := SearchResult{Mode: mode, Source: source, References: make([]Reference, 0, 5)}
 	for _, item := range ranks {
 		if item.score <= 0 || len(result.References) >= 5 {
+			break
+		}
+		if semantic && mode == "keyword" && item.score < minLexicalCoverage {
 			break
 		}
 		result.References = append(result.References, item.ref)
 	}
 	return result, ctx.Err()
+}
+
+func (s Search) findIndexed(ctx context.Context, query string, keyword []Reference, source string) (SearchResult, error) {
+	fallback := SearchResult{Mode: "keyword_fallback", Source: source}
+	keywordFallback := func() (SearchResult, error) {
+		refs := credibleKeywords(query, keyword, nil)
+		fallback.References = refs[:min(5, len(refs))]
+		return fallback, ctx.Err()
+	}
+	request, stop := context.WithTimeout(ctx, 9*time.Second)
+	defer stop()
+	vectors, err := s.Embedding.Embed(request, []string{query})
+	if err != nil || len(vectors) != 1 {
+		return keywordFallback()
+	}
+	matches, err := s.Index.Nearest(request, vectors[0], 12)
+	if err != nil || len(matches) == 0 {
+		return keywordFallback()
+	}
+	dense := make([]Reference, 0, len(matches))
+	accepted := make(map[int64]bool, len(matches))
+	for _, match := range matches {
+		if match.Similarity >= s.MinSimilarity {
+			dense = append(dense, match.Reference)
+			accepted[match.ID] = true
+		}
+	}
+	if s.MinSimilarity > 0 {
+		keyword = credibleKeywords(query, keyword, accepted)
+	}
+	return SearchResult{Mode: "hybrid_index", Source: source, References: fuseReferences(keyword, dense)}, ctx.Err()
+}
+
+const minLexicalCoverage = 0.66
+
+func credibleKeywords(query string, keyword []Reference, accepted map[int64]bool) []Reference {
+	words := grams(query)
+	lexical := make([]Reference, 0, len(keyword))
+	for _, ref := range keyword {
+		if accepted[ref.ID] || lexicalScore(query, words, ref) >= minLexicalCoverage {
+			lexical = append(lexical, ref)
+		}
+	}
+	return lexical
+}
+
+func lexicalScore(query string, words []string, ref Reference) float64 {
+	body := strings.ToLower(ref.Title + " " + ref.Surface)
+	hits := 0.0
+	for _, word := range words {
+		if strings.Contains(body, word) {
+			hits++
+		}
+	}
+	if query != "" && strings.Contains(body, query) {
+		hits += 2
+	}
+	return hits / float64(max(1, len(words)))
 }
 
 func fuseReferences(keyword, dense []Reference) []Reference {

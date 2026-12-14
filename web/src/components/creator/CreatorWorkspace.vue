@@ -19,6 +19,8 @@ const section = ref('assistant')
 let controller
 let disposed = false
 const stale = computed(() => !!result.value && JSON.stringify(props.draft) !== submittedDraft.value)
+const canSearchPublic = computed(() =>
+  (capabilities.value?.semanticSearch || capabilities.value?.mcpSearch) && ['reference', 'compose', 'review'].includes(skill.value))
 
 onMounted(async () => {
   try {
@@ -45,7 +47,7 @@ async function run() {
       method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ task: task.value, skill: skill.value,
         draft: skill.value === 'reference' ? {} : JSON.parse(submittedDraft.value),
-        publicQuery: capabilities.value?.semanticSearch && ['reference', 'compose', 'review'].includes(skill.value) ? publicQuery.value : '' }),
+        publicQuery: canSearchPublic.value ? publicQuery.value : '' }),
     })
   } catch (cause) {
     if (!disposed) error.value = cause.name === 'AbortError' ? '已取消任务' : cause.message
@@ -85,9 +87,9 @@ async function apply() {
       <label class="game-field">想让助手做什么
         <textarea v-model="task" rows="3" maxlength="1000" placeholder="例如：检查这道题是否存在另一种合理解释" :disabled="busy" />
       </label>
-      <label v-if="capabilities.semanticSearch && skill !== 'hints'" class="game-field">公开参考检索词（选填）
+      <label v-if="canSearchPublic" class="game-field">公开参考检索词（选填）
         <input v-model="publicQuery" maxlength="160" placeholder="例如：密室、错认身份" :disabled="busy" />
-        <small>检索词可能发送给向量服务，请填写可公开的内容。</small>
+        <small>请填写可公开的内容。</small>
       </label>
       <div class="creator-actions">
         <button type="button" class="game-stamp game-stamp--small" :disabled="busy || !task.trim()" @click="run">{{ busy ? '正在执行…' : '运行创作助手' }}</button>

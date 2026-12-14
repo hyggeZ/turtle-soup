@@ -45,7 +45,8 @@ func (h Handler) capabilities(c *gin.Context) {
 	if _, ok := h.account(c); !ok {
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"ready": h.ready(), "semanticSearch": h.Service.Search.Embedding != nil, "skills": skills})
+	c.JSON(http.StatusOK, gin.H{"ready": h.ready(), "semanticSearch": h.Service.Search.Embedding != nil,
+		"mcpSearch": h.Service.Search.MCP != nil, "skills": skills})
 }
 
 func (h Handler) run(c *gin.Context) {

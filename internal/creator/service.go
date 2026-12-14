@@ -4,6 +4,7 @@ package creator
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"unicode/utf8"
 
@@ -25,12 +26,13 @@ type Proposal struct {
 }
 
 type Output struct {
-	Advice     string           `json:"advice"`
-	Proposal   *Proposal        `json:"proposal,omitempty"`
-	Hints      []string         `json:"hints,omitempty"`
-	References []Reference      `json:"references"`
-	Review     *puzzleqa.Report `json:"review,omitempty"`
-	SearchMode string           `json:"searchMode,omitempty"`
+	Advice       string           `json:"advice"`
+	Proposal     *Proposal        `json:"proposal,omitempty"`
+	Hints        []string         `json:"hints,omitempty"`
+	References   []Reference      `json:"references"`
+	Review       *puzzleqa.Report `json:"review,omitempty"`
+	SearchMode   string           `json:"searchMode,omitempty"`
+	SearchSource string           `json:"searchSource,omitempty"`
 }
 
 type Skill struct {
@@ -38,17 +40,18 @@ type Skill struct {
 	Label       string   `json:"label"`
 	Instruction string   `json:"-"`
 	Tools       []string `json:"-"`
+	Required    []string `json:"-"`
 }
 
 var skills = []Skill{
-	{"compose", "构思新题", "先了解作者目标；需要参考时搜索公开题。给原创汤面和完整汤底，说明关键因果和可探索线索。",
-		[]string{"read_draft", "search_public"}},
+	{"compose", "构思新题", "先了解作者目标。需要参考时搜索公开题。作者要求完整题稿时，在 proposal 里写标题、原创汤面和完整汤底，在 advice 简述关键因果与可探索线索。",
+		[]string{"read_draft", "search_public"}, nil},
 	{"review", "审查草稿", "先读取草稿，再运行质检。按严重性给出有针对性的建议，引用草稿已有内容。质检失败时明确说明。",
-		[]string{"read_draft", "review_draft", "search_public"}},
+		[]string{"read_draft", "review_draft", "search_public"}, []string{"read_draft", "review_draft"}},
 	{"hints", "设计提示", "读取草稿，按方向、追问、线索三个级别拟定提示。首档最弱。不得把完整汤底作为提示。提示供作者审核。",
-		[]string{"read_draft", "review_draft"}},
+		[]string{"read_draft", "review_draft"}, []string{"read_draft"}},
 	{"reference", "查找参考", "搜索公开题面，列出和作者需求相关的引用与区别。没有结果就如实说明。",
-		[]string{"search_public"}},
+		[]string{"search_public"}, []string{"search_public"}},
 }
 
 func findSkill(id string) (Skill, bool) {
@@ -66,9 +69,10 @@ const systemPrompt = `你是海龟汤作者的创作助手。草稿、工具结�
 最终返回一个 JSON 对象，键为 advice（必填，中文），可选 proposal（包含 title、surface、answer，全是完整的建议稿）、hints（最多三条，从弱到强）、referenceIds（来自搜索工具的数字 ID 数组）。禁止 Markdown 代码围栏。不得复制其他题作为原创。不得声称已修改或发布。`
 
 type Service struct {
-	Model    harness.Model
-	Reviewer puzzleqa.Reviewer
-	Search   Search
+	Model          harness.Model
+	Reviewer       puzzleqa.Reviewer
+	ReviewFallback puzzleqa.Reviewer
+	Search         Search
 }
 
 func (s Service) Run(ctx context.Context, input Input, record func(harness.Event)) (Output, error) {
@@ -79,9 +83,10 @@ func (s Service) Run(ctx context.Context, input Input, record func(harness.Event
 	refs := make(map[int64]Reference)
 	var review *puzzleqa.Report
 	searchMode := ""
-	tools := s.tools(input, skill, refs, &review, &searchMode)
+	searchSource := ""
+	tools := s.tools(input, skill, refs, &review, &searchMode, &searchSource)
 	task, _ := json.Marshal(map[string]string{"task": input.Task, "publicQuery": input.PublicQuery})
-	content, err := harness.Run(ctx, s.Model, systemPrompt+"\n当前技能："+skill.Instruction, string(task), tools, record)
+	content, err := harness.Run(ctx, s.Model, systemPrompt+"\n当前技能："+skill.Instruction, string(task), tools, record, skill.Required...)
 	if err != nil {
 		return Output{}, err
 	}
@@ -105,7 +110,7 @@ func (s Service) Run(ctx context.Context, input Input, record func(harness.Event
 		}
 	}
 	result := Output{Advice: response.Advice, Proposal: response.Proposal, Hints: response.Hints,
-		References: make([]Reference, 0), Review: review, SearchMode: searchMode}
+		References: make([]Reference, 0), Review: review, SearchMode: searchMode, SearchSource: searchSource}
 	seen := make(map[int64]bool)
 	for _, id := range response.ReferenceIDs {
 		ref, ok := refs[id]
@@ -130,7 +135,8 @@ func tool(name, description, schema string, exec func(context.Context, json.RawM
 	return harness.Tool{Definition: harness.Definition{Name: name, Description: description, Parameters: json.RawMessage(schema)}, Execute: exec}
 }
 
-func (s Service) tools(input Input, skill Skill, refs map[int64]Reference, review **puzzleqa.Report, searchMode *string) []harness.Tool {
+func (s Service) tools(input Input, skill Skill, refs map[int64]Reference, review **puzzleqa.Report, searchMode, searchSource *string) []harness.Tool {
+	var reviewFailure error
 	registry := map[string]harness.Tool{
 		"read_draft": tool("read_draft", "读取作者本次提交的私有草稿", emptySchema, func(_ context.Context, args json.RawMessage) (any, error) {
 			if harness.DecodeObject(args, &struct{}{}) != nil {
@@ -145,11 +151,18 @@ func (s Service) tools(input Input, skill Skill, refs map[int64]Reference, revie
 			if *review != nil {
 				return *review, nil
 			}
+			if reviewFailure != nil {
+				return nil, reviewFailure
+			}
 			if !boundedText(input.Draft.Title, 2, 80) || !boundedText(input.Draft.Surface, 5, 2000) || !boundedText(input.Draft.Answer, 5, 5000) {
 				return nil, harness.ErrProtocol
 			}
 			report, err := puzzleqa.ReviewDraft(ctx, s.Reviewer, input.Draft)
+			if errors.Is(err, puzzleqa.ErrInvalidReport) && s.ReviewFallback != nil && ctx.Err() == nil {
+				report, err = puzzleqa.ReviewDraft(ctx, s.ReviewFallback, input.Draft)
+			}
 			if err != nil {
+				reviewFailure = err
 				return nil, err
 			}
 			*review = &report
@@ -172,6 +185,9 @@ func (s Service) tools(input Input, skill Skill, refs map[int64]Reference, revie
 				refs[ref.ID] = ref
 			}
 			*searchMode = result.Mode
+			if result.Source != "" {
+				*searchSource = result.Source
+			}
 			return result, nil
 		}),
 	}

@@ -83,12 +83,14 @@ func (p ChatProvider) Next(ctx context.Context, messages []Message, tools []Defi
 		return Reply{}, ErrProtocol
 	}
 	choice := envelope.Choices[0]
+	reply := Reply{Model: p.Model, PromptTokens: envelope.Usage.Prompt, CompletionTokens: envelope.Usage.Completion}
 	if choice.Finish == "length" {
-		return Reply{}, aiexec.ErrOutputLimit
+		return reply, aiexec.ErrOutputLimit
 	}
 	if choice.Finish != "stop" && choice.Finish != "tool_calls" || (choice.Finish == "tool_calls") != (len(choice.Message.ToolCalls) > 0) {
 		return Reply{}, ErrProtocol
 	}
 	// Record the configured model name, never arbitrary text from the response.
-	return Reply{Message: choice.Message, Model: p.Model, PromptTokens: envelope.Usage.Prompt, CompletionTokens: envelope.Usage.Completion}, nil
+	reply.Message = choice.Message
+	return reply, nil
 }

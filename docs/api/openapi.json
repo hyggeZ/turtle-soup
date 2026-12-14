@@ -73,7 +73,7 @@
         "summary": "读取创作助手可用状态和技能",
         "security": [{ "sessionCookie": [] }],
         "responses": {
-          "200": { "description": "返回 ready、semanticSearch 和 skills。" },
+          "200": { "description": "返回 ready、semanticSearch、mcpSearch 和 skills。" },
           "401": { "description": "需要登录。" }
         }
       }
@@ -98,7 +98,7 @@
           } } }
         },
         "responses": {
-          "200": { "description": "返回 runId 和 result，含建议、可选建议稿、提示、质检及公开引用。" },
+          "200": { "description": "返回 runId 和 result，含建议、可选建议稿、提示、质检及公开引用。若尝试了 MCP 检索，searchSource 为 mcp 或 mcp_fallback。" },
           "400": { "description": "任务、技能或草稿无效。" },
           "401": { "description": "需要登录。" },
           "408": { "description": "执行被取消。" },

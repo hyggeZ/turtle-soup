@@ -1,0 +1,63 @@
+package main
+
+var referenceDevelopmentNegatives = []queryCase{
+	{"dev-cooking", "面包没有发起来 失效的酵母", nil},
+	{"dev-paper", "快递员送到纸张破损的证书", nil},
+	{"dev-bus", "公交车司机跑完了错误路线", nil},
+	{"dev-slow-clock", "钟表越走越慢是因为齿轮磨损", nil},
+	{"dev-key-copy", "门禁卡被复制导致陌生人刷卡进门", nil},
+	{"dev-umbrella-shop", "店里把折叠伞摆错了标价签", nil},
+	{"dev-band-rehearsal", "乐团换指挥后把排练提前", nil},
+	{"dev-exam-missing", "考场没有人收到自己的准考证", nil},
+	{"dev-radio", "收音机只能在地下室接收信号", nil},
+	{"dev-safe", "会计把合同锁进了办公保险箱", nil},
+	{"dev-planting", "秋天种下的树苗春天还没有发芽", nil},
+	{"dev-invoice", "电子发票抬头变了付款人没变", nil},
+}
+
+// No held-out story is reused from the development corpus.
+var referenceHoldoutCorpus = evalCatalog{
+	{ID: 101, Title: "窗台上的白纸", Surface: "窗台隔天多出一张白纸。值班员只在纸角画了一个圈。"},
+	{ID: 102, Title: "倒流的水表", Surface: "水表的读数每周五减少一点。同一层的住户都说没有用水。"},
+	{ID: 103, Title: "没有按铃的客人", Surface: "楼下没人按门铃，房间里的灯却按来访的顺序亮了起来。"},
+	{ID: 104, Title: "提前出现的座号", Surface: "戏院开门前，最后一排的座号已经写到了退票单上。"},
+	{ID: 105, Title: "海边的杯子", Surface: "在远离海岸的屋里，一只带封盖的杯子总会在涨潮时变重。"},
+	{ID: 106, Title: "反光背心", Surface: "夜跑者离开时把背心挂在反方向的路标上，巡查员于是找对了人。"},
+	{ID: 107, Title: "安静的打印机", Surface: "管理员拔下数据线，打印机随后又印出了相同的清单。"},
+	{ID: 108, Title: "两张一模一样的地图", Surface: "司机出发前换掉了两张相同地图中的一张，因为纸上有一处微小凹痕。"},
+	{ID: 109, Title: "送回去的票根", Surface: "游客把剩下的半张票还给了售票员，第二天却凭它进了展馆。"},
+	{ID: 110, Title: "午夜露天屏幕", Surface: "广场屏幕在无人操作时总在午夜显示前一天的天气。"},
+	{ID: 111, Title: "一只耳机", Surface: "借来的右耳机一直安静。放在桌边的便利贴却告诉了她正在播放哪首歌。"},
+	{ID: 112, Title: "重叠的楼影", Surface: "照片上相邻两栋楼的影子在正午重合，摄影师据此换掉了日期标签。"},
+	{ID: 113, Title: "空货架", Surface: "店员取走架上最后一本书后，系统显示多了一件可借物品。"},
+	{ID: 114, Title: "等待敲门声", Surface: "访客一直等到敲门声响起才离开，但那天门始终敞开着。"},
+}
+
+var referenceHoldoutQueries = []queryCase{
+	{"paper-mark", "窗边多一页纸 折角标记", []int64{101}},
+	{"meter-decrease", "用量仪表每到星期五少走一格", []int64{102}},
+	{"visitor-order", "没人响门铃但灯能显示谁先来", []int64{103}},
+	{"early-refund", "剧场还没开放就有人写好了后排退票", []int64{104}},
+	{"tide-weight", "潮汐让密封容器重量变化", []int64{105}},
+	{"night-turn", "跑步的人把反光物留在反方向 指路", []int64{106}},
+	{"disconnected-print", "断开电脑后仍输出同一份清单", []int64{107}},
+	{"map-indent", "靠纸上的凹痕区分两份相同路线图", []int64{108}},
+	{"ticket-reuse", "半张门票换回来第二天进展厅", []int64{109}},
+	{"old-weather", "夜间的公用显示屏播放昨天的天气", []int64{110}},
+	{"silent-music", "单边耳机没音 用纸条找到歌名", []int64{111}},
+	{"shadow-date", "用两栋建筑的投影交叠纠正拍摄日期", []int64{112}},
+	{"borrow-increase", "把最后一册书收走之后可借库存增加", []int64{113}},
+	{"open-door", "门没关 却听到敲门才走", []int64{114}},
+	{"holdout-beijing-map", "地铁换乘图上的颜色与实地指示牌不同", nil},
+	{"holdout-music-bus", "司机用公交车里的音乐让乘客下车", nil},
+	{"holdout-watch", "一只腕表掉进了海里还能报时", nil},
+	{"holdout-window-water", "玻璃接住雨水引到屋顶水箱", nil},
+	{"holdout-drama-card", "剧场会员卡丢了可以凭身份证补办", nil},
+	{"holdout-bill", "商场收银员多打一张银行小票", nil},
+	{"holdout-door-key", "配错钥匙导致橱柜打不开", nil},
+	{"holdout-night-bird", "夜晚辨认鸟类鸣叫的录音", nil},
+	{"holdout-date-photo", "传给朋友的相册把照片压缩得模糊", nil},
+	{"holdout-seed", "调整肥料后向日葵幼苗长歪了", nil},
+	{"holdout-cloud", "气象员根据云层形状发布暴雨警报", nil},
+	{"holdout-mars", "火星探测器分析地下冰层", nil},
+}

@@ -58,6 +58,19 @@ export async function startQwen(port = qwenPort, modelDelay = 0) {
       }
       if (body.model === qwenModel && prompt.startsWith('你是海龟汤作者的创作助手。')) {
         const toolResult = body.messages.find(message => message.role === 'tool')
+        if (input.publicQuery) {
+          const message = toolResult ? { content: JSON.stringify({
+            advice: '按公开题面核对参考结果。',
+            referenceIds: (JSON.parse(toolResult.content).references || []).slice(0, 1).map(ref => ref.id),
+          }) } : { tool_calls: [{ id: 'fixture-reference', type: 'function', function: {
+            name: 'search_public', arguments: JSON.stringify({ query: input.publicQuery }),
+          } }] }
+          res.end(JSON.stringify({
+            choices: [{ finish_reason: message.tool_calls ? 'tool_calls' : 'stop', message }],
+            usage: { prompt_tokens: 20, completion_tokens: 4 },
+          }))
+          return
+        }
         const readDraft = body.tools?.some(tool => tool.function.name === 'read_draft')
         const jsonOnly = body.response_format?.type === 'json_object' && !body.tools?.length
         const message = !toolResult && readDraft

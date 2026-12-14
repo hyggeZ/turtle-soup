@@ -1,0 +1,3357 @@
+{
+  "suite": "public-reference-development",
+  "suiteSha256": "bb4c5045f17b0c5c261a91ddda1167d91759524faa30c48b285ffab242590cb3",
+  "documents": 18,
+  "embeddingModel": "text-embedding-v4",
+  "summary": [
+    {
+      "mode": "keyword",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 0.626984126984127,
+      "mrrAt5": 0.6309523809523809,
+      "firstRelevant": 13,
+      "returned": 52,
+      "relevant": 16,
+      "negativeQueriesWithResults": 8,
+      "fallbackQueries": 0,
+      "p95Us": 507
+    },
+    {
+      "mode": "hybrid_index",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 1,
+      "mrrAt5": 0.8730158730158729,
+      "firstRelevant": 16,
+      "returned": 170,
+      "relevant": 27,
+      "negativeQueriesWithResults": 13,
+      "fallbackQueries": 0,
+      "p95Us": 379688
+    },
+    {
+      "mode": "hybrid_min_0.35",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 1,
+      "mrrAt5": 0.9523809523809523,
+      "firstRelevant": 19,
+      "returned": 128,
+      "relevant": 27,
+      "negativeQueriesWithResults": 12,
+      "fallbackQueries": 0,
+      "p95Us": 309335
+    },
+    {
+      "mode": "hybrid_min_0.4",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 1,
+      "mrrAt5": 0.9761904761904762,
+      "firstRelevant": 20,
+      "returned": 78,
+      "relevant": 27,
+      "negativeQueriesWithResults": 7,
+      "fallbackQueries": 0,
+      "p95Us": 248233
+    },
+    {
+      "mode": "hybrid_min_0.45",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 0.9841269841269842,
+      "mrrAt5": 1,
+      "firstRelevant": 21,
+      "returned": 40,
+      "relevant": 26,
+      "negativeQueriesWithResults": 5,
+      "fallbackQueries": 0,
+      "p95Us": 221855
+    },
+    {
+      "mode": "hybrid_min_0.5",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 0.9047619047619048,
+      "mrrAt5": 0.9523809523809523,
+      "firstRelevant": 20,
+      "returned": 28,
+      "relevant": 23,
+      "negativeQueriesWithResults": 3,
+      "fallbackQueries": 0,
+      "p95Us": 487096
+    },
+    {
+      "mode": "hybrid_min_0.55",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 0.753968253968254,
+      "mrrAt5": 0.8095238095238095,
+      "firstRelevant": 17,
+      "returned": 18,
+      "relevant": 17,
+      "negativeQueriesWithResults": 0,
+      "fallbackQueries": 0,
+      "p95Us": 238273
+    },
+    {
+      "mode": "hybrid_min_0.6",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 0.5,
+      "mrrAt5": 0.5238095238095238,
+      "firstRelevant": 11,
+      "returned": 11,
+      "relevant": 11,
+      "negativeQueriesWithResults": 0,
+      "fallbackQueries": 0,
+      "p95Us": 212081
+    },
+    {
+      "mode": "hybrid_min_0.65",
+      "queries": 34,
+      "positiveQueries": 21,
+      "negativeQueries": 13,
+      "meanRecallAt5": 0.30952380952380953,
+      "mrrAt5": 0.3333333333333333,
+      "firstRelevant": 7,
+      "returned": 7,
+      "relevant": 7,
+      "negativeQueriesWithResults": 0,
+      "fallbackQueries": 0,
+      "p95Us": 267891
+    }
+  ],
+  "items": [
+    {
+      "id": "clock",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0.5,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        4,
+        6,
+        15
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        2
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "identification",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        5
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 545,
+      "returnedIds": [
+        12
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        9,
+        17
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        10
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        11,
+        3,
+        8,
+        10,
+        15
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "light",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 487,
+      "returnedIds": [
+        13
+      ]
+    },
+    {
+      "id": "decoy-key",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        14,
+        3
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        15
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 4,
+      "elapsedUs": 0,
+      "returnedIds": [
+        3,
+        10,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        18
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "time-halt",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0.6666666666666666,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        5,
+        10
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 507,
+      "returnedIds": [
+        3,
+        8,
+        10,
+        11,
+        15
+      ]
+    },
+    {
+      "id": "dev-paper",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-bus",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        7
+      ]
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        3,
+        8,
+        10,
+        11,
+        15
+      ]
+    },
+    {
+      "id": "dev-radio",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "dev-safe",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "dev-planting",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        3,
+        7,
+        8,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 204112,
+      "returnedIds": [
+        1,
+        6,
+        4,
+        13,
+        8
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 134541,
+      "returnedIds": [
+        4,
+        6,
+        15,
+        1,
+        16
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 168447,
+      "returnedIds": [
+        2,
+        15,
+        6,
+        18,
+        4
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 162098,
+      "returnedIds": [
+        3,
+        15,
+        18,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 137858,
+      "returnedIds": [
+        5,
+        10,
+        9,
+        16,
+        2
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 3,
+      "elapsedUs": 379688,
+      "returnedIds": [
+        8,
+        10,
+        6,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 302725,
+      "returnedIds": [
+        11,
+        7,
+        16,
+        12,
+        14
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 213895,
+      "returnedIds": [
+        12,
+        8,
+        16,
+        13,
+        6
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 287262,
+      "returnedIds": [
+        9,
+        17,
+        10,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 217017,
+      "returnedIds": [
+        10,
+        5,
+        4,
+        9,
+        16
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 209236,
+      "returnedIds": [
+        11,
+        10,
+        8,
+        15,
+        3
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 295152,
+      "returnedIds": [
+        12,
+        13,
+        2,
+        6,
+        16
+      ]
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 176300,
+      "returnedIds": [
+        13,
+        16,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 158280,
+      "returnedIds": [
+        14,
+        3,
+        6,
+        7,
+        15
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 169509,
+      "returnedIds": [
+        15,
+        6,
+        4,
+        2,
+        18
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 264392,
+      "returnedIds": [
+        3,
+        16,
+        10,
+        4,
+        14
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 160091,
+      "returnedIds": [
+        11,
+        17,
+        9,
+        15,
+        18
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 126879,
+      "returnedIds": [
+        18,
+        6,
+        8,
+        2,
+        15
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 212216,
+      "returnedIds": [
+        9,
+        17,
+        10,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 216234,
+      "returnedIds": [
+        4,
+        6,
+        1,
+        16,
+        8
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 188707,
+      "returnedIds": [
+        5,
+        10,
+        9,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 809516,
+      "returnedIds": [
+        12,
+        16,
+        4,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 186511,
+      "returnedIds": [
+        8,
+        3,
+        11,
+        15,
+        9
+      ]
+    },
+    {
+      "id": "dev-paper",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 203422,
+      "returnedIds": [
+        9,
+        4,
+        16,
+        10,
+        6
+      ]
+    },
+    {
+      "id": "dev-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 199336,
+      "returnedIds": [
+        2,
+        9,
+        4,
+        16,
+        10
+      ]
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 213208,
+      "returnedIds": [
+        1,
+        4,
+        6,
+        16,
+        13
+      ]
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 214053,
+      "returnedIds": [
+        7,
+        14,
+        15,
+        4,
+        16
+      ]
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 210697,
+      "returnedIds": [
+        9,
+        7,
+        10,
+        16,
+        5
+      ]
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 201218,
+      "returnedIds": [
+        8,
+        6,
+        10,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 232368,
+      "returnedIds": [
+        8,
+        10,
+        11,
+        15,
+        3
+      ]
+    },
+    {
+      "id": "dev-radio",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 327742,
+      "returnedIds": [
+        11,
+        6,
+        15,
+        18,
+        16
+      ]
+    },
+    {
+      "id": "dev-safe",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 233543,
+      "returnedIds": [
+        11,
+        3,
+        14,
+        4,
+        10
+      ]
+    },
+    {
+      "id": "dev-planting",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 200734,
+      "returnedIds": [
+        8,
+        3,
+        11,
+        7,
+        10
+      ]
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 254866,
+      "returnedIds": [
+        10,
+        11,
+        9,
+        5,
+        6
+      ]
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 179807,
+      "returnedIds": [
+        1,
+        6,
+        4,
+        13
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 207833,
+      "returnedIds": [
+        4,
+        6,
+        15,
+        1,
+        16
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 192633,
+      "returnedIds": [
+        2,
+        15,
+        6,
+        18
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 233130,
+      "returnedIds": [
+        3,
+        15,
+        18,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 146390,
+      "returnedIds": [
+        5,
+        10,
+        9,
+        16,
+        2
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 157051,
+      "returnedIds": [
+        8,
+        6,
+        4,
+        1,
+        15
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 240413,
+      "returnedIds": [
+        7
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 309335,
+      "returnedIds": [
+        12,
+        8,
+        16,
+        13,
+        6
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 185847,
+      "returnedIds": [
+        9,
+        17,
+        10,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 226475,
+      "returnedIds": [
+        10,
+        5,
+        4,
+        9,
+        16
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 186854,
+      "returnedIds": [
+        11,
+        10,
+        8,
+        15,
+        3
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 210089,
+      "returnedIds": [
+        12
+      ]
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 179432,
+      "returnedIds": [
+        13,
+        16
+      ]
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 223645,
+      "returnedIds": [
+        14,
+        3,
+        6,
+        7,
+        15
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 210053,
+      "returnedIds": [
+        15,
+        6,
+        4,
+        2,
+        18
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 189982,
+      "returnedIds": [
+        16,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 202902,
+      "returnedIds": [
+        17,
+        9,
+        15,
+        18
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 223430,
+      "returnedIds": [
+        18,
+        6,
+        8,
+        2,
+        15
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 239424,
+      "returnedIds": [
+        9,
+        17,
+        10,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 201024,
+      "returnedIds": [
+        4,
+        6,
+        1
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 189517,
+      "returnedIds": [
+        5,
+        10,
+        9,
+        11,
+        2
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 374322,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 188865,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "dev-paper",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 288255,
+      "returnedIds": [
+        9,
+        4,
+        16,
+        10,
+        6
+      ]
+    },
+    {
+      "id": "dev-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 145362,
+      "returnedIds": [
+        2,
+        9
+      ]
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 188199,
+      "returnedIds": [
+        1,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 130134,
+      "returnedIds": [
+        7,
+        14,
+        15,
+        4,
+        16
+      ]
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 163952,
+      "returnedIds": [
+        9,
+        7,
+        10,
+        16,
+        5
+      ]
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 243831,
+      "returnedIds": [
+        8,
+        6,
+        10,
+        4
+      ]
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 181056,
+      "returnedIds": [
+        8,
+        10,
+        11,
+        15,
+        4
+      ]
+    },
+    {
+      "id": "dev-radio",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 154755,
+      "returnedIds": [
+        6,
+        15,
+        18
+      ]
+    },
+    {
+      "id": "dev-safe",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 157224,
+      "returnedIds": [
+        3,
+        14,
+        4
+      ]
+    },
+    {
+      "id": "dev-planting",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 175972,
+      "returnedIds": [
+        8,
+        17,
+        2
+      ]
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.35",
+      "elapsedUs": 139669,
+      "returnedIds": [
+        10
+      ]
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 165090,
+      "returnedIds": [
+        1,
+        6
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 181844,
+      "returnedIds": [
+        4,
+        6,
+        1
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 155995,
+      "returnedIds": [
+        2,
+        15
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 190907,
+      "returnedIds": [
+        3,
+        15,
+        18,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 186809,
+      "returnedIds": [
+        5,
+        10,
+        9,
+        16
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 176845,
+      "returnedIds": [
+        8,
+        6,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 148924,
+      "returnedIds": [
+        7
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 248233,
+      "returnedIds": [
+        8,
+        16,
+        13
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 126841,
+      "returnedIds": [
+        9,
+        17,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 204206,
+      "returnedIds": [
+        10,
+        5,
+        4
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 119163,
+      "returnedIds": [
+        11,
+        8,
+        10,
+        9
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 179333,
+      "returnedIds": [
+        12
+      ]
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 218252,
+      "returnedIds": [
+        13
+      ]
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 240798,
+      "returnedIds": [
+        14,
+        3,
+        6
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 163858,
+      "returnedIds": [
+        15,
+        6,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 150043,
+      "returnedIds": [
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 200290,
+      "returnedIds": [
+        17,
+        9,
+        15
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 129291,
+      "returnedIds": [
+        18,
+        6,
+        8,
+        2,
+        15
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 263692,
+      "returnedIds": [
+        9,
+        17,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 135506,
+      "returnedIds": [
+        4,
+        6,
+        1
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 183700,
+      "returnedIds": [
+        5,
+        10
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 143365,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 177747,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-paper",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 144750,
+      "returnedIds": [
+        9,
+        4,
+        16,
+        10
+      ]
+    },
+    {
+      "id": "dev-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 163459,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 164147,
+      "returnedIds": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 157291,
+      "returnedIds": [
+        14
+      ]
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 144658,
+      "returnedIds": [
+        9,
+        7,
+        10,
+        16
+      ]
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 168657,
+      "returnedIds": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 192839,
+      "returnedIds": [
+        4,
+        18
+      ]
+    },
+    {
+      "id": "dev-radio",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 221330,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-safe",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 139875,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-planting",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 181470,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.4",
+      "elapsedUs": 128009,
+      "returnedIds": [
+        10
+      ]
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 214464,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 227147,
+      "returnedIds": [
+        4,
+        6,
+        1
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 155485,
+      "returnedIds": [
+        2
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 129830,
+      "returnedIds": [
+        3
+      ]
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 168603,
+      "returnedIds": [
+        5,
+        10
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 165387,
+      "returnedIds": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 178845,
+      "returnedIds": [
+        7
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 163800,
+      "returnedIds": [
+        8
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 161196,
+      "returnedIds": [
+        9,
+        17,
+        10
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 166897,
+      "returnedIds": [
+        10
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 218130,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 199288,
+      "returnedIds": [
+        12
+      ]
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 196646,
+      "returnedIds": [
+        13
+      ]
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 147548,
+      "returnedIds": [
+        14,
+        3
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 174189,
+      "returnedIds": [
+        15
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 187499,
+      "returnedIds": [
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 124077,
+      "returnedIds": [
+        17
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 162588,
+      "returnedIds": [
+        18,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 0.6666666666666666,
+      "firstRelevantRank": 1,
+      "elapsedUs": 175560,
+      "returnedIds": [
+        9,
+        17
+      ]
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 133833,
+      "returnedIds": [
+        4,
+        6,
+        1
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 209088,
+      "returnedIds": [
+        5,
+        10
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 206462,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 173474,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-paper",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 141006,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "dev-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 204929,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 184694,
+      "returnedIds": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 170219,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 172133,
+      "returnedIds": [
+        7
+      ]
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 182473,
+      "returnedIds": [
+        8
+      ]
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 193258,
+      "returnedIds": [
+        4
+      ]
+    },
+    {
+      "id": "dev-radio",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 175487,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-safe",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 151511,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-planting",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 168884,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 221855,
+      "returnedIds": []
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 203427,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 487096,
+      "returnedIds": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 209453,
+      "returnedIds": [
+        2
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 187341,
+      "returnedIds": [
+        3
+      ]
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 250492,
+      "returnedIds": [
+        5
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 184315,
+      "returnedIds": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 202227,
+      "returnedIds": [
+        7
+      ]
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 221911,
+      "returnedIds": [
+        8
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 137306,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 215706,
+      "returnedIds": [
+        10
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 204939,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 170302,
+      "returnedIds": [
+        12
+      ]
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 0,
+      "elapsedUs": 137384,
+      "returnedIds": []
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 180290,
+      "returnedIds": [
+        14,
+        3
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 176807,
+      "returnedIds": [
+        15
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 719614,
+      "returnedIds": [
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 240407,
+      "returnedIds": [
+        17
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 197155,
+      "returnedIds": [
+        18
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 0.3333333333333333,
+      "firstRelevantRank": 1,
+      "elapsedUs": 199798,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 0.6666666666666666,
+      "firstRelevantRank": 1,
+      "elapsedUs": 147958,
+      "returnedIds": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 127515,
+      "returnedIds": [
+        5,
+        10
+      ]
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 187125,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 142239,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-paper",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 135218,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "dev-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 193064,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 159829,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 197740,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 237483,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 313721,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 195716,
+      "returnedIds": [
+        4
+      ]
+    },
+    {
+      "id": "dev-radio",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 182715,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-safe",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 146124,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-planting",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 234274,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.5",
+      "elapsedUs": 162601,
+      "returnedIds": []
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 178123,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 0.5,
+      "firstRelevantRank": 1,
+      "elapsedUs": 145108,
+      "returnedIds": [
+        4
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 157363,
+      "returnedIds": [
+        2
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 167187,
+      "returnedIds": [
+        3
+      ]
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 172762,
+      "returnedIds": [
+        5
+      ]
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 163825,
+      "returnedIds": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 0,
+      "elapsedUs": 126748,
+      "returnedIds": []
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 165273,
+      "returnedIds": [
+        8
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 170406,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 191969,
+      "returnedIds": [
+        10
+      ]
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 238273,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 111615,
+      "returnedIds": [
+        12
+      ]
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 0,
+      "elapsedUs": 229877,
+      "returnedIds": []
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 320263,
+      "returnedIds": [
+        14
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 180846,
+      "returnedIds": [
+        15
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 163863,
+      "returnedIds": [
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 207746,
+      "returnedIds": [
+        17
+      ]
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 192278,
+      "returnedIds": [
+        18
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 0,
+      "elapsedUs": 163197,
+      "returnedIds": []
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 0.3333333333333333,
+      "firstRelevantRank": 1,
+      "elapsedUs": 113701,
+      "returnedIds": [
+        4
+      ]
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "recallAt5": 0,
+      "elapsedUs": 195525,
+      "returnedIds": []
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 157915,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 155715,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-paper",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 150895,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 195952,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 134942,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 164567,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 169543,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 161382,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 126213,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-radio",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 191124,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-safe",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 149713,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-planting",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 170014,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.55",
+      "elapsedUs": 160821,
+      "returnedIds": []
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 169741,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0.5,
+      "firstRelevantRank": 1,
+      "elapsedUs": 212081,
+      "returnedIds": [
+        4
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 198992,
+      "returnedIds": [
+        2
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 169042,
+      "returnedIds": []
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 150784,
+      "returnedIds": []
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 132228,
+      "returnedIds": [
+        6
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 185373,
+      "returnedIds": []
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 131185,
+      "returnedIds": [
+        8
+      ]
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 176652,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 167932,
+      "returnedIds": []
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 136936,
+      "returnedIds": [
+        11
+      ]
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 178971,
+      "returnedIds": []
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 156636,
+      "returnedIds": []
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 182347,
+      "returnedIds": [
+        14
+      ]
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 149396,
+      "returnedIds": [
+        15
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 143650,
+      "returnedIds": [
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 117880,
+      "returnedIds": []
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 177023,
+      "returnedIds": [
+        18
+      ]
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 189605,
+      "returnedIds": []
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 160797,
+      "returnedIds": []
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "recallAt5": 0,
+      "elapsedUs": 151433,
+      "returnedIds": []
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 131331,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 265347,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-paper",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 177584,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 169153,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 137858,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 192547,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 149937,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 153741,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 118833,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-radio",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 180418,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-safe",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 154183,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-planting",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 159329,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.6",
+      "elapsedUs": 181549,
+      "returnedIds": []
+    },
+    {
+      "id": "clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 152231,
+      "returnedIds": [
+        1
+      ]
+    },
+    {
+      "id": "stopped-timer",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0.5,
+      "firstRelevantRank": 1,
+      "elapsedUs": 178029,
+      "returnedIds": [
+        4
+      ]
+    },
+    {
+      "id": "station",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 126983,
+      "returnedIds": [
+        2
+      ]
+    },
+    {
+      "id": "locked-room",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 167179,
+      "returnedIds": []
+    },
+    {
+      "id": "identification",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 164516,
+      "returnedIds": []
+    },
+    {
+      "id": "power-reset",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 267891,
+      "returnedIds": [
+        6
+      ]
+    },
+    {
+      "id": "low-rain",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 158488,
+      "returnedIds": []
+    },
+    {
+      "id": "soundless",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 133718,
+      "returnedIds": []
+    },
+    {
+      "id": "delivery-address",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 307126,
+      "returnedIds": [
+        9
+      ]
+    },
+    {
+      "id": "badge",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 200668,
+      "returnedIds": []
+    },
+    {
+      "id": "letters",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 150255,
+      "returnedIds": []
+    },
+    {
+      "id": "tracks",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 157662,
+      "returnedIds": []
+    },
+    {
+      "id": "light",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 172326,
+      "returnedIds": []
+    },
+    {
+      "id": "decoy-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 168790,
+      "returnedIds": []
+    },
+    {
+      "id": "lift",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 108827,
+      "returnedIds": [
+        15
+      ]
+    },
+    {
+      "id": "video",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 224321,
+      "returnedIds": [
+        16
+      ]
+    },
+    {
+      "id": "flowers",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 203614,
+      "returnedIds": []
+    },
+    {
+      "id": "reading",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 152886,
+      "returnedIds": []
+    },
+    {
+      "id": "address-oddities",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 142808,
+      "returnedIds": []
+    },
+    {
+      "id": "time-halt",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 188597,
+      "returnedIds": []
+    },
+    {
+      "id": "name-mismatch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "recallAt5": 0,
+      "elapsedUs": 177765,
+      "returnedIds": []
+    },
+    {
+      "id": "non-match",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 199730,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-cooking",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 207513,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-paper",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 216466,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 159348,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-slow-clock",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 132570,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-key-copy",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 262011,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-umbrella-shop",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 179818,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-band-rehearsal",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 195502,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-exam-missing",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 186426,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-radio",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 210802,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-safe",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 160464,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-planting",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 160145,
+      "returnedIds": []
+    },
+    {
+      "id": "dev-invoice",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.65",
+      "elapsedUs": 200970,
+      "returnedIds": []
+    }
+  ]
+}

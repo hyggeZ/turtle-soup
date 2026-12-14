@@ -6,7 +6,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,9 +20,10 @@ const MaxCalls = 5
 const RunTimeout = 45 * time.Second
 
 var (
-	ErrBudget      = errors.New("任务达到执行上限")
-	ErrProtocol    = errors.New("模型返回的任务结果无效")
-	ErrUnavailable = errors.New("创作助手暂不可用")
+	ErrBudget       = errors.New("任务达到执行上限")
+	ErrProtocol     = errors.New("模型返回的任务结果无效")
+	ErrRequiredTool = fmt.Errorf("%w: 必需工具尚未成功执行", ErrProtocol)
+	ErrUnavailable  = errors.New("创作助手暂不可用")
 )
 
 type Definition struct {
@@ -72,7 +75,7 @@ type Event struct {
 	CompletionTokens int    `json:"completionTokens,omitempty"`
 }
 
-func Run(ctx context.Context, model Model, system, input string, tools []Tool, record func(Event)) (string, error) {
+func Run(ctx context.Context, model Model, system, input string, tools []Tool, record func(Event), required ...string) (string, error) {
 	if model == nil || !model.Ready() {
 		return "", ErrUnavailable
 	}
@@ -88,10 +91,17 @@ func Run(ctx context.Context, model Model, system, input string, tools []Tool, r
 		definitions = append(definitions, tool.Definition)
 		registry[name] = tool
 	}
+	for _, name := range required {
+		if _, ok := registry[name]; !ok {
+			return "", ErrProtocol
+		}
+	}
 	messages := []Message{{Role: "system", Content: system}, {Role: "user", Content: input}}
 	seen := make(map[string]bool)
 	calls, tokens := 0, 0
 	repairing := false
+	reminded := false
+	pending := slices.Clone(required)
 	for turn := range MaxTurns {
 		if err := ctx.Err(); err != nil {
 			return "", err
@@ -119,6 +129,15 @@ func Run(ctx context.Context, model Model, system, input string, tools []Tool, r
 				return "", ErrProtocol
 			}
 			content := strings.TrimSpace(message.Content)
+			if len(pending) > 0 {
+				if reminded || repairing || turn == MaxTurns-1 || calls == MaxCalls {
+					return "", ErrRequiredTool
+				}
+				reminded = true
+				messages = append(messages, message, Message{Role: "user",
+					Content: "请先成功调用以下必需工具，再提交结果：" + strings.Join(pending, "、")})
+				continue
+			}
 			if content[0] == '{' && json.Valid([]byte(content)) {
 				return content, ctx.Err()
 			}
@@ -166,6 +185,8 @@ func Run(ctx context.Context, model Model, system, input string, tools []Tool, r
 			if err != nil || encodeErr != nil || len(raw) > 28<<10 {
 				err = ErrProtocol
 				raw = []byte(`{"error":"工具未返回可用结果，请修正参数、选择其他工具或说明无法完成"}`)
+			} else {
+				pending = slices.DeleteFunc(pending, func(requiredName string) bool { return requiredName == name })
 			}
 			record(Event{Kind: "tool", Name: name, Status: status(err), MS: time.Since(start).Milliseconds()})
 			messages = append(messages, Message{Role: "tool", ToolCallID: call.ID, Content: string(raw)})

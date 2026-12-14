@@ -11,7 +11,12 @@ import (
 )
 
 type VectorIndex interface {
-	Nearest(context.Context, []float64, int) ([]Reference, error)
+	Nearest(context.Context, []float64, int) ([]ScoredReference, error)
+}
+
+type ScoredReference struct {
+	Reference
+	Similarity float64
 }
 
 type ReferenceIndex struct {
@@ -78,12 +83,12 @@ func (s ReferenceIndex) Put(ctx context.Context, items []IndexItem, vectors [][]
 	return written, tx.Commit(ctx)
 }
 
-func (s ReferenceIndex) Nearest(ctx context.Context, query []float64, limit int) ([]Reference, error) {
+func (s ReferenceIndex) Nearest(ctx context.Context, query []float64, limit int) ([]ScoredReference, error) {
 	vector, err := normalized(query)
 	if err != nil {
 		return nil, err
 	}
-	rows, err := s.DB.Query(ctx, `SELECT s.id,s.title,left(s.surface,600)
+	rows, err := s.DB.Query(ctx, `SELECT s.id,s.title,left(s.surface,600),similarity.score
 		FROM creator_reference_embeddings e JOIN soups s ON s.id=e.soup_id AND s.version=e.version
 		CROSS JOIN LATERAL (SELECT sum(a*b) AS score FROM unnest(e.vector,$2::float8[]) AS paired(a,b)) similarity
 		WHERE e.space=$1 AND cardinality(e.vector)=cardinality($2::float8[])
@@ -93,10 +98,10 @@ func (s ReferenceIndex) Nearest(ctx context.Context, query []float64, limit int)
 		return nil, err
 	}
 	defer rows.Close()
-	items := make([]Reference, 0)
+	items := make([]ScoredReference, 0)
 	for rows.Next() {
-		var ref Reference
-		if err := rows.Scan(&ref.ID, &ref.Title, &ref.Surface); err != nil {
+		var ref ScoredReference
+		if err := rows.Scan(&ref.ID, &ref.Title, &ref.Surface, &ref.Similarity); err != nil {
 			return nil, err
 		}
 		items = append(items, ref)

@@ -1,0 +1,921 @@
+{
+  "suite": "public-reference-holdout",
+  "suiteSha256": "35d7c59324e2a16122ec1001a56541bd9843d9c35b1a352e98f70a7742b9be72",
+  "documents": 14,
+  "embeddingModel": "text-embedding-v4",
+  "summary": [
+    {
+      "mode": "keyword",
+      "queries": 26,
+      "positiveQueries": 14,
+      "negativeQueries": 12,
+      "meanRecallAt5": 0.7857142857142857,
+      "mrrAt5": 0.75,
+      "firstRelevant": 10,
+      "returned": 28,
+      "relevant": 11,
+      "negativeQueriesWithResults": 5,
+      "fallbackQueries": 0,
+      "p95Us": 534
+    },
+    {
+      "mode": "hybrid_index",
+      "queries": 26,
+      "positiveQueries": 14,
+      "negativeQueries": 12,
+      "meanRecallAt5": 1,
+      "mrrAt5": 0.9642857142857143,
+      "firstRelevant": 13,
+      "returned": 130,
+      "relevant": 14,
+      "negativeQueriesWithResults": 12,
+      "fallbackQueries": 0,
+      "p95Us": 588088
+    },
+    {
+      "mode": "hybrid_min_0.45",
+      "queries": 26,
+      "positiveQueries": 14,
+      "negativeQueries": 12,
+      "meanRecallAt5": 1,
+      "mrrAt5": 1,
+      "firstRelevant": 14,
+      "returned": 24,
+      "relevant": 14,
+      "negativeQueriesWithResults": 4,
+      "fallbackQueries": 0,
+      "p95Us": 292369
+    }
+  ],
+  "items": [
+    {
+      "id": "paper-mark",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "meter-decrease",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "visitor-order",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        103,
+        110,
+        113
+      ]
+    },
+    {
+      "id": "early-refund",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 534,
+      "returnedIds": [
+        104
+      ]
+    },
+    {
+      "id": "tide-weight",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 0,
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "night-turn",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        106
+      ]
+    },
+    {
+      "id": "disconnected-print",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 0,
+      "returnedIds": [
+        102,
+        107
+      ]
+    },
+    {
+      "id": "map-indent",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        108,
+        101,
+        107
+      ]
+    },
+    {
+      "id": "ticket-reuse",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        109
+      ]
+    },
+    {
+      "id": "old-weather",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        110,
+        111,
+        113
+      ]
+    },
+    {
+      "id": "silent-music",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        111
+      ]
+    },
+    {
+      "id": "shadow-date",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        112
+      ]
+    },
+    {
+      "id": "borrow-increase",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        113,
+        104
+      ]
+    },
+    {
+      "id": "open-door",
+      "mode": "keyword",
+      "policy": "keyword",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 0,
+      "returnedIds": [
+        114
+      ]
+    },
+    {
+      "id": "holdout-beijing-map",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        101
+      ]
+    },
+    {
+      "id": "holdout-music-bus",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        103,
+        108
+      ]
+    },
+    {
+      "id": "holdout-watch",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        105,
+        109,
+        111
+      ]
+    },
+    {
+      "id": "holdout-window-water",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-drama-card",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 540,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-bill",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        101,
+        108
+      ]
+    },
+    {
+      "id": "holdout-door-key",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-night-bird",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-date-photo",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": [
+        112
+      ]
+    },
+    {
+      "id": "holdout-seed",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-cloud",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-mars",
+      "mode": "keyword",
+      "policy": "keyword",
+      "elapsedUs": 0,
+      "returnedIds": []
+    },
+    {
+      "id": "paper-mark",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 367673,
+      "returnedIds": [
+        101,
+        113,
+        111,
+        108,
+        109
+      ]
+    },
+    {
+      "id": "meter-decrease",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 205695,
+      "returnedIds": [
+        102,
+        101,
+        107,
+        110,
+        112
+      ]
+    },
+    {
+      "id": "visitor-order",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 207656,
+      "returnedIds": [
+        103,
+        110,
+        113,
+        114,
+        104
+      ]
+    },
+    {
+      "id": "early-refund",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 193781,
+      "returnedIds": [
+        104,
+        109,
+        110,
+        113,
+        103
+      ]
+    },
+    {
+      "id": "tide-weight",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 185210,
+      "returnedIds": [
+        105,
+        102,
+        112,
+        110,
+        108
+      ]
+    },
+    {
+      "id": "night-turn",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 588088,
+      "returnedIds": [
+        106,
+        108,
+        112,
+        109,
+        110
+      ]
+    },
+    {
+      "id": "disconnected-print",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 2,
+      "elapsedUs": 293880,
+      "returnedIds": [
+        102,
+        107,
+        108,
+        109,
+        113
+      ]
+    },
+    {
+      "id": "map-indent",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 165150,
+      "returnedIds": [
+        108,
+        107,
+        101,
+        112,
+        109
+      ]
+    },
+    {
+      "id": "ticket-reuse",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 148473,
+      "returnedIds": [
+        109,
+        104,
+        113,
+        110,
+        108
+      ]
+    },
+    {
+      "id": "old-weather",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 180004,
+      "returnedIds": [
+        110,
+        113,
+        111,
+        106,
+        102
+      ]
+    },
+    {
+      "id": "silent-music",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 123360,
+      "returnedIds": [
+        111,
+        108,
+        107,
+        113,
+        103
+      ]
+    },
+    {
+      "id": "shadow-date",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 204434,
+      "returnedIds": [
+        112,
+        108,
+        110,
+        109,
+        102
+      ]
+    },
+    {
+      "id": "borrow-increase",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 202551,
+      "returnedIds": [
+        113,
+        104,
+        111,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "open-door",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 179617,
+      "returnedIds": [
+        114,
+        103,
+        111,
+        104,
+        113
+      ]
+    },
+    {
+      "id": "holdout-beijing-map",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 144403,
+      "returnedIds": [
+        101,
+        108,
+        112,
+        106,
+        104
+      ]
+    },
+    {
+      "id": "holdout-music-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 213581,
+      "returnedIds": [
+        108,
+        103,
+        111,
+        109,
+        104
+      ]
+    },
+    {
+      "id": "holdout-watch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 212085,
+      "returnedIds": [
+        105,
+        111,
+        109,
+        102,
+        106
+      ]
+    },
+    {
+      "id": "holdout-window-water",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 186266,
+      "returnedIds": [
+        102,
+        101,
+        105,
+        112,
+        113
+      ]
+    },
+    {
+      "id": "holdout-drama-card",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 640349,
+      "returnedIds": [
+        109,
+        104,
+        113,
+        111,
+        110
+      ]
+    },
+    {
+      "id": "holdout-bill",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 152465,
+      "returnedIds": [
+        101,
+        108,
+        109,
+        107,
+        113
+      ]
+    },
+    {
+      "id": "holdout-door-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 218859,
+      "returnedIds": [
+        103,
+        114,
+        113,
+        108,
+        102
+      ]
+    },
+    {
+      "id": "holdout-night-bird",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 149279,
+      "returnedIds": [
+        111,
+        110,
+        106,
+        112,
+        108
+      ]
+    },
+    {
+      "id": "holdout-date-photo",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 208534,
+      "returnedIds": [
+        112,
+        108,
+        109,
+        102,
+        107
+      ]
+    },
+    {
+      "id": "holdout-seed",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 281280,
+      "returnedIds": [
+        112,
+        108,
+        110,
+        102,
+        113
+      ]
+    },
+    {
+      "id": "holdout-cloud",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 136869,
+      "returnedIds": [
+        110,
+        101,
+        106,
+        112,
+        109
+      ]
+    },
+    {
+      "id": "holdout-mars",
+      "mode": "hybrid_index",
+      "policy": "hybrid_index",
+      "elapsedUs": 162697,
+      "returnedIds": [
+        108,
+        110,
+        106,
+        102,
+        113
+      ]
+    },
+    {
+      "id": "paper-mark",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 146488,
+      "returnedIds": [
+        101
+      ]
+    },
+    {
+      "id": "meter-decrease",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 141351,
+      "returnedIds": [
+        102
+      ]
+    },
+    {
+      "id": "visitor-order",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 207561,
+      "returnedIds": [
+        103,
+        110,
+        114
+      ]
+    },
+    {
+      "id": "early-refund",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 125164,
+      "returnedIds": [
+        104,
+        109
+      ]
+    },
+    {
+      "id": "tide-weight",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 188101,
+      "returnedIds": [
+        105
+      ]
+    },
+    {
+      "id": "night-turn",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 134980,
+      "returnedIds": [
+        106
+      ]
+    },
+    {
+      "id": "disconnected-print",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 189338,
+      "returnedIds": [
+        107
+      ]
+    },
+    {
+      "id": "map-indent",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 207465,
+      "returnedIds": [
+        108,
+        112
+      ]
+    },
+    {
+      "id": "ticket-reuse",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 202655,
+      "returnedIds": [
+        109,
+        104
+      ]
+    },
+    {
+      "id": "old-weather",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 236339,
+      "returnedIds": [
+        110
+      ]
+    },
+    {
+      "id": "silent-music",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 160477,
+      "returnedIds": [
+        111
+      ]
+    },
+    {
+      "id": "shadow-date",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 170343,
+      "returnedIds": [
+        112
+      ]
+    },
+    {
+      "id": "borrow-increase",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 306393,
+      "returnedIds": [
+        113
+      ]
+    },
+    {
+      "id": "open-door",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "recallAt5": 1,
+      "firstRelevantRank": 1,
+      "elapsedUs": 183110,
+      "returnedIds": [
+        114,
+        103
+      ]
+    },
+    {
+      "id": "holdout-beijing-map",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 197655,
+      "returnedIds": [
+        108
+      ]
+    },
+    {
+      "id": "holdout-music-bus",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 137185,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-watch",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 196661,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-window-water",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 172434,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-drama-card",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 198945,
+      "returnedIds": [
+        109
+      ]
+    },
+    {
+      "id": "holdout-bill",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 292369,
+      "returnedIds": [
+        109
+      ]
+    },
+    {
+      "id": "holdout-door-key",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 186147,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-night-bird",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 255788,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-date-photo",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 158663,
+      "returnedIds": [
+        112
+      ]
+    },
+    {
+      "id": "holdout-seed",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 169216,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-cloud",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 143131,
+      "returnedIds": []
+    },
+    {
+      "id": "holdout-mars",
+      "mode": "hybrid_index",
+      "policy": "hybrid_min_0.45",
+      "elapsedUs": 180252,
+      "returnedIds": []
+    }
+  ]
+}

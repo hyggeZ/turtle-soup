@@ -267,6 +267,7 @@ async function main() {
   const runtimeMetricsAddr = performance && split ? `${host}:${await availablePort(0)}` : ''
   if (!performance) await availablePort(webPort)
   scratch = await mkdtemp(join(tmpdir(), 'turtle-e2e-'))
+  const exe = process.platform === 'win32' ? '.exe' : ''
   qwen = await startQwen(0, queuePerformance ? qaModelDelay : 0)
   if (performance && process.env.E2E_PERF_OTLP === '1') collector = await startOTLPFixture()
 
@@ -288,6 +289,8 @@ async function main() {
     CREATOR_MODEL: qwenModel,
     CREATOR_API_KEY: split ? qwenKey : '',
     CREATOR_BASE_URL: split ? `http://${host}:${qwen.address().port}` : '',
+    CREATOR_MCP_COMMAND: performance ? '' : join(scratch, `catalog-mcp${exe}`),
+    CATALOG_DATABASE_URL: performance ? '' : database,
     EMBEDDING_API_KEY: '',
     EMBEDDING_MODEL: '',
     EMBEDDING_BASE_URL: '',
@@ -309,9 +312,9 @@ async function main() {
   const dist = join(scratch, 'web')
   if (!performance) await run('构建网页', process.execPath, [vite, 'build', '--outDir', dist], { cwd: web, env: inherited })
   const packages = ['./cmd/admin', './cmd/server']
+  if (!performance) packages.push('./cmd/catalog-mcp')
   if (split) packages.push('./cmd/ai-runtime')
   await run('构建 Go 服务', 'go', ['build', '-mod=readonly', '-o', scratch + sep, ...packages], { env: inherited })
-  const exe = process.platform === 'win32' ? '.exe' : ''
   await run('准备测试管理员', join(scratch, `admin${exe}`), [], { env: appEnv, timeout: 30_000 })
   let runtime
   let startRuntime
