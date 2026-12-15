@@ -131,29 +131,6 @@
 .room-page .room-member-label b { font-size: 13px; line-height: 1.25; }
 .room-page .room-member-label small { color: #653c44; overflow-wrap: anywhere; }
 
-/* 记录的标题贴签、头像和判定尽量接近画稿，长记录可在纸内滚动。 */
-.room-page .play-record-card { margin-top: 10px; min-height: 224px; }
-.room-page .play-record-card .play-card-heading { align-items: center; padding-bottom: 8px; }
-.room-page .play-record-card .room-record-title {
-  --room-edge: 13px;
-  z-index: 1;
-  align-self: center;
-  margin: -20px 0 0 -9px;
-  min-height: 47px;
-  padding: 8px 17px;
-  font-size: clamp(20px, 2.25vw, 32px);
-  transform: rotate(-2deg);
-}
-.room-page .play-record-card .play-record-row { min-height: 65px; padding: 10px 4px; border-bottom: 1px dashed #aa675c90; }
-.room-page .play-record-card .play-record-row:last-child { border-bottom: 0; }
-.room-record-scroll {
-  max-height: 28rem;
-  margin-top: 4px;
-  padding-inline: 3px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #a46a62 #f1ceb4;
-}
 .room-page .play-record-avatar { width: 40px; height: 40px; border: 2px solid #e9bc8d; background: #4d3244; box-shadow: 0 0 0 1px #87565a; color: #fff0d7; font: 800 17px/1 var(--room-serif); }
 .room-page .play-record-row:nth-child(3n + 2) .play-record-avatar { background: #315762; }
 .room-page .play-record-row:nth-child(3n + 3) .play-record-avatar { background: #854b51; }
@@ -171,12 +148,6 @@
   background: var(--room-portrait, none) center / cover no-repeat;
 }
 .room-page .play-record-body small { color: #784d46; }
-.room-page .play-verdict {
-  min-width: 56px; min-height: 30px; border-color: #966444; background: #e7b77c55; color: #623c22;
-  font: 800 15px/1.1 var(--room-serif); transform: skew(-4deg);
-}
-.room-page .play-verdict.yes { border-color: #36787b; background: #a2c7b38c; color: #224b51; }
-.room-page .play-verdict.no { border-color: #a85255; background: #d4927c66; color: #783139; }
 .room-page .play-verdict-actions .play-ticket {
   border: 1px solid #a76d62;
   background: #f4d5b3;
@@ -186,37 +157,17 @@
 }
 .room-page .play-verdict-actions .play-ticket:hover:not(:disabled) { background: #ffe8c9; }
 
-/* 两张底部操作票用颜色区分用途，按钮标签仍然使用可选中的网页文字。 */
-.room-page .play-action-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(148px, .56fr); gap: 16px; margin-top: 18px; align-items: stretch; }
-.room-page .play-action-card { padding: 13px 15px 17px; display: flex; flex-direction: column; gap: 7px; }
-.room-page .play-input-paper { --room-edge: 14px; flex: 1; padding: 9px 12px 8px; gap: 5px; }
-.room-page .play-input-paper:focus-within { outline: 2px solid #b7e6df; outline-offset: 1px; }
-.room-page .room-input-label { color: #643540; font: 850 15px/1.2 var(--room-serif); }
-.room-page .room-input-label b { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; border-radius: 50%; background: #813d49; color: #ffe7c0; font: 850 16px/1 Georgia, serif; }
-.room-page .play-input-paper textarea { font-size: 14px; min-height: 46px; padding: 2px 0 0; }
-.room-page .play-input-paper textarea::placeholder { color: #825d58; }
-.room-page .play-input-paper textarea:focus-visible { outline: 0; }
-.room-page .play-action-foot { display: grid; justify-items: center; justify-content: stretch; gap: 5px; margin-top: 0; color: #ffebd4; text-align: center; }
-.room-page .play-action-foot > span { order: 2; min-height: 14px; font-size: 11px; line-height: 1.4; }
-.room-page .play-action-foot .play-ticket { --room-edge: 14px; width: min(90%, 288px); min-height: 45px; gap: 12px; padding: 7px 13px; font: 850 20px/1.18 var(--room-serif); }
-.room-page .play-action-foot .play-ticket:disabled { opacity: .84; }
-.room-page .play-room-extra-actions { flex-direction: column; justify-content: flex-end; gap: 8px; margin: 0 0 3px; }
-.room-page .play-room-extra-actions .play-ticket { --room-edge: 14px; min-height: 45px; font: 850 18px/1.2 var(--room-serif); }
-.room-page .play-room-extra-actions .play-link { font-size: 12px; }
-
 @media (max-width: 900px) {
   .room-page .play-scene-content { padding-inline: 16px; }
   .room-page .play-page-heading { gap: 12px; }
   .room-page .play-back { min-width: 87px; height: 40px; font-size: 14px; }
   .room-page .play-room-ribbon > span { min-height: 38px; }
   .room-page .play-room-ribbon strong { font-size: 15px; }
-  .room-page .play-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .room-page .play-room-extra-actions { grid-column: 1 / -1; flex-direction: row; align-items: center; }
 }
 
 @media (max-width: 720px) {
   .room-page::before { background: #1b132491; }
-  .room-page .play-room-grid, .room-page .play-action-grid { grid-template-columns: minmax(0, 1fr); }
+  .room-page .play-room-grid { grid-template-columns: minmax(0, 1fr); }
   .room-page .play-room-grid, .room-page .play-room-left, .room-page .play-room-right { gap: 14px; }
   .room-page .play-page-heading { min-height: 0; gap: 11px; }
   .room-page .play-room-ribbon { order: 2; width: 100%; }
@@ -227,9 +178,6 @@
   .room-page .play-case-tab { min-width: 90px; min-height: 37px; margin-left: -7px; font-size: 20px; }
   .room-page .play-case-content { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); gap: 13px; }
   .room-page .play-case-copy p { font-size: 14px; }
-  .room-page .play-record-card { min-height: 0; }
-  .room-page .play-record-card .room-record-title { min-height: 42px; margin: -14px 0 0 -5px; }
-  .room-record-scroll { max-height: 18rem; }
   .room-page .play-member-list { gap: 5px; }
   .room-page .room-member-label { padding-inline: 5px; }
 }

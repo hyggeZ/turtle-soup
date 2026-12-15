@@ -1,10 +1,11 @@
 <script setup>
 // 题目列表供社区与个人主页复用；游标分页只读取当前账号可见的内容。
+import InteriorHeader from '../shared/InteriorHeader.vue'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { request } from '../../api'
 
 const props = defineProps({ author: { type: Number, default: 0 }, own: { type: Boolean, default: false }, refresh: { type: Number, default: 0 } })
-const emit = defineEmits(['open', 'profile', 'back'])
+const emit = defineEmits(['open', 'profile', 'back', 'write'])
 const items = ref([])
 const error = ref('')
 const moreError = ref('')
@@ -68,14 +69,20 @@ onUnmounted(() => { loadVersion++ })
 </script>
 
 <template>
-  <section class="game-ui" :class="author ? 'game-profile-feed' : 'game-community'">
+  <section class="game-ui" :class="author ? 'game-profile-feed' : 'game-community interior-page'">
     <div class="game-width">
-      <template v-if="!author">
-        <button class="game-back" @click="emit('back')"><span aria-hidden="true">←</span> 返回首页</button>
-        <h1 class="game-title">题目社区</h1>
-        <p class="game-subtitle">挑一道题，先读汤面，再决定要不要揭开真相。</p>
-      </template>
+      <InteriorHeader
+        v-if="!author"
+        title="题目社区"
+        description="挑一道题，先读汤面，再决定要不要揭开真相。"
+        @back="emit('back')"
+      />
       <h2 v-else class="game-profile-list-title">发布的题目</h2>
+
+      <div v-if="!author" class="community-toolbar">
+        <h2>社区题目</h2>
+        <button class="game-card-open community-write" type="button" @click="emit('write')">发布题目 →</button>
+      </div>
 
       <div v-if="error" class="game-feed-state" role="alert"><p>{{ error }}</p><button class="game-stamp game-stamp--paper game-stamp--small" @click="load">重试</button></div>
       <p v-else-if="loading" class="game-feed-state" role="status">正在加载题目…</p>

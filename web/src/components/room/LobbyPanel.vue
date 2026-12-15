@@ -1,5 +1,6 @@
 <script setup>
 // 大厅分别展示招募中的公开房间、公开回看和我已加入的房间。
+import InteriorHeader from '../shared/InteriorHeader.vue'
 import { computed, onUnmounted, reactive, ref, watch } from 'vue'
 import { request, send } from '../../api'
 import SoupPicker from '../shared/SoupPicker.vue'
@@ -244,14 +245,14 @@ onUnmounted(() => { loadVersion++; replayVersion++; historyVersion++; soupVersio
 </script>
 
 <template>
-  <section class="play-scene lobby-page">
+  <section class="play-scene lobby-page interior-page">
     <div class="play-scene-content">
-      <header class="play-page-heading">
-        <button class="play-back" type="button" @click="showCreate ? showCreate = false : emit('back')">
-          <span aria-hidden="true">←</span>{{ showCreate ? '返回大厅' : '返回首页' }}
-        </button>
-        <div class="play-page-title"><span class="play-title-loop" aria-hidden="true"></span><h1>{{ showCreate ? '创建房间' : '房间大厅' }}</h1></div>
-      </header>
+      <InteriorHeader
+        :title="showCreate ? '创建房间' : '房间大厅'"
+        :description="showCreate ? '' : '找一桌正在推理的朋友，或开一间自己的房间。'"
+        :back-label="showCreate ? '返回大厅' : '返回首页'"
+        @back="showCreate ? showCreate = false : emit('back')"
+      />
 
       <p v-if="error" class="play-alert" role="alert">{{ error }}</p>
 
@@ -327,16 +328,16 @@ onUnmounted(() => { loadVersion++; replayVersion++; historyVersion++; soupVersio
             </div>
           </section>
           <aside class="play-lobby-tools">
-            <form class="play-paper play-join-card" @submit.prevent="join(code)">
-              <span class="play-eyebrow">PRIVATE ROOM</span><h2>输入房间码</h2>
-              <label class="play-field">房间码<input v-model="code" maxlength="32" placeholder="输入房间码" required /></label>
-              <button class="play-ticket play-ticket-cyan" :disabled="busy || !code.trim()">加入房间 →</button>
-            </form>
             <section class="play-create-card">
               <span class="play-create-mark" aria-hidden="true">＋</span><span class="play-eyebrow">NEW ROOM</span><h2>创建自己的房间</h2>
               <p>选择题目，决定玩法与人数。</p>
               <button class="play-ticket play-ticket-coral" type="button" @click="showCreate = true">创建房间 →</button>
             </section>
+            <form class="play-paper play-join-card" @submit.prevent="join(code)">
+              <span class="play-eyebrow">PRIVATE ROOM</span><h2>输入房间码</h2>
+              <label class="play-field">房间码<input v-model="code" maxlength="32" placeholder="输入房间码" required /></label>
+              <button class="play-ticket play-ticket-cyan" :disabled="busy || !code.trim()">加入房间 →</button>
+            </form>
           </aside>
         </div>
       </template>

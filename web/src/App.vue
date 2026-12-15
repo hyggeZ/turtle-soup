@@ -212,7 +212,7 @@ onMounted(loadUser)
     <HomePanel v-if="page === 'home'" :user="user" @lobby="openLobby" @solo="openSolo" @community="openCommunity" @login="openLogin" @profile="openProfile(user.id)" @write="openEditor()" />
     <section v-else-if="page === 'community'" class="game-community-page">
       <p v-if="notice" class="game-notice" role="status">{{ notice }}</p>
-      <SoupList :refresh="refresh" @back="goBack" @open="openSoup" @profile="openProfile" />
+      <SoupList :refresh="refresh" @back="goBack" @write="openEditor()" @open="openSoup" @profile="openProfile" />
     </section>
     <AuthPanel v-else-if="page === 'auth'" @logged-in="loggedIn" @back="goBack" />
     <SoupEditor v-else-if="page === 'editor' && user" :key="user.id" :user-id="user.id" :edit-id="editingSoup" @created="id => saved(id, '题目已发布')" @saved="id => saved(id, '修改已保存')" @cancel="goBack" />

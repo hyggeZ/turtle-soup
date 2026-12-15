@@ -43,8 +43,8 @@ function toggle() {
 </script>
 
 <template>
-  <section class="play-paper solo-guide">
-    <button type="button" class="play-ticket" :aria-expanded="open" @click="toggle">推理笔记与提示</button>
+  <section class="solo-guide deduction-guide">
+    <button type="button" class="deduction-link" :aria-expanded="open" @click="toggle">推理笔记与提示</button>
     <div v-if="open">
       <p v-if="busy" role="status">正在读取…</p>
       <p v-if="error" role="alert">{{ error }}</p>

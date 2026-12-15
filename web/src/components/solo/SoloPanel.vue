@@ -1,5 +1,7 @@
 <script setup>
 // 单人模式只显示自己的对局；模型判定和汤底权限由 Go 服务决定。
+import InteriorHeader from '../shared/InteriorHeader.vue'
+import DeductionHeader from '../shared/DeductionHeader.vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { request, send } from '../../api'
 import roomImage from '../../assets/room-city.webp'
@@ -286,15 +288,13 @@ onUnmounted(() => { actionVersion++; loadVersion++; listVersion++; soupVersion++
 </script>
 
 <template>
-  <section class="play-scene solo-page">
+  <section class="play-scene solo-page interior-page" :class="{ 'deduction-page': game }">
     <div class="play-scene-content">
-      <header class="play-page-heading">
-        <button class="play-back" type="button" @click="emit('back')"><span aria-hidden="true">←</span>返回首页</button>
-        <div class="play-page-title"><span class="play-title-loop" aria-hidden="true"></span><h1>单人模式</h1></div>
-        <button v-if="game" class="play-link play-head-action" :disabled="loading || busy" @click="loadGame(game.id)">刷新对局 ↻</button>
-      </header>
+      <DeductionHeader v-if="game" title="单人推理" :description="game.title"
+        :status="game.status === 'finished' ? '对局已结束' : '推理中'" @back="emit('back')" />
+      <InteriorHeader v-else title="单人推理" description="选择一道汤面，向 AI 主持提问。" @back="emit('back')" />
       <p v-if="error" class="play-alert" role="alert">{{ error }}</p>
-      <div class="play-solo-ribbon"><span class="play-ai-seal">AI</span><span><strong>AI 主持</strong><small>只回答 是 / 否 / 无关</small></span><b>{{ game ? game.status === 'finished' ? '对局已结束' : '推理进行中' : '选择汤面' }}</b></div>
+      <div v-if="!game" class="play-solo-ribbon"><span class="play-ai-seal">AI</span><span><strong>AI 主持</strong><small>只回答 是 / 否 / 无关</small></span><b>选择汤面</b></div>
 
       <div v-if="!user" class="play-paper play-solo-login">
         <div class="play-card-heading"><div><span class="play-eyebrow">SOLO GAME</span><h2>单人推理</h2></div></div>
@@ -329,41 +329,41 @@ onUnmounted(() => { actionVersion++; loadVersion++; listVersion++; soupVersion++
 
       <template v-else>
         <div class="play-solo-game-grid">
+          <article class="deduction-card deduction-case">
+            <h2>汤面</h2>
+            <p class="surface">{{ game.surface }}</p>
+          </article>
           <div class="play-solo-main">
-            <article class="play-paper play-case-card">
-              <div class="play-case-head"><span class="play-case-tab">◇ 汤面</span><span class="play-case-ref">CASE FILE</span></div>
-              <div class="play-case-content">
-                <figure class="play-case-image">
-                  <img :src="roomImage" alt="雨夜街景插画" width="1672" height="941" loading="lazy" decoding="async" />
-                  <figcaption>故事场景</figcaption>
-                </figure>
-                <div class="play-case-copy"><h2>{{ game.title }}</h2><p class="surface">{{ game.surface }}</p></div>
-              </div>
-              <div class="play-case-foot">推理之前，请先阅读汤面</div>
-            </article>
-            <div v-if="game.status === 'finished' && game.answer" class="play-paper play-answer-card"><span class="play-eyebrow">TRUTH / 汤底</span><h3>故事的真相</h3><p class="surface">{{ game.answer }}</p></div>
-            <div v-if="game.status === 'finished'" class="play-paper play-solo-finished"><span class="play-finish-symbol">✓</span><h3>本局结束</h3><button class="play-ticket play-ticket-cyan" @click="chooseAgain">再来一局 →</button></div>
-          </div>
-          <div class="play-solo-side">
-            <SoloHistory :events="game.events" />
-            <SoloGuide v-if="game.status === 'active'" :key="game.id" :game-id="game.id" :event-count="game.events?.length || 0" />
-            <section v-if="game.status === 'active'" class="play-paper play-solo-controls">
-              <div class="play-action-heading"><span class="play-action-icon">?</span><div><span class="play-eyebrow">ASK AI HOST</span><h3>继续提问</h3></div></div>
+            <SoloHistory :events="game.events">
+              <button class="deduction-link" type="button" :disabled="loading || busy" @click="loadGame(game.id)">刷新对局 ↻</button>
+            </SoloHistory>
+            <section v-if="game.status === 'active'" class="deduction-composer">
               <div v-if="retry" class="play-retry"><span>上次操作结果未确认，可沿用原操作编号重试。</span><button class="play-link" :disabled="busy" @click="execute(retry)">重试</button></div>
               <p v-if="busy" class="play-working" role="status">AI 主持正在思考…</p>
               <form @submit.prevent="act('question', question)">
-                <label class="play-input-paper"><span>输入一个可以回答是、否或无关的问题</span><textarea v-model="question" rows="2" maxlength="500" :disabled="busy || !!retry" placeholder="例如：门是死者自己锁上的吗？" /></label>
-                <button class="play-ticket play-ticket-small play-ticket-cyan" :disabled="busy || !!retry || !question.trim()">提问 →</button>
+                <label class="deduction-field"><span>向 AI 主持提问<span class="deduction-sr-only">，输入一个可以回答是、否或无关的问题</span></span><textarea v-model="question" rows="2" maxlength="500" :disabled="busy || !!retry" placeholder="例如：门是死者自己锁上的吗？" /></label>
+                <button class="deduction-button" :disabled="busy || !!retry || !question.trim()">提问 →</button>
               </form>
+            </section>
+            <SoloGuide v-if="game.status === 'active'" :key="game.id" :game-id="game.id" :event-count="game.events?.length || 0" />
+          </div>
+          <aside class="play-solo-side">
+            <div v-if="game.status === 'finished' && game.answer" class="deduction-card play-answer-card"><span class="play-eyebrow">TRUTH / 汤底</span><h3>故事的真相</h3><p class="surface">{{ game.answer }}</p></div>
+            <div v-if="game.status === 'finished'" class="deduction-card play-solo-finished"><span class="play-finish-symbol">✓</span><h3>本局结束</h3><button class="deduction-button" @click="chooseAgain">再来一局 →</button></div>
+            <section v-if="game.status === 'active'" class="deduction-card deduction-restore">
+              <h3>还原真相</h3>
               <form @submit.prevent="act('restore', restore)">
-                <label class="play-input-paper"><span>完整还原</span><textarea v-model="restore" rows="2" maxlength="2000" :disabled="busy || !!retry" placeholder="写下你推测的完整真相" /></label>
-                <button class="play-ticket play-ticket-small play-ticket-coral" :disabled="busy || !!retry || !restore.trim()">提交还原 →</button>
+                <label class="deduction-field"><span>完整还原</span><textarea v-model="restore" rows="2" maxlength="2000" :disabled="busy || !!retry" placeholder="写下你推测的完整真相" /></label>
+                <button class="deduction-button is-secondary" :disabled="busy || !!retry || !restore.trim()">提交还原 →</button>
               </form>
-              <div class="play-solo-secondary"><button class="play-link" :disabled="busy || !!retry" @click="reveal">查看汤底并结束</button><button class="play-link" :disabled="busy || loading" @click="chooseAgain">选择其他题目</button></div>
               <p v-if="latest?.model" class="play-model">本次判定：{{ latest.result }} · {{ latest.model }} · {{ Number(latest.latencyMs || 0).toFixed(0) }} ms</p>
             </section>
-            <button class="play-link play-game-list-toggle" :aria-expanded="showGames" @click="showGames = !showGames">{{ showGames ? '收起对局列表 ↑' : '查看其他对局 ↓' }}</button>
-          </div>
+            <div v-if="game.status === 'active'" class="deduction-footer">
+              <button class="deduction-link" :disabled="busy || loading" @click="chooseAgain">选择其他题目</button>
+              <button class="deduction-button is-dark" :disabled="busy || !!retry" @click="reveal">查看汤底并结束</button>
+            </div>
+            <button class="deduction-link play-game-list-toggle" :aria-expanded="showGames" @click="showGames = !showGames">{{ showGames ? '收起对局列表 ↑' : '查看其他对局 ↓' }}</button>
+          </aside>
         </div>
       </template>
 

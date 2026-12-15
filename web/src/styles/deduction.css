@@ -1,0 +1,334 @@
+/* 单人和多人共用记录气泡，判定贴在气泡朝向对话区的边上。 */
+.deduction-history {
+  min-width: 0;
+  color: #fff0da;
+}
+.deduction-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 42px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #d9aa8d54;
+}
+.deduction-heading h3 {
+  margin: 0;
+  font: 800 clamp(22px, 3vw, 27px)/1.2 var(--ticket-serif, 'STSong', 'SimSun', serif);
+}
+.deduction-heading > span, .deduction-empty { color: #e3c4af; font-size: 13px; }
+.deduction-empty { margin: 16px 0 0; }
+.deduction-list { display: grid; gap: 15px; padding-block: 16px 3px; }
+.deduction-message {
+  display: grid;
+  justify-self: start;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+  max-width: min(92%, 38rem);
+}
+.deduction-message.is-own { justify-self: end; justify-items: end; }
+.deduction-message.is-notice { justify-self: center; justify-items: center; }
+.deduction-speaker {
+  max-width: 100%;
+  padding-inline: 4px;
+  color: #e3c4af;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.deduction-line { display: flex; align-items: center; gap: 9px; min-width: 0; max-width: 100%; }
+.deduction-bubble {
+  min-width: 0;
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 12px 12px 12px 3px;
+  background: #f1e3d1;
+  color: #342720;
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.is-own .deduction-bubble {
+  border-radius: 12px 12px 3px 12px;
+  background: #dce8de;
+  color: #20392e;
+}
+.is-notice .deduction-bubble { background: transparent; color: #e3c4af; padding: 2px 0; font-size: 13px; }
+.deduction-verdict {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 28px;
+  padding: 2px 7px;
+  border: 1px solid #765e62;
+  border-radius: 6px;
+  color: #e6cbb1;
+  background: #3b3033;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.is-own .deduction-verdict { order: -1; }
+.deduction-verdict.positive { color: #b8dfc7; background: #273e35; border-color: #507663; }
+.deduction-verdict.negative { color: #f0beb3; background: #492d32; border-color: #8c565b; }
+.deduction-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.deduction-actions:empty { display: none; }
+.deduction-actions small { color: #e3c4af; }
+.deduction-message:target .deduction-bubble { outline: 2px solid #e3aa80; outline-offset: 3px; }
+.room-record-scroll {
+  max-height: 28rem;
+  padding-inline: 3px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #956764 #2c202a;
+}
+.room-deduction-history .play-record-history > span { color: #f3bfb2; }
+
+/* 对局页沿用同一套页头、纸面和操作控件。 */
+.play-scene.deduction-page {
+  --deduction-paper: #f4e7d4;
+  --deduction-ink: #2e2526;
+  --deduction-quiet: #6d5a54;
+  background: #1d181f;
+}
+.play-scene.deduction-page::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 420px;
+  background: linear-gradient(0deg, #1d181f 2%, #1d181f26 57%, #18141b55),
+    url('../assets/room-city.webp') center 44% / cover;
+}
+.play-scene.deduction-page::after { content: none; }
+.deduction-page > .play-scene-content {
+  width: min(100%, 1220px);
+  margin-inline: auto;
+  padding: 0 clamp(16px, 3vw, 40px) 54px;
+}
+.deduction-page-header { color: #fff0da; }
+.deduction-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  border-bottom: 1px solid #e6b19343;
+}
+.deduction-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 21px/1 var(--ticket-serif, 'SimSun', serif);
+  letter-spacing: .1em;
+}
+.deduction-brand::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 1px solid #dca983;
+  transform: rotate(45deg);
+}
+.deduction-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 222px;
+  padding-block: 22px;
+}
+.deduction-hero h1 {
+  margin: 0;
+  font: 800 clamp(44px, 6vw, 77px)/1.08 var(--ticket-serif, 'SimSun', serif);
+  letter-spacing: .035em;
+  text-shadow: 0 3px 24px #120c15;
+}
+.deduction-hero p, .deduction-room-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin: 12px 0 0;
+  color: #f0d2bc;
+  overflow-wrap: anywhere;
+}
+.deduction-status {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #3c372f;
+  color: #f6d6a9;
+  font-size: 12px;
+  font-weight: 750;
+}
+.deduction-room-meta { flex-wrap: wrap; margin-top: 1px; font-size: 12px; }
+.deduction-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 13px; color: #e3c4af; font-size: 12px; }
+.deduction-link {
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #eac4a8;
+  line-height: 1.3;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: start;
+}
+.deduction-link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+.deduction-card {
+  min-width: 0;
+  padding: 20px 23px;
+  border-radius: 12px;
+  background: var(--deduction-paper);
+  color: var(--deduction-ink);
+  box-shadow: 0 12px 28px #0e0a1029;
+}
+.deduction-card h2, .deduction-card h3 {
+  margin: 0;
+  font: 800 25px/1.2 var(--ticket-serif, 'SimSun', serif);
+}
+.deduction-case {
+  border: 1px solid #543f42;
+  background: #2f2530;
+  color: #fff0da;
+}
+.deduction-case .surface {
+  margin: 12px 0 0;
+  padding-inline-start: 13px;
+  border-inline-start: 2px solid #c08563;
+  color: inherit;
+  font: 600 18px/1.65 var(--ticket-serif, 'SimSun', serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.deduction-case-meta { margin: 5px 0; color: #e3c4af; font-size: 12px; }
+.deduction-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #22584c;
+  color: #fffdf6;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.deduction-button:hover:not(:disabled) { background: #184338; }
+.deduction-button.is-secondary { border-color: #beaa94; background: transparent; color: #394f41; }
+.deduction-button.is-secondary:hover:not(:disabled) { background: #eae0ca; }
+.deduction-button.is-dark { border-color: #87635e; background: #2d202a; color: #f2d4b8; }
+.deduction-button.is-dark:hover:not(:disabled) { background: #382830; }
+.deduction-composer {
+  padding: 13px 15px;
+  border: 1px solid #6e4f56;
+  border-radius: 12px;
+  background: #30252e;
+  color: #fff0da;
+}
+.deduction-composer form:not(:first-child) { margin-top: 9px; }
+.deduction-composer form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px 14px;
+  align-items: end;
+}
+.deduction-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 12px;
+  color: #f0d2bc;
+  font-size: 12px;
+}
+.deduction-field { display: grid; gap: 7px; min-width: 0; font-size: 13px; font-weight: 750; }
+.deduction-field textarea {
+  min-height: 44px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #bfa994;
+  border-radius: 7px;
+  background: #fcf3e6;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  resize: vertical;
+}
+.deduction-field textarea::placeholder { color: #76665d; }
+.deduction-composer .deduction-field textarea { border-color: #745861; background: #251c25; }
+.deduction-composer .deduction-field textarea::placeholder { color: #c7aba3; }
+.deduction-composer .play-working { color: #f2d6c0; }
+.deduction-restore .deduction-field { margin-top: 11px; }
+.deduction-restore form { display: grid; justify-items: end; gap: 12px; }
+.deduction-restore form .deduction-field { width: 100%; }
+.deduction-form-actions, .deduction-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+}
+.deduction-form-actions { margin-top: 10px; color: var(--deduction-quiet); font-size: 12px; }
+.deduction-guide { color: #f0d2bc; }
+.deduction-guide a { color: #ffe2bc; }
+.deduction-guide details summary { cursor: pointer; }
+.deduction-page .play-model { color: var(--deduction-quiet); overflow-wrap: anywhere; }
+.deduction-page .play-viewer-note { color: #f0d2bc; }
+.deduction-page .play-answer-card .surface { color: inherit; }
+
+.deduction-page.room-page .play-room-grid {
+  grid-template-columns: minmax(0, 2.08fr) minmax(260px, 1fr);
+  gap: 20px;
+}
+.deduction-room-side { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.deduction-page .play-member-card.room-skin,
+.deduction-page .play-task-card.room-skin {
+  border: 1px solid #543f42;
+  border-radius: 12px;
+  background: #2f2530;
+  color: #fff0da;
+}
+.deduction-page :is(.play-member-card, .play-task-card, .room-member-label).room-skin::before,
+.deduction-page :is(.play-member-card, .play-task-card, .room-member-label).room-skin::after { content: none; }
+.deduction-page .play-member-card .room-member-label.room-skin,
+.deduction-page .play-member-card .room-member-label small,
+.deduction-page .play-task-card :is(.play-task-note, .play-record-body small, .play-empty) { color: #e3c4af; }
+.deduction-page .play-member-card .room-member-label .room-member-presence.is-online { color: #b8dfc7; }
+.deduction-page .play-task-card .play-count { color: #e3c4af; }
+
+@media (min-width: 761px) {
+  .deduction-page.room-page .play-room-grid {
+    grid-template-areas: 'main case' 'main side';
+    grid-template-rows: auto 1fr;
+  }
+  .deduction-page .play-room-left { grid-area: case; }
+  .deduction-page .play-room-right { grid-area: main; }
+  .deduction-room-side { grid-area: side; }
+}
+@media (max-width: 760px) {
+  .deduction-page.room-page .play-room-grid { grid-template-columns: minmax(0, 1fr); }
+  .deduction-hero { min-height: 188px; }
+}
+@media (max-width: 550px) {
+  .deduction-line { gap: 7px; }
+  .deduction-bubble { padding-inline: 11px; }
+  .deduction-composer form { grid-template-columns: minmax(0, 1fr); }
+  .deduction-composer form > .deduction-button { justify-self: end; }
+  .room-record-scroll { max-height: 22rem; }
+}

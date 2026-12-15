@@ -1,5 +1,7 @@
 <script setup>
-// 单人对局记录来自服务端，按事件顺序展示可回看的问答。
+// 保留事件锚点，推理提示可以直接跳到对应问答。
+import DeductionBubble from '../shared/DeductionBubble.vue'
+
 defineProps({ events: { type: Array, required: true } })
 
 function title(kind) {
@@ -7,22 +9,16 @@ function title(kind) {
   if (kind === 'restore') return '还原真相'
   return '查看汤底'
 }
-
-function result(kind, value) {
-  if (kind === 'question') return `AI 主持：${value}`
-  if (kind === 'restore') return `判定：${value}`
-  return '本局结束'
-}
 </script>
 
 <template>
-  <section class="play-paper play-solo-history">
-    <div class="play-card-heading"><div><span class="play-eyebrow">DEDUCTION LOG</span><h3>推理记录</h3></div><span class="play-count">{{ events.length }} 条</span></div>
-    <p v-if="!events.length" class="play-empty">还没有提问。</p>
-    <article v-for="(event, index) in events" :id="`solo-event-${event.id}`" :key="event.id" class="play-solo-event">
-      <span class="play-row-number">{{ String(index + 1).padStart(2, '0') }}</span>
-      <div><small>{{ title(event.kind) }} · {{ new Date(event.createdAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) }}</small><p v-if="event.body" class="surface">{{ event.body }}</p></div>
-      <span class="play-verdict" :class="{ yes: ['是', '正确'].includes(event.result), no: ['否', '错误'].includes(event.result) }">{{ event.result || result(event.kind, event.result) }}</span>
-    </article>
+  <section class="deduction-history" aria-label="单人推理记录">
+    <div class="deduction-heading"><h3>推理记录</h3><div class="deduction-heading-actions"><span>{{ events.length }} 条</span><slot /></div></div>
+    <p v-if="!events.length" class="deduction-empty">还没有提问。</p>
+    <div v-else class="deduction-list">
+      <DeductionBubble v-for="event in events" :id="`solo-event-${event.id}`" :key="event.id" own
+        speaker="你" :detail="new Date(event.createdAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })"
+        :text="event.body || title(event.kind)" :result="event.result || (event.kind === 'reveal' ? '本局结束' : '')" />
+    </div>
   </section>
 </template>

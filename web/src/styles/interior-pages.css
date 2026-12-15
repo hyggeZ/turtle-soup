@@ -1,0 +1,117 @@
+/* 三个首页入口共用页头、内容宽度、纸面间距和票券。 */
+.interior-page {
+  --interior-gap: 18px;
+  --interior-padding: clamp(16px, 4vw, 40px);
+  --hero-art: url('../assets/home-ticket-room.webp');
+  background: linear-gradient(90deg, #241822f5, #2b1826a8),
+    #241822 url('../assets/home-city.webp') center top / cover fixed;
+}
+.solo-page.interior-page { --hero-art: url('../assets/home-ticket-solo.webp'); }
+.game-community.interior-page {
+  --hero-art: url('../assets/home-ticket-community.webp');
+  padding: 0;
+}
+.interior-page.play-scene::before,
+.interior-page.play-scene::after { content: none; }
+.interior-page > :is(.play-scene-content, .game-width) {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  padding: 28px var(--interior-padding) 56px;
+}
+.interior-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 16px;
+  min-height: 228px;
+  margin-bottom: 22px;
+  color: #ffe8c7;
+}
+.interior-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 38%;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--hero-art) right center / contain no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 34%);
+  opacity: .76;
+}
+.interior-hero-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.interior-page .interior-back {
+  padding: 6px 10px;
+  border: 1px solid #b58d746b;
+  border-radius: 4px;
+  background: #271b28e8;
+  color: #ffe8c7;
+  font-size: 13px;
+}
+.interior-back:hover { border-color: #e4ba91; }
+.interior-hero-copy { align-self: end; padding-block: 8px 22px; }
+.interior-hero h1 {
+  margin: 0;
+  font: 900 clamp(42px, 7vw, 78px)/1.05 var(--ticket-serif, 'SimSun', serif);
+  letter-spacing: .04em;
+  text-shadow: 3px 4px #48222f;
+}
+.interior-hero p {
+  max-width: 52%;
+  margin: 12px 0 0;
+  color: #f2ceb1;
+  overflow-wrap: anywhere;
+}
+.interior-page :is(.play-lobby-grid, .play-solo-game-grid, .play-solo-start-grid, .play-create-grid) {
+  grid-template-columns: minmax(0, 2.15fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: var(--interior-gap);
+  padding-top: 0;
+}
+.interior-page :is(.play-lobby-tools, .play-solo-main, .play-solo-side, .play-solo-start-side, .game-case-grid) {
+  gap: var(--interior-gap);
+}
+.interior-page :is(.play-lobby-board, .play-paper, .game-case-card) {
+  min-width: 0;
+  border-radius: 6px;
+}
+.community-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--interior-gap);
+  margin-bottom: 16px;
+  color: #ffe8c7;
+}
+.community-toolbar h2 { margin: 0; font: 900 27px/1.2 var(--ticket-serif, 'SimSun', serif); }
+.game-community.interior-page .game-case-card { transform: none; }
+.interior-page.game-ui .game-card-open,
+.interior-page.play-scene .play-ticket-cyan {
+  background: #2e6763 url('../assets/ticket-teal.webp') center / 100% 100%;
+  color: #fff1d5;
+}
+.interior-page.game-ui .community-write,
+.interior-page.play-scene .play-ticket-coral {
+  background: #843d36 url('../assets/ticket-rust.webp') center / 100% 100%;
+  color: #fff1d5;
+}
+.interior-page :is(.play-ticket, .game-card-open):hover:not(:disabled) { filter: brightness(1.12); }
+
+@media (max-width: 760px) {
+  .interior-page { background-attachment: scroll; }
+  .interior-hero { min-height: 176px; margin-bottom: 16px; }
+  .interior-hero::before { inset-inline-start: 20%; opacity: .4; }
+  .interior-hero p { max-width: 100%; }
+  .interior-page :is(.play-lobby-grid, .play-solo-game-grid, .play-solo-start-grid, .play-create-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 手机先读汤面，桌面右栏将汤面和还原操作放在一起。 */
+@media (min-width: 761px) {
+  .interior-page .play-solo-game-grid {
+    grid-template-areas: 'main surface' 'main side';
+    grid-template-rows: auto 1fr;
+  }
+  .play-solo-game-grid > .play-solo-main { grid-area: main; }
+  .play-solo-game-grid > .deduction-case { grid-area: surface; }
+  .play-solo-game-grid > .play-solo-side { grid-area: side; }
+}
