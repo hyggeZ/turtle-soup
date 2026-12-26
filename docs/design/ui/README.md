@@ -4,6 +4,7 @@
 
 - [游戏首页、账号、题目社区与个人页](game/index.html)
 - [房间与单人模式](play/gallery.html)
+- [创作工作台、AI 试玩与 Harness](agent/gallery.html) · [设计说明](agent/README.md)
 - [管理后台](admin/index.html)
 
 首页汇集功能入口。游戏和后台内部页面只显示返回当前流程的按钮；按钮、表单、确认弹窗与手机布局均有独立静态图。静态稿中的题目、账号和性能数字是排版示例，不代表线上数据。

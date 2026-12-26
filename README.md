@@ -30,12 +30,14 @@ web/src/components/ 按首页、社区、房间、单人、后台等模块分目
 web/src/styles/     当前页面样式与通用控件
 docs/项目规划.md     功能与界面规划
 docs/design/ui/    当前网页静态设计图
-docs/engineering/  测试、评测与技术改动记录
+docs/engineering/  按 agent、room、community、platform 划分的工程记录
 deploy/            服务器部署脚本与配置
 e2e/               浏览器端到端回归
 compose.yaml        本地数据库
 compose.middleware.yaml  可选的 Redis 与 RabbitMQ
 ```
+
+按功能查找[工程记录与测试方法](docs/engineering/README.md)。管理员在 `/admin/harness` 打开[性能分析](docs/engineering/agent/Harness性能诊断.md)，可按技能查看耗时和调用轨迹。
 
 ## 快速运行
 
@@ -64,11 +66,11 @@ npm run dev
 
 单人 AI 主持和草稿检查需要在启动后端前设置 `DASHSCOPE_API_KEY`。可用 `QWEN_MODEL` 选择模型，或用 `QWEN_BASE_URL` 指定百炼华北2工作空间的兼容接口地址。忘记配置密钥时，真人主持和题目社区仍可使用。
 
-也可以[单独运行或部署 AI 执行进程](docs/engineering/AI执行双进程试验.md)，由它持有百炼配置。
+也可以[单独运行或部署 AI 执行进程](docs/engineering/agent/AI执行双进程试验.md)，由它持有百炼配置。
 
-发布或编辑题目时可以打开创作工作台，后台的 `/admin/harness` 提供创作任务轨迹。设置 `CREATOR_ENABLED=true` 后，主站使用支持 Function Calling 的百炼模型执行创作任务。玩家可以在单人房查看推理笔记及作者已确认的分级提示。操作指引、资源配置和评测命令见[创作助手与 Agent Harness](docs/engineering/创作助手与AgentHarness.md)。
+发布或编辑题目时可以打开创作工作台，后台的 `/admin/harness` 提供创作任务轨迹。设置 `CREATOR_ENABLED=true` 后，主站使用支持 Function Calling 的百炼模型执行创作任务。玩家可以在单人房查看推理笔记及作者已确认的分级提示。操作指引、资源配置和评测命令见[创作助手与 Agent Harness](docs/engineering/agent/创作助手与AgentHarness.md)。
 
-创作工作台的 **AI 试玩** 支持后台续跑及恢复。[试玩验收、RAG 配置与评测数据](docs/engineering/AI试玩与Agent评测.md)说明了操作路径、模型预算对照和向量索引构建方法。
+创作工作台的 **AI 试玩** 支持后台续跑及恢复。[试玩验收、RAG 配置与评测数据](docs/engineering/agent/AI试玩与Agent评测.md)说明了操作路径、模型预算对照和向量索引构建方法。
 
 启动后端时会按版本执行建表与升级脚本。用本地命令初始化或重设超级管理员 `king`：
 
@@ -82,6 +84,6 @@ Remove-Item Env:SUPER_ADMIN_PASSWORD
 
 后台的“运行日志”展示最近请求、各阶段耗时和日志文件占用。日志默认写入 `.local/logs/`，可通过 `LOG_DIR` 修改目录；请求与数据库查询不会记录正文、Cookie 和 SQL 参数。
 
-OpenTelemetry、Prometheus、Go pprof 和压测用法见[运行观测与性能诊断](docs/engineering/运行观测与性能诊断.md)。
+OpenTelemetry、Prometheus、Go pprof 和压测用法见[运行观测与性能诊断](docs/engineering/platform/运行观测与性能诊断.md)。
 
-可选中间件的启动方法见 [Redis 题目首屏缓存](docs/engineering/Redis题目首屏缓存.md) 和 [RabbitMQ 草稿质检](docs/engineering/RabbitMQ草稿质检.md)。
+可选中间件的启动方法见 [Redis 题目首屏缓存](docs/engineering/community/Redis题目首屏缓存.md) 和 [RabbitMQ 草稿质检](docs/engineering/agent/RabbitMQ草稿质检.md)。

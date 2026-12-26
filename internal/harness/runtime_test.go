@@ -6,7 +6,31 @@ import (
 	"errors"
 	"strconv"
 	"testing"
+	"time"
 )
+
+func TestTraceUsesMeasuredOffsetsAndPreservesLegacyEvents(t *testing.T) {
+	start := time.Now()
+	first := measured(start, start, Event{Kind: "model"})
+	raw, err := json.Marshal([]Event{first, {Kind: "tool", MS: 1}})
+	var restored []Event
+	if err != nil || json.Unmarshal(raw, &restored) != nil || len(restored) != 2 ||
+		restored[0].StartMS == nil || *restored[0].StartMS != 0 || restored[1].StartMS != nil {
+		t.Fatalf("offsets lost in JSON round trip: %s, %v", raw, err)
+	}
+	var events []Event
+	model := &formattingModel{last: "{}"}
+	_, err = Run(t.Context(), model, "private", "secret", nil, func(e Event) {
+		events = append(events, e)
+		if len(events) == 1 {
+			time.Sleep(12 * time.Millisecond) // simulate a blocking trace writer
+		}
+	})
+	if err != nil || len(events) != 2 || events[0].StartMS == nil || events[1].StartMS == nil ||
+		*events[1].StartMS < *events[0].StartMS+events[0].MS+10 {
+		t.Fatalf("missing gap between calls: %+v, %v", events, err)
+	}
+}
 
 type repeatingModel struct{ turns int }
 

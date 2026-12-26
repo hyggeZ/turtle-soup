@@ -31,6 +31,12 @@ import (
 const startupMigrationTimeout = 10 * time.Second
 
 func main() {
+	shutdown, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	runServer(shutdown)
+}
+
+func runServer(shutdown context.Context) {
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
 		log.Fatal("请先设置 DATABASE_URL")
@@ -76,13 +82,6 @@ func main() {
 	if err := applyStartupMigrations(context.Background(), db, startupMigrationTimeout); err != nil {
 		log.Fatal("初始化数据表失败: ", err)
 	}
-	recoverCtx, stopRecover := context.WithTimeout(context.Background(), 5*time.Second)
-	if err := room.RecoverActive(recoverCtx, db); err != nil {
-		stopRecover()
-		log.Fatal("恢复房间状态失败: ", err)
-	}
-	stopRecover()
-
 	metrics, metricsServer, err := telemetry.StartMetrics("METRICS_ADDR", os.Getenv("METRICS_ADDR"))
 	if err != nil {
 		log.Fatal("初始化监控端口失败: ", err)
@@ -99,7 +98,6 @@ func main() {
 		defer profile.Close()
 	}
 	router := newRouter(monitor)
-	registerReadiness(router, db.Ping)
 	// 默认只信任 TCP 对端地址；部署在反向代理后时显式列出代理 IP 或 CIDR。
 	if raw := strings.TrimSpace(os.Getenv("TRUSTED_PROXIES")); raw != "" {
 		proxies := strings.Split(raw, ",")
@@ -113,6 +111,14 @@ func main() {
 	auth := account.NewHandler(account.NewPGStore(db), os.Getenv("COOKIE_SECURE") == "true")
 	auth.Register(router)
 	rooms := room.NewHandler(db, auth)
+	liveCtx, stopLiveStartup := context.WithTimeout(context.Background(), 5*time.Second)
+	stopLive, err := rooms.StartLiveCoordination(liveCtx)
+	stopLiveStartup()
+	if err != nil {
+		log.Fatal("初始化房间实时协调失败: ", err)
+	}
+	defer stopLive()
+	registerReadiness(router, rooms.LiveReadiness)
 	forumStore := forum.NewStore(db)
 	cache, err := openRedis(os.Getenv("REDIS_URL"))
 	if err != nil {
@@ -140,10 +146,11 @@ func main() {
 	}
 	defer closeAI()
 	agent.NewHandler(agent.NewStore(db), auth, model).Register(router)
-	reviewer := puzzleqa.NewQwen(model)
+	reviewExec := model.Executor()
+	reviewer := puzzleqa.NewQwen(reviewExec)
 	qa := puzzleqa.NewHandler(auth, reviewer, db)
 	qa.Register(router)
-	stopCreator := registerCreator(router, db, auth, model, qa.QueueReviewer())
+	stopCreator := registerCreator(router, db, auth, model, qa.QueueReviewer(), puzzleqa.NewPlaytestQwen(reviewExec))
 	defer stopCreator()
 	jobs := puzzleqa.NewJobs(db)
 	stopCleanup := jobs.StartCleanup(context.Background())
@@ -167,26 +174,18 @@ func main() {
 		})
 	}
 	server := newHTTPServer(router)
-	signals := make(chan os.Signal, 1)
-	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
-	defer signal.Stop(signals)
 	shutdownDone := make(chan struct{})
 	go func() {
-		<-signals
+		<-shutdown.Done()
 		defer close(shutdownDone)
-		pausedAt := time.Now()
-		// 先停止接收新请求，再持久化停机信号时刻，避免倒计时吞掉停机时间。
+		// 先撤下就绪状态并让本机 WebSocket 重连，再收尾 HTTP 请求。
+		rooms.DrainLive()
 		shutdownCtx, stop := context.WithTimeout(context.Background(), 10*time.Second)
+		defer stop()
 		if err := server.Shutdown(shutdownCtx); err != nil {
 			log.Print("停止接收请求失败: ", err)
 			_ = server.Close()
 		}
-		stop()
-		pauseCtx, stopPause := context.WithTimeout(context.Background(), 5*time.Second)
-		if err := room.PauseActive(pauseCtx, db, pausedAt); err != nil {
-			log.Print("暂停进行中的房间失败: ", err)
-		}
-		stopPause()
 	}()
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)

@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"strings"
 
-	"turtle-soup/internal/agent"
 	"turtle-soup/internal/aiexec"
 )
 
@@ -30,9 +29,10 @@ type Qwen struct {
 }
 
 // NewQwen 与主持共用执行器。直接调用时，继续限制草稿的上游地址和重定向。
-func NewQwen(model *agent.Qwen) *Qwen {
-	exec := model.Executor()
-	if direct, ok := exec.(*aiexec.Provider); ok {
+func NewQwen(exec aiexec.Executor) *Qwen {
+	if provider, ok := exec.(*aiexec.Provider); ok && provider != nil {
+		// 主持与两种质检可能共享配置，审题策略只作用于本地副本。
+		direct := *provider
 		direct.BaseURL = aiexec.SecureEndpoint(direct.BaseURL)
 		if original, ok := direct.Client.(*http.Client); ok {
 			if original == nil {
@@ -42,13 +42,14 @@ func NewQwen(model *agent.Qwen) *Qwen {
 			copy.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 			direct.Client = &copy
 		}
+		exec = &direct
 	}
 	return &Qwen{exec: exec, prompt: qaPrompt}
 }
 
 // NewPlaytestQwen keeps the same report validator, with one prioritized finding per playtest.
-func NewPlaytestQwen(model *agent.Qwen) *Qwen {
-	reviewer := NewQwen(model)
+func NewPlaytestQwen(exec aiexec.Executor) *Qwen {
+	reviewer := NewQwen(exec)
 	reviewer.prompt = playtestPrompt
 	return reviewer
 }

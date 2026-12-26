@@ -6,12 +6,9 @@ import (
 	"errors"
 	"flag"
 	"io"
-	"os"
 	"slices"
-	"strings"
 	"time"
 
-	"turtle-soup/internal/agent"
 	"turtle-soup/internal/aiexec"
 	"turtle-soup/internal/creator"
 	"turtle-soup/internal/harness"
@@ -36,16 +33,13 @@ func runCreator(args []string, stdout io.Writer) error {
 	if flags.Parse(args) != nil || flags.NArg() != 0 || *output == "" {
 		return errors.New("创作评测参数无效")
 	}
-	provider := aiexec.NewProviderFromEnv()
-	if model := os.Getenv("CREATOR_MODEL"); model != "" {
-		provider.Model = model
-	}
-	provider.ReasoningEffort = strings.TrimSpace(os.Getenv("CREATOR_REASONING_EFFORT"))
-	if !provider.Ready() {
-		return errors.New("需配置支持工具调用的百炼模型及 DASHSCOPE_API_KEY")
+	model := harness.ChatProvider{Provider: aiexec.NewCreatorProviderFromEnv()}
+	reviewExec := aiexec.NewProviderFromEnv()
+	if !model.Ready() || !reviewExec.Ready() || aiexec.SecureEndpoint(reviewExec.BaseURL) == "" {
+		return errors.New("需要可用的创作模型和审题模型配置")
 	}
 	service := creator.Service{
-		Model: harness.ChatProvider{Provider: provider}, Reviewer: puzzleqa.NewQwen(agent.NewQwenFromEnv()),
+		Model: model, Reviewer: puzzleqa.NewQwen(reviewExec), ReviewFallback: puzzleqa.NewPlaytestQwen(reviewExec),
 		Search: creator.Search{Catalog: evalCatalog{
 			{ID: 1, Title: "钟表店", Surface: "钟表每天中午停一次，店员却照常营业。"},
 			{ID: 2, Title: "车站来客", Surface: "她在车站等到天黑，却没有上车。"},

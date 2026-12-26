@@ -19,6 +19,7 @@ type Handler struct {
 	db      *pgxpool.Pool
 	auth    *account.Handler
 	liveHub *liveHub
+	cluster *liveCluster
 	codes   *codeLimiter
 }
 
@@ -26,8 +27,12 @@ func NewHandler(db *pgxpool.Pool, auth *account.Handler) *Handler {
 	return &Handler{db: db, auth: auth, liveHub: newLiveHub(), codes: newCodeLimiter()}
 }
 
-// NotifyRoom 只推送状态已变化的提示，具体内容仍由成员鉴权快照读取。
-func (h *Handler) NotifyRoom(id int64) { h.liveHub.notify(id) }
+// NotifyRoom 为进程内用法发送提示。启用实时协调后，由事务提交统一发送。
+func (h *Handler) NotifyRoom(id int64) {
+	if h.cluster == nil {
+		h.liveHub.notify(id)
+	}
+}
 func (h *Handler) Register(r *gin.Engine) {
 	r.GET("/api/rooms", h.list)
 	r.GET("/api/rooms/replays", h.listReplays)
@@ -388,7 +393,7 @@ func (h *Handler) join(c *gin.Context) {
 		fail(c, e)
 		return
 	}
-	h.liveHub.notify(id)
+	h.NotifyRoom(id)
 	c.JSON(200, gin.H{"id": id})
 }
 

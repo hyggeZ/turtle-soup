@@ -34,6 +34,6 @@ func (h *Handler) advanceExpiredTurn(ctx context.Context, id int64) error {
 	if err := tx.Commit(ctx); err != nil {
 		return err
 	}
-	h.liveHub.notify(id)
+	h.NotifyRoom(id)
 	return nil
 }

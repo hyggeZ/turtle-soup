@@ -68,9 +68,17 @@ func TestRoomRecoveryWithPostgres(t *testing.T) {
 	if err := db.QueryRow(ctx, `SELECT turn_deadline FROM rooms WHERE id=$1`, id).Scan(&original); err != nil {
 		t.Fatal(err)
 	}
-	if err := PauseActive(ctx, db, time.Now()); err != nil {
-		t.Fatal(err)
+	cluster := &liveCluster{db: db}
+	pause := func(recoverRound bool) {
+		t.Helper()
+		if _, err := db.Exec(ctx, `INSERT INTO room_live_pause_checks(room_id,due_at,recover_round) VALUES($1,NOW(),$2)`, id, recoverRound); err != nil {
+			t.Fatal(err)
+		}
+		if processed, err := cluster.pauseDue(ctx, 1); err != nil || processed != 1 {
+			t.Fatalf("处理暂停房间: processed=%d err=%v", processed, err)
+		}
 	}
+	pause(false)
 	var status string
 	var paused, deadline time.Time
 	if err := db.QueryRow(ctx, `SELECT status,paused_at,turn_deadline FROM rooms WHERE id=$1`, id).Scan(&status, &paused, &deadline); err != nil {
@@ -95,17 +103,15 @@ func TestRoomRecoveryWithPostgres(t *testing.T) {
 	if _, err := db.Exec(ctx, `UPDATE rooms SET turn_deadline=NOW()-INTERVAL '15 seconds' WHERE id=$1`, id); err != nil {
 		t.Fatal(err)
 	}
-	if err := RecoverActive(ctx, db); err != nil {
-		t.Fatal(err)
-	}
+	pause(true)
 	if err := db.QueryRow(ctx, `SELECT status,paused_at,EXTRACT(EPOCH FROM turn_deadline-NOW()) FROM rooms WHERE id=$1`, id).Scan(&status, &paused, &remaining); err != nil {
 		t.Fatal(err)
 	}
 	if status != "paused" || paused.IsZero() || remaining < 59 || remaining > 61 {
 		t.Fatalf("异常退出恢复后回合已过期：status=%s remaining=%.1f", status, remaining)
 	}
-	if err := RecoverActive(ctx, db); err != nil {
-		t.Fatal(err)
+	if processed, err := cluster.pauseDue(ctx, 1); err != nil || processed != 0 {
+		t.Fatalf("重复处理暂停房间: processed=%d err=%v", processed, err)
 	}
 	var secondPause time.Time
 	if err := db.QueryRow(ctx, `SELECT paused_at FROM rooms WHERE id=$1`, id).Scan(&secondPause); err != nil || !secondPause.Equal(paused) {

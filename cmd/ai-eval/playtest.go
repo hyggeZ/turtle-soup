@@ -25,9 +25,9 @@ func runPlaytests(args []string, stdout io.Writer) error {
 	if flags.Parse(args) != nil || flags.NArg() != 0 || *trials < 1 || *trials > 3 {
 		return errors.New("试玩评测参数无效")
 	}
-	provider := aiexec.NewProviderFromEnv()
+	player := aiexec.NewCreatorProviderFromEnv()
 	host := agent.NewQwenFromEnv()
-	flow := playtest.Flow{Player: harness.ChatProvider{Provider: provider}, Host: host, Reviewer: puzzleqa.NewPlaytestQwen(host)}
+	flow := playtest.Flow{Player: harness.ChatProvider{Provider: player}, Host: host, Reviewer: puzzleqa.NewPlaytestQwen(host.Executor())}
 	if !flow.Ready() {
 		return errors.New("需要可用的模型配置")
 	}
@@ -61,14 +61,17 @@ func runPlaytests(args []string, stdout io.Writer) error {
 		Events         []playtest.Event `json:"steps"`
 		ElapsedMS      int64            `json:"elapsedMs"`
 	}
+	redact := strings.NewReplacer(host.Key, "[REDACTED]", player.Key, "[REDACTED]").Replace
 	report := struct {
-		Suite           string `json:"suite"`
-		Model           string `json:"model"`
-		OutputFloor     int    `json:"outputFloor"`
-		ReasoningEffort string `json:"reasoningEffort,omitempty"`
-		Items           []item `json:"items"`
-	}{Suite: suite.Version, Model: strings.ReplaceAll(provider.Model, provider.Key, "[REDACTED]"),
-		OutputFloor: provider.OutputFloor, ReasoningEffort: strings.ReplaceAll(provider.ReasoningEffort, provider.Key, "[REDACTED]")}
+		Suite                 string `json:"suite"`
+		Model                 string `json:"model"`
+		OutputFloor           int    `json:"outputFloor"`
+		ReasoningEffort       string `json:"reasoningEffort,omitempty"`
+		PlayerModel           string `json:"playerModel"`
+		PlayerReasoningEffort string `json:"playerReasoningEffort,omitempty"`
+		Items                 []item `json:"items"`
+	}{Suite: suite.Version, Model: redact(host.Model), OutputFloor: host.OutputFloor, ReasoningEffort: redact(host.ReasoningEffort),
+		PlayerModel: redact(player.Model), PlayerReasoningEffort: redact(player.ReasoningEffort)}
 	for _, story := range suite.Stories {
 		soup := story.Soup
 		draft := playtest.Draft{Title: soup.Title, Surface: soup.Surface, Answer: soup.Answer, Truth: soup.Truth, Genre: "本格", Difficulty: 3}
@@ -116,7 +119,8 @@ func runPlaytests(args []string, stdout io.Writer) error {
 			}
 			next.Restore = checkpoint.Restore
 			next.Events = checkpoint.Events
-			for _, event := range checkpoint.Events {
+			for i, event := range next.Events {
+				next.Events[i].Model = redact(event.Model)
 				if event.ErrorCode != "" {
 					next.Unresolved++
 				}

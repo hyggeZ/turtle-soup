@@ -67,15 +67,25 @@ type Tool struct {
 
 // Event contains only operational metadata and can be exposed to administrators.
 type Event struct {
-	Kind             string `json:"kind"`
-	Name             string `json:"name,omitempty"`
-	Status           string `json:"status"`
+	Kind   string `json:"kind"`
+	Name   string `json:"name,omitempty"`
+	Status string `json:"status"`
+	// Milliseconds since Run started. nil identifies traces recorded before offsets existed.
+	StartMS          *int64 `json:"startMs,omitempty"`
 	MS               int64  `json:"ms"`
 	PromptTokens     int    `json:"promptTokens,omitempty"`
 	CompletionTokens int    `json:"completionTokens,omitempty"`
 }
 
+func measured(origin, start time.Time, event Event) Event {
+	offset := start.Sub(origin).Milliseconds()
+	event.StartMS = &offset
+	event.MS = time.Since(start).Milliseconds()
+	return event
+}
+
 func Run(ctx context.Context, model Model, system, input string, tools []Tool, record func(Event), required ...string) (string, error) {
+	origin := time.Now()
 	if model == nil || !model.Ready() {
 		return "", ErrUnavailable
 	}
@@ -110,8 +120,8 @@ func Run(ctx context.Context, model Model, system, input string, tools []Tool, r
 		modelCtx, finishModel := telemetry.StartStage(ctx, "ai.creator.model")
 		reply, err := model.Next(modelCtx, messages, definitions)
 		finishModel(err)
-		record(Event{Kind: "model", Name: reply.Model, Status: status(err), MS: time.Since(start).Milliseconds(),
-			PromptTokens: reply.PromptTokens, CompletionTokens: reply.CompletionTokens})
+		record(measured(origin, start, Event{Kind: "model", Name: reply.Model, Status: status(err),
+			PromptTokens: reply.PromptTokens, CompletionTokens: reply.CompletionTokens}))
 		if err != nil {
 			return "", err
 		}
@@ -188,7 +198,7 @@ func Run(ctx context.Context, model Model, system, input string, tools []Tool, r
 			} else {
 				pending = slices.DeleteFunc(pending, func(requiredName string) bool { return requiredName == name })
 			}
-			record(Event{Kind: "tool", Name: name, Status: status(err), MS: time.Since(start).Milliseconds()})
+			record(measured(origin, start, Event{Kind: "tool", Name: name, Status: status(err)}))
 			messages = append(messages, Message{Role: "tool", ToolCallID: call.ID, Content: string(raw)})
 		}
 	}

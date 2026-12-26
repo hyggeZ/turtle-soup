@@ -149,6 +149,6 @@ func (h *Handler) settings(c *gin.Context) {
 		fail(c, err)
 		return
 	}
-	h.liveHub.notify(id)
+	h.NotifyRoom(id)
 	c.Status(http.StatusNoContent)
 }

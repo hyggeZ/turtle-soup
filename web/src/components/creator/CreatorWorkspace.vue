@@ -1,145 +1,115 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { request } from '../../api'
-import ConfirmDialog from '../shared/ConfirmDialog.vue'
+import { computed, ref } from 'vue'
+import Icon from './AgentIcon.vue'
+import AgentHeader from './AgentHeader.vue'
 import CreatorPlaytests from './CreatorPlaytests.vue'
+import ProposalDialog from './ProposalDialog.vue'
+import CreatorSkills from './CreatorSkills.vue'
+import { useCreator } from './useCreator'
+import { changes } from './changes'
 
-const props = defineProps({ draft: { type: Object, required: true } })
+const props = defineProps({ draft: { type: Object, required: true }, saving: Boolean })
 const emit = defineEmits(['apply', 'use-hints'])
-const capabilities = ref(null)
-const skill = ref('compose')
-const task = ref('')
-const publicQuery = ref('')
-const error = ref('')
-const busy = ref(false)
-const result = ref(null)
-const submittedDraft = ref('')
-const pending = ref('')
-const section = ref('assistant')
-let controller
-let disposed = false
-const stale = computed(() => !!result.value && JSON.stringify(props.draft) !== submittedDraft.value)
-const canSearchPublic = computed(() =>
-  (capabilities.value?.semanticSearch || capabilities.value?.mcpSearch) && ['reference', 'compose', 'review'].includes(skill.value))
-
-onMounted(async () => {
-  try {
-    capabilities.value = await request('/api/creator/capabilities')
-  } catch (cause) {
-    error.value = cause.message
-  }
-})
-
-onUnmounted(() => {
-  disposed = true
-  controller?.abort()
-})
-
-async function run() {
-  if (busy.value || !task.value.trim()) return
-  busy.value = true
-  error.value = ''
-  result.value = null
-  submittedDraft.value = JSON.stringify(props.draft)
-  controller = new AbortController()
-  try {
-    result.value = await request('/api/creator/runs', {
-      method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ task: task.value, skill: skill.value,
-        draft: skill.value === 'reference' ? {} : JSON.parse(submittedDraft.value),
-        publicQuery: canSearchPublic.value ? publicQuery.value : '' }),
-    })
-  } catch (cause) {
-    if (!disposed) error.value = cause.name === 'AbortError' ? '已取消任务' : cause.message
-  } finally {
-    busy.value = false
-  }
-}
-
-async function apply() {
-  if (stale.value) {
-    pending.value = ''
-    return
-  }
-  if (pending.value === 'draft') emit('apply', result.value.result.proposal)
-  if (pending.value === 'hints') emit('use-hints', result.value.result.hints)
-  pending.value = ''
-  await nextTick()
-  submittedDraft.value = JSON.stringify(props.draft)
-}
+const { states, view, current, capabilities, loadError, busy, pending, stale, load, open, run, cancel, apply } = useCreator(props, emit)
+const review = states.review
+const queryOpen = ref(false)
+const result = computed(() => review.result)
+const primaryIssue = computed(() => result.value?.review?.issues?.[0])
+const delta = computed(() => result.value?.proposal ? changes(props.draft, result.value, 'draft') : [])
+const topics = { answer_gap: '还缺一条因果线索', insufficient_clues: '线索还不够充分',
+  unclear_surface: '汤面需要澄清', ambiguous_fact: '存在另一种解释', surface_spoiler: '汤面可能泄底', rubric_mismatch: '判定依据需要调整' }
+const examples = ['检查一下，有没有解释不通的地方？', '找出一个同样说得通的猜测', '检查汤面有没有提前揭底']
+const canApply = computed(() => !stale.value && !busy.value && !props.saving)
 </script>
 
 <template>
-  <section class="creator-workspace" aria-label="创作助手">
-    <nav aria-label="创作工作台" class="creator-actions">
-      <button type="button" class="game-stamp game-stamp--paper game-stamp--small" :aria-pressed="section === 'assistant'" @click="section = 'assistant'">创作助手</button>
-      <button type="button" class="game-stamp game-stamp--paper game-stamp--small" :aria-pressed="section === 'playtest'" @click="section = 'playtest'">AI 试玩</button>
-    </nav>
-    <CreatorPlaytests v-if="section === 'playtest'" :draft="draft" />
-    <div v-show="section === 'assistant'" class="creator-fields">
-    <p v-if="capabilities && !capabilities.ready">创作助手尚未启用。你仍可在编辑器里填写草稿和提示。</p>
-    <template v-if="capabilities?.ready">
-      <label class="game-field">创作任务
-        <select v-model="skill" :disabled="busy">
-          <option v-for="item in capabilities.skills" :key="item.id" :value="item.id">{{ item.label }}</option>
-        </select>
-      </label>
-      <label class="game-field">想让助手做什么
-        <textarea v-model="task" rows="3" maxlength="1000" placeholder="例如：检查这道题是否存在另一种合理解释" :disabled="busy" />
-      </label>
-      <label v-if="canSearchPublic" class="game-field">公开参考检索词（选填）
-        <input v-model="publicQuery" maxlength="160" placeholder="例如：密室、错认身份" :disabled="busy" />
-        <small>请填写可公开的内容。</small>
-      </label>
-      <div class="creator-actions">
-        <button type="button" class="game-stamp game-stamp--small" :disabled="busy || !task.trim()" @click="run">{{ busy ? '正在执行…' : '运行创作助手' }}</button>
-        <button v-if="busy" type="button" class="game-text-link" @click="controller?.abort()">取消</button>
-      </div>
-    </template>
-    <p v-if="error" class="game-feed-error" role="alert">{{ error }}</p>
-    <article v-if="result" class="creator-result" aria-live="polite">
-      <h3>执行结果 <small>任务 #{{ result.runId }}</small></h3>
-      <p>{{ result.result.advice }}</p>
-      <p v-if="stale" role="status">草稿已变更。请用当前版本重新运行后再应用建议。</p>
-      <details v-if="result.result.proposal" open>
-        <summary>查看建议稿</summary>
-        <dl>
-          <dt>标题</dt><dd>{{ result.result.proposal.title }}</dd>
-          <dt>汤面</dt><dd>{{ result.result.proposal.surface }}</dd>
-          <dt>汤底</dt><dd>{{ result.result.proposal.answer }}</dd>
-        </dl>
-        <button type="button" class="game-text-link" :disabled="stale" @click="pending = 'draft'">填入编辑器</button>
-      </details>
-      <details v-if="result.result.hints?.length" open>
-        <summary>分级提示建议</summary>
-        <ol><li v-for="(hint, index) in result.result.hints" :key="index">{{ hint }}</li></ol>
-        <button type="button" class="game-text-link" :disabled="stale" @click="pending = 'hints'">填入提示栏</button>
-      </details>
-      <details v-if="result.result.review" open>
-        <summary>草稿质检报告</summary>
-        <p v-if="!result.result.review.issues.length">质检未报告问题。</p>
-        <ul><li v-for="(issue, index) in result.result.review.issues" :key="index">{{ issue.detail }} 建议：{{ issue.suggestion }}</li></ul>
-      </details>
-      <details v-if="result.result.references.length" open>
-        <summary>引用的公开题面</summary>
-        <dl v-for="item in result.result.references" :key="item.id"><dt>{{ item.title }} · #{{ item.id }}</dt><dd>{{ item.surface }}</dd></dl>
-      </details>
-    </article>
-    <ConfirmDialog :open="!!pending" :title="pending === 'draft' ? '用建议稿替换标题、汤面和汤底？' : '用建议替换当前分级提示？'"
-      message="改动将填入当前编辑器，保存前可继续修改。" confirm-text="填入编辑器"
-      @cancel="pending = ''" @confirm="apply" />
+  <div v-show="view === 'review'">
+    <slot name="header" />
+    <div class="grid">
+      <slot :annotations="stale ? null : result" />
+      <aside v-if="view === 'review'" class="paper assistant" aria-label="创作助手">
+        <nav class="tabs" aria-label="创作工作台">
+          <button type="button" class="on" aria-pressed="true" @click="$refs.ask?.focus()"><Icon name="magic" :size="21" />创作助手</button>
+          <button type="button" :disabled="busy" @click="open('playtest')"><Icon name="play" />AI 试玩</button>
+        </nav>
+        <div class="sidebody">
+          <div v-if="loadError" role="status">创作助手加载失败。<button type="button" class="text" @click="load">重试</button></div>
+          <p v-else-if="!capabilities" class="empty">正在连接创作助手…</p>
+          <p v-else-if="!capabilities.ready" class="empty">创作助手尚未启用。你仍可手动编辑题目、提示和主持判定依据。</p>
+          <template v-else>
+            <nav class="skills" aria-label="创作任务">
+              <button v-for="skill in capabilities.skills" :key="skill.id" type="button" :class="{on:skill.id === 'review'}"
+                :aria-pressed="skill.id === 'review'" :disabled="busy" @click="skill.id === 'review' ? $refs.ask.focus() : open(skill.id)">{{ skill.label }}</button>
+            </nav>
+            <template v-if="result">
+              <div class="inquiry">{{ review.submitted }}</div>
+              <div class="byline"><Icon name="magic" :size="20" />审查结果 <small>任务 #{{ review.runId }}</small></div>
+              <h2>{{ topics[primaryIssue?.code] || (result.review?.verdict === 'pass' ? '草稿检查通过' : '修改建议') }}</h2>
+              <p>{{ primaryIssue?.detail || result.advice }}</p>
+              <div v-if="primaryIssue?.suggestion || delta.length" class="proposal">
+                <strong><Icon name="pen" :size="16" />{{ delta.length === 1 && !delta[0].removed ? '建议补入' + delta[0].label : '修改建议' }}</strong>
+                <p>{{ primaryIssue?.suggestion || delta[0]?.added || '请核对建议稿中移除的内容。' }}</p>
+                <button v-if="delta.length" type="button" class="text" :disabled="!canApply" @click="pending = 'draft'">查看修改对比<Icon name="right" :size="16" /></button>
+              </div>
+              <p v-if="primaryIssue && result.advice !== primaryIssue.detail" class="explain">{{ result.advice }}</p>
+              <details v-if="result.review?.issues?.length > 1">
+                <summary>其他 {{ result.review.issues.length - 1 }} 条建议</summary>
+                <p v-for="(item,n) in result.review.issues.slice(1)" :key="n" class="explain">{{ item.detail }} {{ item.suggestion }}</p>
+              </details>
+              <details v-if="result.references?.length">
+                <summary>引用的公开题面</summary>
+                <p v-for="ref in result.references" :key="ref.id">{{ ref.title }} · #{{ ref.id }}　{{ ref.surface }}</p>
+              </details>
+              <button v-if="result.hints?.length" type="button" class="text" :disabled="!canApply" @click="pending = 'hints'">填入提示栏</button>
+              <p v-if="stale" class="report-error" role="status">草稿已变更，请重新审查后再应用建议。</p>
+            </template>
+            <div v-else class="empty">
+              <div class="byline"><Icon name="magic" :size="20" />审查草稿</div>
+              <h2>从哪里开始检查？</h2>
+              <p>写好汤面和汤底，选一个问题，或在下方写下你担心的地方。</p>
+              <div class="suggestions">
+                <button v-for="text in examples" :key="text" type="button" class="secondary" :disabled="busy"
+                  @click="review.task = text; $refs.ask.focus()">{{ text }}<Icon name="down" :size="16" /></button>
+              </div>
+              <small class="note"><Icon name="lock" :size="16" />运行时会将当前草稿交给模型，修改由你确认。</small>
+            </div>
+            <div class="spacer"></div>
+            <p v-if="review.error" role="alert">{{ review.error }}</p>
+            <div class="ask">
+              <textarea ref="ask" v-model="review.task" :disabled="busy" rows="1" maxlength="1000" aria-label="想让助手做什么"
+                :placeholder="result ? '继续提问，或换个角度检查草稿…' : '检查草稿中的因果与歧义…'" @keydown.ctrl.enter.prevent="run" />
+              <footer>
+                <small class="note"><Icon name="note" :size="16" />{{ busy ? '正在审查…' : '当前草稿' }}</small>
+                <button v-if="capabilities.semanticSearch || capabilities.mcpSearch" type="button" class="note"
+                  :aria-expanded="queryOpen" :disabled="busy" @click="queryOpen=!queryOpen">
+                  <Icon name="search" :size="14" />{{ review.query ? '已附检索词' : '参考检索' }}
+                </button>
+                <button v-if="busy" type="button" class="text" @click="cancel">取消任务</button>
+                <button v-else type="button" class="send" aria-label="运行创作助手" title="审查当前草稿 (Ctrl + Enter)"
+                  :disabled="!draft.surface || !draft.answer || saving" @click="run"><Icon name="up" :size="21" /></button>
+              </footer>
+              <label v-if="queryOpen" class="optional-query">公开参考检索词（选填）
+                <input v-model="review.query" placeholder="仅填写可公开的关键词" maxlength="160" :disabled="busy" />
+              </label>
+            </div>
+          </template>
+        </div>
+      </aside>
     </div>
-  </section>
+    <slot name="extras" />
+  </div>
+  <CreatorPlaytests v-if="view === 'playtest'" :draft="draft" @back="open('review')" />
+  <template v-else-if="view !== 'review'">
+    <AgentHeader :title="capabilities.skills.find(s => s.id === view)?.label" back="创作工作台" @back="open('review')">
+      <button v-if="busy" type="button" class="outline" @click="cancel">取消任务</button>
+      <button v-else-if="view === 'hints'" type="button" class="outline" @click="open('playtest')"><Icon name="play" :size="15" />AI 试玩</button>
+      <small v-else class="note"><Icon :name="view === 'reference' ? 'shield' : 'pen'" :size="16" />{{ view === 'reference' ? '仅检索公开汤面' : '生成的题稿需要作者确认' }}</small>
+    </AgentHeader>
+    <p v-if="current.error" role="alert" class="feedback">{{ current.error }}</p>
+    <p v-if="stale" role="status" class="feedback">草稿已变更。请使用当前版本重新运行后再应用建议。</p>
+    <CreatorSkills :key="view" :skill="view" :state="current" :draft="draft" :busy="busy" :can-apply="canApply"
+      @run="run" @compare="pending = $event" @back="open('review')" />
+  </template>
+  <ProposalDialog v-if="pending" :draft="draft" :state="current" :kind="pending" :disabled="!canApply"
+    @confirm="apply" @close="pending = ''" />
 </template>
-
-<style scoped>
-.creator-workspace { display: grid; gap: 12px; margin-top: 16px; }
-.creator-fields { display: grid; gap: 12px; }
-.creator-actions { display: flex; align-items: center; gap: 16px; }
-.creator-result { border-top: 1px solid #baa696; overflow-wrap: anywhere; }
-.creator-result h3 small { font-size: .75em; font-weight: normal; }
-.creator-result p, .creator-result dd { white-space: pre-wrap; }
-.creator-result details { margin-top: 12px; padding: 10px 12px; background: #fff8ec; border: 1px solid #dbc6ad; }
-.creator-result dd { margin-inline-start: 0; }
-.creator-result dt { font-weight: 700; }
-</style>

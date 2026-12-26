@@ -15,7 +15,6 @@ import (
 	"strings"
 	"time"
 
-	"turtle-soup/internal/agent"
 	"turtle-soup/internal/aiexec"
 	"turtle-soup/internal/creator"
 	"turtle-soup/internal/harness"
@@ -88,19 +87,7 @@ func runCreatorE2E(args []string, stdout io.Writer) error {
 		*output == "" || *minPass < 0 || !slices.Contains([]string{"both", "direct", "mcp"}, *transport) {
 		return errors.New("创作端到端评测参数无效")
 	}
-	provider := aiexec.NewProviderFromEnv()
-	if key := strings.TrimSpace(os.Getenv("CREATOR_API_KEY")); key != "" {
-		provider.Key = key
-	}
-	if base := strings.TrimSpace(os.Getenv("CREATOR_BASE_URL")); base != "" {
-		provider.BaseURL = base
-	}
-	if model := strings.TrimSpace(os.Getenv("CREATOR_MODEL")); model != "" {
-		provider.Model = model
-	}
-	if effort := strings.TrimSpace(os.Getenv("CREATOR_REASONING_EFFORT")); effort != "" {
-		provider.ReasoningEffort = effort
-	}
+	provider := aiexec.NewCreatorProviderFromEnv()
 	model := harness.ChatProvider{Provider: provider}
 	if !model.Ready() {
 		return errors.New("需要可用的创作模型和配置")
@@ -126,9 +113,8 @@ func runCreatorE2E(args []string, stdout io.Writer) error {
 	reviewProvider := aiexec.NewProviderFromEnv()
 	reviewProvider.BaseURL = aiexec.SecureEndpoint(reviewProvider.BaseURL)
 	meter := &workflowReviewMeter{Executor: reviewProvider}
-	reviewModel := agent.NewQwenWithRuntime(meter)
 	service := creator.Service{
-		Model: model, Reviewer: puzzleqa.NewQwen(reviewModel), ReviewFallback: puzzleqa.NewPlaytestQwen(reviewModel),
+		Model: model, Reviewer: puzzleqa.NewQwen(meter), ReviewFallback: puzzleqa.NewPlaytestQwen(meter),
 		Search: creator.Search{Catalog: referenceCorpus},
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Minute)

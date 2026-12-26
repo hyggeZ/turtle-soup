@@ -20,7 +20,7 @@ type contextPrecisionFixture struct {
 	Cases     []contextPrecisionCase `json:"cases"`
 }
 
-// 使用第 165 条的两套合成长局。标注轮次从 1 开始，重复问答仍是不同轮次。
+// 复用长局历史检索评测的两套合成对局。标注轮次从 1 开始，重复问答仍是不同轮次。
 func loadContextPrecisionFixture(t testing.TB) contextPrecisionFixture {
 	t.Helper()
 	data, err := os.ReadFile("testdata/context_precision_cases.json")

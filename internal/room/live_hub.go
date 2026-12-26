@@ -9,7 +9,7 @@ import (
 const maxRoomConnections = 3
 const maxUserConnections = 12
 
-// 单实例准入预算：每房预留三条、全进程预留 64 条主持连接；压测后再调整。
+// 每房预留三条、每进程预留 64 条主持连接。多实例协调同时汇总每房名额。
 const maxLiveRoom = 128
 const maxLiveProcess = 1024
 const maxLiveRoomNonHost = 125
@@ -45,6 +45,7 @@ type liveViewer struct {
 // liveHub 只推送“房间有变化”的提示；私有内容仍由带权限检查的 HTTP 快照提供。
 type liveHub struct {
 	mu                sync.Mutex
+	draining          bool
 	viewers           map[int64]map[chan struct{}]liveViewer
 	users             map[int64]map[int64]int
 	online            map[int64]map[int64]int
@@ -71,6 +72,9 @@ func newLiveHub() *liveHub {
 func (h *liveHub) join(room, user int64, kind liveKind) (chan struct{}, chan struct{}, liveLimit) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if h.draining {
+		return nil, nil, liveProcessLimit
+	}
 	if h.users[room][user] >= maxRoomConnections || h.total[user] >= maxUserConnections {
 		return nil, nil, liveUserLimit
 	}
@@ -247,4 +251,41 @@ func (h *liveHub) hasUser(room, user int64) bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	return h.online[room][user] > 0
+}
+
+func (h *liveHub) hasRoom(room int64) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return len(h.viewers[room]) > 0
+}
+
+func (h *liveHub) roomIDs() []int64 {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	rooms := make([]int64, 0, len(h.viewers))
+	for room := range h.viewers {
+		rooms = append(rooms, room)
+	}
+	return rooms
+}
+
+func (h *liveHub) isDraining() bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.draining
+}
+
+func (h *liveHub) disconnect(draining bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.draining = h.draining || draining
+	for room, viewers := range h.viewers {
+		for updates, viewer := range viewers {
+			h.leaveLocked(room, updates)
+			close(viewer.evict)
+			if viewer.cancel != nil {
+				viewer.cancel()
+			}
+		}
+	}
 }

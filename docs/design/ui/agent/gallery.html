@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>海龟汤 · 创作工作台与 Harness</title>
+  <style>
+    *{box-sizing:border-box}
+    body{background:linear-gradient(150deg,#252033,#17262f 60%,#211b2a);color:#ffefd6;font:16px/1.6 "Microsoft YaHei",sans-serif;margin:0}
+    main{max-width:1480px;width:93%;margin:auto;padding:44px 0 60px}
+    header{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:27px;gap:12px}
+    h1{font:700 38px "STZhongsong",serif;letter-spacing:2px;margin:4px 0}
+    small,span{font:16px Consolas,monospace;letter-spacing:1px;color:#f79578}
+    div{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 22px}
+    a{color:inherit;text-decoration:none;display:block;min-width:0}
+    a:hover img{border-color:#f79578}
+    img{display:block;width:100%;border:1px solid #766556;border-radius:6px;box-shadow:0 6px 14px #0e0d1759}
+    h2{font-size:18px;margin:13px 0 2px}
+    span{margin-right:10px}
+    p{font-size:14px;color:#cdbeaf;margin:0}
+    [data-mobile]{border-top:1px solid #ffffff22;padding-top:23px}
+    [data-mobile] img{width:75%;margin:auto}
+    [data-mobile]{text-align:center}
+    @media(max-width:800px){div{display:block}a{margin-bottom:32px}h1{font-size:27px}}
+  </style>
+</head>
+<body><main>
+  <header><section><small>海龟汤　/　雨停以后</small><h1>创作工作台与 Harness</h1></section><p>点击静态图查看原图　·　题目、任务与用量均为设计样例</p></header>
+  <div>
+    <a data-view="compose" href="screens/01-compose.png"><img alt="构思新题" src="screens/01-compose.png"><h2><span>01</span>构思新题</h2><p>从一句反常的描述开始，生成可修改的初稿。</p></a>
+    <a data-view="search" href="screens/02-search.png"><img alt="查找参考" src="screens/02-search.png"><h2><span>02</span>查找参考</h2><p>按公开关键词检索，比对题目的叙事手法。</p></a>
+    <a data-view="studio" href="screens/03-studio.png"><img alt="创作工作台" src="screens/03-studio.png"><h2><span>03</span>创作工作台</h2><p>审查草稿，定位汤底里缺少的线索。</p></a>
+    <a data-view="compare" href="screens/04-compare.png"><img alt="修改确认" src="screens/04-compare.png"><h2><span>04</span>修改确认</h2><p>标记新增的句子，由作者确认是否填入。</p></a>
+    <a data-view="hints" href="screens/05-hints.png"><img alt="设计提示" src="screens/05-hints.png"><h2><span>05</span>设计提示</h2><p>对照玩家视角，逐级增加提示信息。</p></a>
+    <a data-view="paused" href="screens/06-paused.png"><img alt="断点恢复" src="screens/06-paused.png"><h2><span>06</span>断点恢复</h2><p>第 5 步超时，保留已完成的问答。</p></a>
+    <a data-view="report" href="screens/07-report.png"><img alt="试玩报告" src="screens/07-report.png"><h2><span>07</span>试玩报告</h2><p>对照盲测问答、初始猜测和质检建议。</p></a>
+    <a data-view="dashboard" href="screens/08-dashboard.png"><img alt="Harness 控制台" src="screens/08-dashboard.png"><h2><span>08</span>Harness 控制台</h2><p>区分创作任务与可恢复的试玩任务。</p></a>
+    <a data-view="trace" href="screens/09-trace.png"><img alt="任务详情" src="screens/09-trace.png"><h2><span>09</span>任务详情</h2><p>从一次审稿追踪各次模型与工具调用。</p></a>
+    <a data-view="studio" data-mobile href="screens/10-studio-mobile.png"><img alt="手机 · 创作工作台" src="screens/10-studio-mobile.png"><h2><span>10</span>手机 · 创作工作台</h2><p>先读稿件，再查看助手的修改建议。</p></a>
+    <a data-view="report" data-mobile href="screens/11-report-mobile.png"><img alt="手机 · 试玩报告" src="screens/11-report-mobile.png"><h2><span>11</span>手机 · 试玩报告</h2><p>按阅读顺序呈现盲测过程与质检结论。</p></a>
+    <a data-view="trace" data-mobile href="screens/12-trace-mobile.png"><img alt="手机 · 任务详情" src="screens/12-trace-mobile.png"><h2><span>12</span>手机 · 任务详情</h2><p>每次调用分两行呈现，保留统一的时间轴。</p></a>
+  </div>
+</main></body>
+</html>

@@ -167,13 +167,21 @@ func (h *Handler) get(c *gin.Context) {
 			return
 		}
 	}
+	var online map[int64]int
+	if status != "finished" && status != "closed" {
+		if h.cluster == nil {
+			online = h.liveHub.onlineUsers(id)
+		} else {
+			online, e = h.cluster.onlineUsers(ctx, tx, id)
+			if e != nil {
+				fail(c, e)
+				return
+			}
+		}
+	}
 	if e := tx.Commit(ctx); e != nil {
 		fail(c, e)
 		return
-	}
-	var online map[int64]int
-	if status != "finished" && status != "closed" {
-		online = h.liveHub.onlineUsers(id)
 	}
 	for i := range members {
 		members[i].Online = online[members[i].ID] > 0

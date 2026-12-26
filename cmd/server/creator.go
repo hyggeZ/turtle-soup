@@ -19,7 +19,7 @@ import (
 	"turtle-soup/internal/puzzleqa"
 )
 
-func registerCreator(router *gin.Engine, db *pgxpool.Pool, auth *account.Handler, host *agent.Qwen, reviewer puzzleqa.Reviewer) func() {
+func registerCreator(router *gin.Engine, db *pgxpool.Pool, auth *account.Handler, host agent.Decider, reviewer, compactReviewer puzzleqa.Reviewer) func() {
 	search := creator.Search{Catalog: creator.PGCatalog{DB: db}}
 	base, model, key := env("EMBEDDING_BASE_URL"), env("EMBEDDING_MODEL"), env("EMBEDDING_API_KEY")
 	if base != "" && model != "" && key != "" {
@@ -41,7 +41,6 @@ func registerCreator(router *gin.Engine, db *pgxpool.Pool, auth *account.Handler
 			return child
 		})
 	}
-	compactReviewer := puzzleqa.NewPlaytestQwen(host)
 	service := creator.Service{Model: creatorModel(), Reviewer: reviewer, ReviewFallback: compactReviewer, Search: search}
 	creator.Handler{Auth: auth, Service: service, Runs: creator.RunStore{DB: db}}.Register(router)
 	flow := playtest.Flow{Player: service.Model, Host: host, Reviewer: compactReviewer}
@@ -61,20 +60,7 @@ func creatorModel() harness.Model {
 	if env("CREATOR_ENABLED") != "true" {
 		return nil
 	}
-	provider := aiexec.NewProviderFromEnv()
-	if key := env("CREATOR_API_KEY"); key != "" {
-		provider.Key = key
-	}
-	if base := env("CREATOR_BASE_URL"); base != "" {
-		provider.BaseURL = base
-	}
-	if model := env("CREATOR_MODEL"); model != "" {
-		provider.Model = model
-	}
-	if effort := env("CREATOR_REASONING_EFFORT"); effort != "" {
-		provider.ReasoningEffort = effort
-	}
-	return harness.ChatProvider{Provider: provider}
+	return harness.ChatProvider{Provider: aiexec.NewCreatorProviderFromEnv()}
 }
 
 func env(name string) string { return strings.TrimSpace(os.Getenv(name)) }

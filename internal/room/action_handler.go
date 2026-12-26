@@ -97,9 +97,19 @@ func (h *Handler) action(c *gin.Context) {
 		return
 	}
 	// 已持有房间行锁；若主持此后断线，暂停操作会等开局提交后再更新状态。
-	if in.Type == "start" && status == "waiting" && host != nil && !h.liveHub.hasUser(id, *host) {
-		c.JSON(http.StatusConflict, gin.H{"error": "主持人未在线，暂时不能开局"})
-		return
+	if in.Type == "start" && status == "waiting" && host != nil {
+		online := h.liveHub.hasUser(id, *host)
+		if h.cluster != nil {
+			e = tx.QueryRow(c.Request.Context(), `SELECT EXISTS (`+liveHostExists+`) FROM rooms r WHERE id=$1`, id).Scan(&online)
+			if e != nil {
+				fail(c, e)
+				return
+			}
+		}
+		if !online {
+			c.JSON(http.StatusConflict, gin.H{"error": "主持人未在线，暂时不能开局"})
+			return
+		}
 	}
 	hostID := int64(0)
 	if host != nil {
@@ -124,7 +134,7 @@ func (h *Handler) action(c *gin.Context) {
 			return
 		}
 	}
-	h.liveHub.notify(id)
+	h.NotifyRoom(id)
 	c.JSON(200, gin.H{"ok": true, "message": message})
 }
 
@@ -132,6 +142,10 @@ func (h *Handler) action(c *gin.Context) {
 func (h *Handler) syncApprovedHost(requestCtx context.Context, roomID int64) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(requestCtx), 3*time.Second)
 	defer cancel()
+	return h.refreshLiveHost(ctx, roomID)
+}
+
+func (h *Handler) refreshLiveHost(ctx context.Context, roomID int64) error {
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
 		return err

@@ -45,7 +45,8 @@ async function login() {
 </script>
 
 <template>
-  <div class="admin-ui">
+  <HarnessConsole v-if="user?.isAdmin && page === 'harness'" />
+  <div v-else class="admin-ui">
     <div class="night-scene" aria-hidden="true"></div>
 
     <main v-if="user?.isAdmin && (page === 'home' || (page === 'audit' && !canAudit))" class="admin-home">
@@ -82,6 +83,8 @@ async function login() {
           <span class="module-enter">查看运行日志 <b>→</b></span>
         </a>
         <a href="/admin/harness" class="module-ticket module-logs">
+          <span class="module-top"><span>04 / HARNESS</span><span class="module-seal">◇</span></span>
+          <svg viewBox="0 0 96 96" class="module-icon" aria-hidden="true"><rect x="13" y="17" width="70" height="62" rx="4"/><path d="M13 32h70M24 48h15m6 8h14m6 9h8M23 24h1m7 0h1"/></svg>
           <h2>Agent Harness</h2><p>查看创作任务状态、工具调用和用量</p>
           <span class="module-enter">进入控制台 <b aria-hidden="true">→</b></span>
         </a>
@@ -97,7 +100,6 @@ async function login() {
     <ContentPanel v-else-if="user?.isAdmin && page === 'content'" :role="user.role" @back="page = 'home'" />
     <TelemetryPanel v-else-if="user?.isAdmin && page === 'telemetry'" @back="page = 'home'" />
     <AuditPanel v-else-if="user?.isAdmin && canAudit && page === 'audit'" @back="backFromAudit" />
-    <HarnessConsole v-else-if="user?.isAdmin && page === 'harness'" />
 
     <main v-else class="admin-login">
       <a class="back-ticket" href="/">← 游戏首页</a>

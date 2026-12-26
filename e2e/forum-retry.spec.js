@@ -77,7 +77,7 @@ async function openPublish(page) {
   await page.getByLabel('标题', { exact: true }).fill(draft.title)
   await page.getByLabel('汤面', { exact: true }).fill(draft.surface)
   await page.getByLabel('汤底', { exact: true }).fill(draft.answer)
-  return page.locator('form').locator('button:not([type]),button[type="submit"]')
+  return page.locator('button[form="publish-soup"][type="submit"]')
 }
 
 async function openComments(page, { fromHome = true, item = soup } = {}) {

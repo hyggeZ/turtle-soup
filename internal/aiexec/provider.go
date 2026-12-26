@@ -95,6 +95,25 @@ func NewProviderFromEnv() *Provider {
 	}
 }
 
+// NewCreatorProviderFromEnv 供创作助手和盲测玩家共用。仅覆盖显式配置的字段，
+// 主持和审题仍由自己的执行器负责。是否开放创作入口由主站控制。
+func NewCreatorProviderFromEnv() *Provider {
+	p := NewProviderFromEnv()
+	if key := strings.TrimSpace(os.Getenv("CREATOR_API_KEY")); key != "" {
+		p.Key = key
+	}
+	if base := strings.TrimSpace(os.Getenv("CREATOR_BASE_URL")); base != "" {
+		p.BaseURL = base
+	}
+	if model := strings.TrimSpace(os.Getenv("CREATOR_MODEL")); model != "" {
+		p.Model = model
+	}
+	if effort := strings.TrimSpace(os.Getenv("CREATOR_REASONING_EFFORT")); effort != "" {
+		p.ReasoningEffort = effort
+	}
+	return p
+}
+
 func (p *Provider) Ready() bool {
 	if p == nil || p.Key == "" || p.BaseURL == "" || p.Model == "" || p.Client == nil {
 		return false

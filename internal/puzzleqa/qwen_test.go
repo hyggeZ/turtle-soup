@@ -9,7 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"turtle-soup/internal/agent"
 	"turtle-soup/internal/aiexec"
 	"turtle-soup/internal/puzzletruth"
 )
@@ -25,7 +24,7 @@ type fakeTransport func(*http.Request) (*http.Response, error)
 func (f fakeTransport) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
 
 func modelForTest(transport fakeTransport) *Qwen {
-	return NewQwen(&agent.Qwen{
+	return NewQwen(&aiexec.Provider{
 		Key: "synthetic-test-key", Model: "qwen-plus", BaseURL: "https://qwen.example.test/compatible-mode/v1",
 		Client: &http.Client{Transport: transport},
 	})
@@ -41,6 +40,25 @@ func choiceResponse(reason, content string) string {
 		"usage":   map[string]int{"completion_tokens": 20},
 	})
 	return string(data)
+}
+
+func TestReviewerDoesNotMutateHostProvider(t *testing.T) {
+	client := &http.Client{}
+	const base = "https://model.example.test/v1"
+	shared := &aiexec.Provider{BaseURL: base, Key: "fixture", Model: "test", Client: client}
+	for _, reviewer := range []*Qwen{NewQwen(shared), NewPlaytestQwen(shared)} {
+		local, ok := reviewer.exec.(*aiexec.Provider)
+		if !ok || local == shared || local.BaseURL != base+"/chat/completions" {
+			t.Fatal("reviewer should normalize a private copy of the provider")
+		}
+		localClient := local.Client.(*http.Client)
+		if localClient == client || localClient.CheckRedirect == nil || localClient.CheckRedirect(nil, nil) != http.ErrUseLastResponse {
+			t.Fatal("reviewer must keep redirects disabled")
+		}
+	}
+	if shared.BaseURL != base || shared.Client != client || client.CheckRedirect != nil {
+		t.Fatal("reviewer changed the host provider")
+	}
 }
 
 func TestQwenReview(t *testing.T) {

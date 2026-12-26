@@ -3,7 +3,11 @@
 import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
 import { request, send } from '../../api'
 import ConfirmDialog from '../shared/ConfirmDialog.vue'
+import Icon from '../creator/AgentIcon.vue'
+import AgentHeader from '../creator/AgentHeader.vue'
+import AgentDialog from '../creator/AgentDialog.vue'
 import CreatorWorkspace from '../creator/CreatorWorkspace.vue'
+import DraftText from '../creator/DraftText.vue'
 import SoupDraftQA from './SoupDraftQA.vue'
 import SoupTruthEditor from './SoupTruthEditor.vue'
 import { copyTruth, prepareTruth, truthProblem } from './soupDraft'
@@ -30,7 +34,8 @@ const latest = ref(null)
 const latestError = ref('')
 const loadingLatest = ref(false)
 const confirmReplace = ref(false)
-const assistantOpen = ref(false)
+const preview = ref(false)
+const hintsOpen = ref(false)
 const appliedNotice = ref('')
 let loadKey = 0
 
@@ -61,7 +66,8 @@ async function load() {
   latestError.value = ''
   loadingLatest.value = false
   confirmReplace.value = false
-  assistantOpen.value = false
+  preview.value = false
+  hintsOpen.value = false
   appliedNotice.value = ''
   error.value = ''
   ready.value = !id
@@ -134,53 +140,46 @@ function replaceDraft() {
   nextTick(() => titleInput.value?.focus())
 }
 
+function useHints(hints) {
+  form.truth.hints = [...hints]
+  hintsOpen.value = true
+  appliedNotice.value = '已填入提示，请检查剧透程度。'
+}
+function applyProposal({ title, surface, answer }) {
+  Object.assign(form, { title, surface, answer })
+  appliedNotice.value = '已填入建议稿。请核对原有判定依据和玩家提示。'
+}
+const settings = [
+  { key: 'genre', label: '类型', options: ['本格', '变格'] },
+  { key: 'difficulty', label: '难度', options: ['入门', '简单', '中等', '困难', '极难'] },
+  { key: 'horror', label: '恐怖程度', options: ['无', '微弱', '轻度', '中度', '强烈', '极强'] },
+]
+
 watch(() => props.editId, load, { immediate: true })
 onUnmounted(() => { loadKey++ })
 </script>
 
 <template>
-  <main class="game-ui game-editor">
-    <div class="game-width">
-      <button class="game-back" @click="emit('cancel')"><span aria-hidden="true">←</span> {{ editId ? '返回题目' : '返回首页' }}</button>
-      <h1 class="game-title">{{ editId ? '编辑题目' : '发布题目' }}</h1>
-      <p v-if="loading" class="game-feed-state" role="status">正在读取题目…</p>
-      <form v-else-if="ready" @submit.prevent="submit">
-        <div class="game-editor-grid">
-          <div class="game-paper-panel game-editor-main">
-            <i class="game-corner-tape" aria-hidden="true"></i>
-            <label class="game-field">标题<input ref="titleInput" v-model.trim="form.title" maxlength="80" placeholder="给这道汤取一个名字" required /></label>
-            <label class="game-field">汤面<textarea v-model.trim="form.surface" rows="5" maxlength="2000" placeholder="玩家首先看到的故事；留下线索，也保留谜题。" required></textarea></label>
-            <label class="game-field">汤底<textarea v-model.trim="form.answer" rows="6" maxlength="5000" placeholder="写下完整真相。玩家需要主动查看，普通浏览不会显示。" required></textarea></label>
-          </div>
-          <aside class="game-paper-panel game-editor-settings">
-            <h2>题目设置</h2>
-            <div class="game-setting"><p>类型</p><div class="game-segmented"><button v-for="genre in ['本格', '变格']" :key="genre" type="button" :class="{ selected: form.genre === genre }" :aria-pressed="form.genre === genre" @click="form.genre = genre">{{ genre }}</button></div></div>
-            <div class="game-setting"><p>难度</p><div class="game-segmented"><button v-for="n in 5" :key="n" type="button" :class="{ selected: form.difficulty === n }" :aria-pressed="form.difficulty === n" @click="form.difficulty = n">{{ n }}</button></div></div>
-            <div class="game-setting"><p>恐怖程度</p><div class="game-segmented game-segmented--coral"><button v-for="n in 6" :key="n" type="button" :class="{ selected: form.horror === n - 1 }" :aria-pressed="form.horror === n - 1" @click="form.horror = n - 1">{{ n - 1 }}</button></div></div>
-            <p class="game-setting-help">标题、汤面与汤底均为必填。</p>
-          </aside>
-        </div>
-        <SoupTruthEditor v-model="form.truth" />
-        <section class="game-paper-panel editor-latest">
-          <h2>玩家分级提示</h2>
-          <p class="game-field-help">按方向、追问、线索的顺序填写。发布后，玩家主动选择档位才能看到对应提示。</p>
-          <label v-for="(_, index) in form.truth.hints || []" :key="index" class="game-field">
-            第 {{ index + 1 }} 档
-            <textarea v-model="form.truth.hints[index]" rows="2" maxlength="180" />
-            <button type="button" class="game-text-link" @click="form.truth.hints.splice(index, 1)">移除此档</button>
-          </label>
-          <button type="button" class="game-stamp game-stamp--paper game-stamp--small" :disabled="form.truth.hints?.length >= 3"
-            @click="(form.truth.hints ||= []).push('')">添加一档</button>
-        </section>
-        <section class="game-paper-panel editor-latest">
-          <button type="button" class="game-stamp game-stamp--paper" :aria-expanded="assistantOpen" @click="assistantOpen = !assistantOpen">创作工作台</button>
-          <CreatorWorkspace v-if="assistantOpen" :draft="draft"
-            @apply="proposal => { Object.assign(form, proposal); appliedNotice = '已填入建议稿。请核对原有判定依据和玩家提示。' }"
-            @use-hints="hints => { form.truth.hints = [...hints]; appliedNotice = '已填入提示，请检查剧透程度。' }" />
-          <p v-if="appliedNotice" role="status">{{ appliedNotice }}</p>
-        </section>
-        <SoupDraftQA :draft="draft" :problem="problem" />
-        <div v-if="conflict" class="editor-conflict">
+  <main class="agent-ui studio">
+    <div class="agent-view">
+      <template v-if="!ready">
+        <AgentHeader title="创作工作台" back="返回题目" @back="emit('cancel')" />
+        <p v-if="loading" class="feedback" role="status">正在读取题目…</p>
+        <div v-if="error" class="feedback" role="alert">{{ error }} <button type="button" @click="load">重新读取</button></div>
+      </template>
+      <CreatorWorkspace v-else :key="editId" :draft="draft" :saving="busy" @apply="applyProposal" @use-hints="useHints">
+        <template #header>
+          <AgentHeader title="创作工作台" :back="editId ? '返回题目' : '返回首页'" @back="emit('cancel')">
+            <small class="unpub"><Icon name="pen" :size="15" /> {{ editId ? '编辑题目' : '草稿' }}</small>
+            <button type="button" class="outline preview" aria-label="预览" @click="preview = true"><Icon name="eye" /><span>预览</span></button>
+            <button type="submit" form="publish-soup" class="primary" :disabled="busy || conflict || (!editId && seconds > 0)">
+              {{ busy ? '正在保存…' : editId ? '保存修改' : '发布题目' }} <Icon name="external" :size="17" />
+            </button>
+          </AgentHeader>
+          <p v-if="!editId && seconds" class="feedback" role="status">请在 {{ seconds }} 秒后重试</p>
+          <p v-if="error" class="feedback" role="alert">{{ error }}</p>
+          <div v-if="appliedNotice" class="feedback row" role="status">{{ appliedNotice }}<button type="button" aria-label="关闭提示" @click="appliedNotice = ''"><Icon name="close" /></button></div>
+        <div v-if="conflict" class="game-ui editor-conflict">
           <p class="game-feed-error" role="alert">题目已被更新，当前草稿已保留。</p>
           <button type="button" class="game-stamp game-stamp--paper game-stamp--small" :disabled="loadingLatest" @click="viewLatest">
             {{ loadingLatest ? '正在读取最新版本…' : '查看最新版本' }}
@@ -206,19 +205,75 @@ onUnmounted(() => { loadKey++ })
             <button type="button" class="game-stamp game-stamp--paper game-stamp--small" @click="confirmReplace = true">用最新版本替换草稿</button>
           </section>
         </div>
-        <div class="game-editor-submit">
-          <p v-if="!editId && seconds" class="game-detail-hint">请在 {{ seconds }} 秒后重试</p>
-          <button class="game-stamp" :disabled="busy || conflict || (!editId && seconds > 0)">{{ busy ? '正在保存…' : editId ? '保存修改' : '发布题目' }} <span aria-hidden="true">↗</span></button>
+
+        </template>
+        <template #default="{ annotations }">
+          <form id="publish-soup" class="paper manuscript" @submit.prevent="submit">
+            <div class="cover">
+              <div class="case">MYSTERY &nbsp;/&nbsp; {{ editId ? '#' + editId : 'DRAFT' }}</div>
+              <h2><label class="title-label"><span aria-hidden="true">{{ form.title || '给故事起个名字' }}</span>
+                <input ref="titleInput" v-model.trim="form.title" aria-label="标题" maxlength="80" placeholder="给故事起个名字" autocomplete="off" required />
+                <Icon name="pen" :size="21" />
+              </label></h2>
+            </div>
+            <div class="settings">
+              <label v-for="s in settings" :key="s.key">{{ s.label }}
+                <span class="select">
+                  <select v-model="form[s.key]" :aria-label="s.label">
+                    <option v-for="(label, n) in s.options" :key="label" :value="s.key === 'genre' ? label : s.key === 'difficulty' ? n+1 : n">{{ label }}</option>
+                  </select>
+                  <Icon name="down" :size="14" />
+                </span>
+              </label>
+            </div>
+            <div class="writing">
+              <div class="sub"><Icon name="eye" :size="21" /><h3><label for="soup-surface">汤面</label></h3><small>玩家可见</small></div>
+              <DraftText id="soup-surface" v-model="form.surface" :annotations="annotations" maxlength="2000" placeholder="写下故事的反常之处，给玩家留下线索。" />
+              <div class="sub"><Icon name="lock" :size="21" /><h3><label for="soup-answer">汤底</label></h3><small>含谜底</small></div>
+              <DraftText id="soup-answer" v-model="form.answer" :annotations="annotations" maxlength="5000" placeholder="写下完整真相，解释每个关键细节。" />
+              <div class="spacer"></div>
+              <div>
+                <button type="button" class="sub disclosure" :aria-expanded="hintsOpen" @click="hintsOpen = !hintsOpen">
+                  <Icon name="idea" :size="21" /><strong>分级提示</strong>
+                  <small>{{ draft.truth.hints?.length ? '已填写 ' + draft.truth.hints.length + ' 条' : '选填，最多 3 条' }}</small>
+                  <span class="spacer"></span><Icon :name="hintsOpen ? 'up' : 'down'" />
+                </button>
+                <div v-if="hintsOpen" class="hint-fields">
+                  <p class="note">按方向、追问、线索的顺序填写，玩家主动选择后才可查看。</p>
+                  <div v-for="(_, index) in form.truth.hints || []" :key="index">
+                    <div class="row"><label :for="'hint-'+index">第 {{ index+1 }} 档</label>
+                      <button type="button" class="text" @click="form.truth.hints.splice(index, 1)">移除此档</button>
+                    </div>
+                    <textarea :id="'hint-'+index" v-model="form.truth.hints[index]" rows="2" maxlength="180" />
+                  </div>
+                  <button type="button" class="secondary" :disabled="form.truth.hints?.length >= 3" @click="(form.truth.hints ||= []).push('')"><Icon name="plus" />添加一档</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </template>
+        <template #extras>
+          <div class="game-ui form-tools">
+            <SoupTruthEditor v-model="form.truth" />
+            <SoupDraftQA :draft="draft" :problem="problem" />
+          </div>
+        </template>
+      </CreatorWorkspace>
+      <AgentDialog v-if="preview" caption="PLAYER VIEW" :title="form.title || '未命名题目'" @close="preview = false">
+        <div class="diff">
+          <div class="sub"><Icon name="eye" /><h3>汤面</h3></div>
+          <p>{{ form.surface || '还没有填写汤面。' }}</p>
         </div>
-      </form>
-      <div v-if="error" class="game-feed-error" role="alert"><p>{{ error }}</p><button v-if="editId && !ready && !loading" class="game-stamp game-stamp--paper game-stamp--small" @click="load">重新读取</button></div>
+        <small class="note"><Icon name="lock" :size="16" />玩家预览不显示汤底和主持判定依据。</small>
+        <footer><button type="button" class="secondary" @click="preview = false">返回修改</button></footer>
+      </AgentDialog>
     </div>
     <ConfirmDialog v-model:open="confirmReplace" title="用最新版本替换草稿？" message="当前未保存的修改会被丢弃。" confirm-text="确认替换" cancel-text="保留草稿" danger @confirm="replaceDraft" />
   </main>
 </template>
 
 <style scoped>
-.editor-conflict { margin-top: 22px; }
+.editor-conflict { margin: 0 0 22px; }
 .editor-conflict .game-feed-error { margin: 0 0 10px; }
 .editor-conflict button + .game-feed-error { margin: 10px 0 0; }
 .editor-latest { margin-top: 15px; padding: 20px; }
