@@ -4,6 +4,8 @@
 
 ## Agent、创作与评测
 
+- [参考检索与反馈](agent/参考检索与反馈.md)
+
 - [RAG 检索质量验收](agent/RAG检索质量验收.md)
 - [AI 试玩、任务恢复与 Agent 评测](agent/AI试玩与Agent评测.md)
 - [创作助手与 Agent Harness](agent/创作助手与AgentHarness.md)

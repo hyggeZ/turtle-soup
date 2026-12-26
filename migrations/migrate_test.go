@@ -57,7 +57,7 @@ func TestApplyFromEmptySchema(t *testing.T) {
 			users, rooms, games, audit, qaUsage, waitingIndex, answerIndex, replyIndex, err)
 	}
 	var count int
-	if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM schema_migrations`).Scan(&count); err != nil || count != 26 {
+	if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM schema_migrations`).Scan(&count); err != nil || count != 27 {
 		t.Fatalf("迁移版本记录不完整: count=%d err=%v", count, err)
 	}
 }
@@ -145,7 +145,7 @@ func TestApplyFromVersionEight(t *testing.T) {
 	if err := db.QueryRow(ctx, `SELECT COUNT(*), to_regclass('ai_global_usage'),
 		to_regclass('admin_audit_logs'),to_regclass('room_events_answer_parent_idx'),
 		to_regclass('room_events_reply_parent_idx'),to_regclass('room_live_connections') FROM schema_migrations`).
-		Scan(&count, &table, &audit, &answerIndex, &replyIndex, &liveConnections); err != nil || count != 26 || table == "" || audit == "" || answerIndex == "" || replyIndex == "" || liveConnections == "" {
+		Scan(&count, &table, &audit, &answerIndex, &replyIndex, &liveConnections); err != nil || count != 27 || table == "" || audit == "" || answerIndex == "" || replyIndex == "" || liveConnections == "" {
 		t.Fatalf("升级结果错误：版本数=%d，新表=%q，审计=%q，回答索引=%q，回复索引=%q，实时连接=%q，错误=%v", count, table, audit, answerIndex, replyIndex, liveConnections, err)
 	}
 	var events int

@@ -1,0 +1,211 @@
+{
+  "embeddingModel": "text-embedding-v4",
+  "timingScope": "local_frozen_queries",
+  "cases": [
+    {
+      "suite": "public-reference-development",
+      "suiteSha256": "bb4c5045f17b0c5c261a91ddda1167d91759524faa30c48b285ffab242590cb3",
+      "documents": 18,
+      "before": {
+        "mode": "hybrid_min_0.45",
+        "queries": 34,
+        "positiveQueries": 21,
+        "negativeQueries": 13,
+        "meanRecallAt5": 0.9841269841269842,
+        "mrrAt5": 1,
+        "firstRelevant": 21,
+        "returned": 40,
+        "relevant": 26,
+        "negativeQueriesWithResults": 5,
+        "fallbackQueries": 0,
+        "p95Us": 546
+      },
+      "after": {
+        "mode": "hybrid_min_0.45",
+        "queries": 34,
+        "positiveQueries": 21,
+        "negativeQueries": 13,
+        "meanRecallAt5": 0.9841269841269842,
+        "mrrAt5": 1,
+        "firstRelevant": 21,
+        "returned": 34,
+        "relevant": 26,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 558
+      },
+      "changed": [
+        {
+          "id": "dev-paper",
+          "before": [
+            9
+          ],
+          "after": []
+        },
+        {
+          "id": "dev-slow-clock",
+          "before": [
+            1,
+            4
+          ],
+          "after": []
+        },
+        {
+          "id": "dev-umbrella-shop",
+          "before": [
+            7
+          ],
+          "after": []
+        },
+        {
+          "id": "dev-band-rehearsal",
+          "before": [
+            8
+          ],
+          "after": []
+        },
+        {
+          "id": "dev-exam-missing",
+          "before": [
+            4
+          ],
+          "after": []
+        }
+      ]
+    },
+    {
+      "suite": "public-reference-holdout",
+      "suiteSha256": "35d7c59324e2a16122ec1001a56541bd9843d9c35b1a352e98f70a7742b9be72",
+      "documents": 14,
+      "before": {
+        "mode": "hybrid_min_0.45",
+        "queries": 26,
+        "positiveQueries": 14,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 14,
+        "returned": 24,
+        "relevant": 14,
+        "negativeQueriesWithResults": 4,
+        "fallbackQueries": 0,
+        "p95Us": 0
+      },
+      "after": {
+        "mode": "hybrid_min_0.45",
+        "queries": 26,
+        "positiveQueries": 14,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 14,
+        "returned": 20,
+        "relevant": 14,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 747
+      },
+      "changed": [
+        {
+          "id": "holdout-beijing-map",
+          "before": [
+            108
+          ],
+          "after": []
+        },
+        {
+          "id": "holdout-drama-card",
+          "before": [
+            109
+          ],
+          "after": []
+        },
+        {
+          "id": "holdout-bill",
+          "before": [
+            109
+          ],
+          "after": []
+        },
+        {
+          "id": "holdout-date-photo",
+          "before": [
+            112
+          ],
+          "after": []
+        }
+      ]
+    },
+    {
+      "suite": "public-reference-challenge",
+      "suiteSha256": "dcdc1b5aacdcd17b3345d70a75685a6a6821b448a09f098902284d52d2cdd48d",
+      "documents": 12,
+      "before": {
+        "mode": "hybrid_min_0.45",
+        "queries": 24,
+        "positiveQueries": 12,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 12,
+        "returned": 17,
+        "relevant": 12,
+        "negativeQueriesWithResults": 3,
+        "fallbackQueries": 0,
+        "p95Us": 998
+      },
+      "after": {
+        "mode": "hybrid_min_0.45",
+        "queries": 24,
+        "positiveQueries": 12,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 12,
+        "returned": 14,
+        "relevant": 12,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 532
+      },
+      "changed": [
+        {
+          "id": "price",
+          "before": [
+            204
+          ],
+          "after": []
+        },
+        {
+          "id": "tape",
+          "before": [
+            207
+          ],
+          "after": []
+        },
+        {
+          "id": "late",
+          "before": [
+            210
+          ],
+          "after": []
+        }
+      ]
+    }
+  ],
+  "liveHoldout": {
+    "timingScope": "live_query_embedding",
+    "mode": "hybrid_min_0.45",
+    "queries": 26,
+    "positiveQueries": 14,
+    "negativeQueries": 12,
+    "meanRecallAt5": 1,
+    "mrrAt5": 1,
+    "firstRelevant": 14,
+    "returned": 20,
+    "relevant": 14,
+    "negativeQueriesWithResults": 0,
+    "fallbackQueries": 0,
+    "p95Us": 213432
+  }
+}

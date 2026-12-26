@@ -33,6 +33,7 @@ type Output struct {
 	Review       *puzzleqa.Report `json:"review,omitempty"`
 	SearchMode   string           `json:"searchMode,omitempty"`
 	SearchSource string           `json:"searchSource,omitempty"`
+	FeedbackIDs  []int64          `json:"feedbackIds,omitempty"`
 }
 
 type Skill struct {
@@ -175,11 +176,17 @@ func (s Service) tools(input Input, skill Skill, refs map[int64]Reference, revie
 			if harness.DecodeObject(args, &query) != nil || !boundedText(query.Query, 1, 160) {
 				return nil, harness.ErrProtocol
 			}
-			// Only an author-supplied query may go to the optional embedding service.
+			// The reference skill searches exactly the public terms selected by the author.
+			if skill.ID == "reference" && input.PublicQuery != "" {
+				query.Query = input.PublicQuery
+			}
 			semantic := input.PublicQuery != "" && strings.TrimSpace(query.Query) == input.PublicQuery
 			result, err := s.Search.Find(ctx, query.Query, semantic)
 			if err != nil {
 				return nil, err
+			}
+			if !semantic {
+				result.References = credibleKeywords(strings.ToLower(strings.TrimSpace(query.Query)), result.References, nil)
 			}
 			for _, ref := range result.References {
 				refs[ref.ID] = ref

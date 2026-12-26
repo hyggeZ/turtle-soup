@@ -22,7 +22,8 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet("retrieval", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	withEmbedding := flags.Bool("embedding", false, "添加真实向量服务对照")
-	set := flags.String("suite", "v2", "冻结题集：v2、development、holdout")
+	set := flags.String("suite", "v2", "冻结题集：v2、development、holdout、challenge")
+	evidence := flags.Bool("evidence", false, "要求语义强匹配或字面交叉证据")
 	similarities := flags.String("thresholds", "0", "逗号分隔的余弦阈值，0 保留原始融合")
 	freeze := flags.Bool("freeze-queries", false, "预取并复用查询向量，只计本地排序耗时")
 	check := flags.Bool("check", false, "按留出集基线验收真实向量检索，未达标时输出报告后返回失败")
@@ -33,6 +34,7 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		return errors.New("预取查询向量需要 -embedding")
 	}
 	if *check {
+		*evidence = true
 		if *set != "holdout" || !*withEmbedding || *freeze || strings.Contains(*similarities, ",") {
 			return errors.New("检索验收需要 -suite holdout -embedding 和单一实测阈值")
 		}
@@ -49,6 +51,8 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		tests = append(slices.Clone(referenceQueries), referenceDevelopmentNegatives...)
 	case "holdout":
 		corpus, tests = referenceHoldoutCorpus, referenceHoldoutQueries
+	case "challenge":
+		corpus, tests = challengeCorpus, challengeQueries
 	default:
 		return errors.New("未知的检索题集")
 	}
@@ -63,7 +67,10 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	if *check && digest != holdoutBaseline {
 		return errors.New("留出集内容或标签已变，请重新核验基线")
 	}
-	search := creator.Search{Catalog: corpus}
+	if *evidence && !*withEmbedding {
+		return errors.New("证据筛选需要 -embedding")
+	}
+	search := creator.Search{Catalog: corpus, RequireEvidence: *evidence}
 	policies := []float64{-1}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
@@ -115,14 +122,15 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		Returned  []int64  `json:"returnedIds"`
 	}
 	report := struct {
-		Suite       string             `json:"suite"`
-		Fingerprint string             `json:"suiteSha256"`
-		Documents   int                `json:"documents"`
-		Embedding   string             `json:"embeddingModel,omitempty"`
-		Timing      string             `json:"timingScope"`
-		Summary     []retrievalSummary `json:"summary"`
-		Items       []item             `json:"items"`
-	}{Suite: "public-reference-" + *set, Fingerprint: digest, Documents: len(corpus), Embedding: embeddingModel, Timing: timing}
+		Suite           string             `json:"suite"`
+		Fingerprint     string             `json:"suiteSha256"`
+		Documents       int                `json:"documents"`
+		Embedding       string             `json:"embeddingModel,omitempty"`
+		Timing          string             `json:"timingScope"`
+		RequireEvidence bool               `json:"requireEvidence"`
+		Summary         []retrievalSummary `json:"summary"`
+		Items           []item             `json:"items"`
+	}{Suite: "public-reference-" + *set, Fingerprint: digest, Documents: len(corpus), Embedding: embeddingModel, Timing: timing, RequireEvidence: *evidence}
 	for _, minimum := range policies {
 		semantic := minimum >= 0
 		total := retrievalSummary{Mode: "keyword", Queries: len(tests)}

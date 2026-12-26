@@ -24,6 +24,9 @@ func (h Handler) Register(router *gin.Engine) {
 	router.GET("/api/creator/capabilities", h.capabilities)
 	router.POST("/api/creator/runs", h.run)
 	router.GET("/api/admin/harness/runs", h.recent)
+	router.GET("/api/creator/feedback", h.feedbackHistory)
+	router.PUT("/api/creator/feedback/:run/:soup", h.feedback)
+	router.DELETE("/api/creator/feedback/:run/:soup", h.feedback)
 }
 
 func (h Handler) account(c *gin.Context) (account.User, bool) {
@@ -107,6 +110,14 @@ func (h Handler) run(c *gin.Context) {
 	if err != nil {
 		c.JSON(code, gin.H{"error": publicFailure(reason), "runId": id})
 		return
+	}
+	if input.Skill == "reference" && input.PublicQuery != "" && len(result.References) != 0 {
+		ids, receiptErr := h.Runs.RecordCitations(finish, id, input.PublicQuery, result.References)
+		if receiptErr == nil {
+			result.FeedbackIDs = ids
+		} else {
+			log.Printf("creator run %d: citation receipt unavailable", id)
+		}
 	}
 	c.JSON(http.StatusOK, gin.H{"runId": id, "result": result})
 }

@@ -34,7 +34,7 @@ func (s retrievalSummary) checkHoldout() error {
 	if s.LabeledQueries != 14 || s.NegativeQueries != 12 || s.Queries != 26 {
 		return errors.New("留出集规模已变，请重新核验基线")
 	}
-	if s.MeanRecall != 1 || s.HitAt1 != 14 || s.NegativeHits > 4 || s.Fallback != 0 {
+	if s.MeanRecall != 1 || s.HitAt1 != 14 || s.NegativeHits != 0 || s.Fallback != 0 {
 		return fmt.Errorf("检索未达到留出集基线，召回 %.3f，首位命中 %d/14，误返回 %d/12，回退 %d", s.MeanRecall, s.HitAt1, s.NegativeHits, s.Fallback)
 	}
 	return nil

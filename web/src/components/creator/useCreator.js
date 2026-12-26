@@ -3,7 +3,7 @@ import { request } from '../../api'
 
 export function useCreator(props, emit) {
   const states = reactive(Object.fromEntries(['review','compose','reference','hints'].map(key => [
-    key, { task: '', query: '', submitted: '', snapshot: '', result: null, runId: null, error: '' },
+    key, { task: '', query: '', submitted: '', searched: '', votes: {}, snapshot: '', result: null, runId: null, error: '' },
   ])))
   const view = ref('review')
   const current = computed(() => states[view.value])
@@ -50,6 +50,7 @@ export function useCreator(props, emit) {
     const task = state.task.trim() || defaults[skill]
     if (!task || (skill === 'reference' && !state.query.trim())) return
     const snapshot = JSON.stringify(props.draft)
+    const searched = state.query.trim()
     busy.value = true
     state.error = ''
     controller = new AbortController()
@@ -60,7 +61,7 @@ export function useCreator(props, emit) {
           publicQuery: skill === 'hints' ? '' : state.query.trim() }),
       })
       if (lifetime.signal.aborted) return
-      Object.assign(state, { result: response.result, runId: response.runId, snapshot, submitted: task })
+      Object.assign(state, { result: response.result, runId: response.runId, snapshot, submitted: task, searched, votes: {} })
       if (skill === 'review') state.task = ''
     } catch (err) {
       state.error = err.name === 'AbortError' ? '已取消任务' : err.message

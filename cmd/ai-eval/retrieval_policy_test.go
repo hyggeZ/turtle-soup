@@ -12,7 +12,7 @@ import (
 )
 
 func TestRetrievalHoldoutGate(t *testing.T) {
-	ok := retrievalSummary{Queries: 26, LabeledQueries: 14, NegativeQueries: 12, MeanRecall: 1, HitAt1: 14, NegativeHits: 4}
+	ok := retrievalSummary{Queries: 26, LabeledQueries: 14, NegativeQueries: 12, MeanRecall: 1, HitAt1: 14, NegativeHits: 0}
 	if err := ok.checkHoldout(); err != nil {
 		t.Fatal(err)
 	}

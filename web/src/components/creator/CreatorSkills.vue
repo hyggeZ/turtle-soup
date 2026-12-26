@@ -1,16 +1,15 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import Icon from './AgentIcon.vue'
-import AgentDialog from './AgentDialog.vue'
+import ReferenceResults from './ReferenceResults.vue'
 
 const props = defineProps({ skill: String, state: Object, draft: Object, busy: Boolean, canApply: Boolean })
 defineEmits(['run', 'compare', 'back'])
 const result = computed(() => props.state.result)
 const proposal = computed(() => result.value?.proposal)
-const reference = ref(null)
 const selected = ref(0)
 const hintLabels = ['方向', '追问', '线索']
-watch(result, () => { selected.value = 0; reference.value = null })
+watch(result, () => { selected.value = 0 })
 </script>
 
 <template>
@@ -56,24 +55,7 @@ watch(result, () => { selected.value = 0; reference.value = null })
     </section>
   </div>
   <div v-else-if="skill === 'reference'" class="grid">
-    <section class="paper padded results">
-      <div class="over">PUBLIC ARCHIVE</div>
-      <h2>在题库里找灵感</h2>
-      <div class="searchbox">
-        <Icon name="search" :size="21" />
-        <input v-model="state.query" aria-label="公开参考检索词" placeholder="车站、约定的信号、重复动作" maxlength="160" :disabled="busy"
-          @keydown.enter.prevent="!$event.isComposing && $emit('run')" />
-        <button type="button" class="solid" :disabled="busy || !state.query.trim()" @click="$emit('run')">{{ busy ? '检索中…' : '检索' }}</button>
-      </div>
-      <small class="note"><Icon name="lock" :size="16" />检索只用上方关键词，不附带草稿。</small>
-      <div class="row"><b>引用的公开题面</b><small v-if="result">共 {{ result.references.length }} 条</small></div>
-      <p v-if="!result?.references.length" class="empty">{{ busy ? '正在检索公开题面…' : result ? '没有可引用的题面，换个关键词试试。' : '输入可公开的关键词，查找相关题面。' }}</p>
-      <button v-for="(item,n) in result?.references" :key="item.id" type="button" class="result"
-        :class="{chosen:selected===n}" @click="selected=n; reference=item">
-        <div class="thumb" :class="'t'+n%3"></div>
-        <div><h3>{{ item.title }} <small>#{{ item.id }}</small></h3><p>{{ item.surface }}</p></div><Icon name="next" />
-      </button>
-    </section>
+    <ReferenceResults :state="state" :busy="busy" @run="$emit('run')" />
     <aside class="paper reading">
       <div class="photo"></div>
       <div class="padded">
@@ -88,10 +70,6 @@ watch(result, () => { selected.value = 0; reference.value = null })
         <button type="button" class="secondary" @click="$emit('back')"><Icon name="left" />回到草稿</button>
       </div>
     </aside>
-    <AgentDialog v-if="reference" :title="reference.title" :caption="'PUBLIC ARCHIVE / #' + reference.id" @close="reference=null">
-      <p>{{ reference.surface }}</p>
-      <footer><button type="button" class="secondary" @click="reference=null">返回列表</button></footer>
-    </AgentDialog>
   </div>
   <div v-else class="grid hints">
     <section class="paper padded">
