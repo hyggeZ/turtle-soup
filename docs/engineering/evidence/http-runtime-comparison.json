@@ -1,0 +1,674 @@
+{
+  "revision": "2c9896a",
+  "environment": "Windows amd64, PostgreSQL 16 (local Docker), 16 connections, loopback HTTP, simulated model, OTLP off",
+  "runs": [
+    {
+      "mode": "single",
+      "metrics": {
+        "expectedCalls": 168,
+        "modelCalls": 168,
+        "persistCalls": 168
+      },
+      "samples": [
+        {
+          "scenario": "public_feed",
+          "round": 1,
+          "workers": 1,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 5,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 312.705,
+          "successfulRps": 383.75,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.49,
+            "p95Ms": 3.583,
+            "p99Ms": 5.208,
+            "maxMs": 7.1
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.573,
+            "p95Ms": 2.397,
+            "p99Ms": 3.101,
+            "maxMs": 5.949
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 2,
+          "workers": 1,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 5,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 291.527,
+          "successfulRps": 411.63,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.303,
+            "p95Ms": 3.236,
+            "p99Ms": 3.625,
+            "maxMs": 4.939
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.555,
+            "p95Ms": 2.143,
+            "p99Ms": 2.536,
+            "maxMs": 2.647
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 3,
+          "workers": 1,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 5,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 294.815,
+          "successfulRps": 407.03,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.248,
+            "p95Ms": 3.431,
+            "p99Ms": 5.387,
+            "maxMs": 7.004
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.556,
+            "p95Ms": 2.144,
+            "p99Ms": 2.694,
+            "maxMs": 5.082
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 1,
+          "workers": 4,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 20,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 171.309,
+          "successfulRps": 700.49,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 3.656,
+            "p95Ms": 11.711,
+            "p99Ms": 32.64,
+            "maxMs": 40.243
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 2.043,
+            "p95Ms": 8.358,
+            "p99Ms": 31.008,
+            "maxMs": 38.609
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 2,
+          "workers": 4,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 20,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 94.701,
+          "successfulRps": 1267.15,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.6,
+            "p95Ms": 5.484,
+            "p99Ms": 6.303,
+            "maxMs": 6.925
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.583,
+            "p95Ms": 2.935,
+            "p99Ms": 3.579,
+            "maxMs": 4.45
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 3,
+          "workers": 4,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 20,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 80.423,
+          "successfulRps": 1492.11,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.356,
+            "p95Ms": 4.206,
+            "p99Ms": 5.471,
+            "maxMs": 5.495
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.24,
+            "p95Ms": 2.422,
+            "p99Ms": 2.998,
+            "maxMs": 3.296
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 1,
+          "workers": 16,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 80,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 84.856,
+          "successfulRps": 1414.16,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 9.652,
+            "p95Ms": 18.031,
+            "p99Ms": 21.757,
+            "maxMs": 22.867
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.605,
+            "p95Ms": 7.917,
+            "p99Ms": 9.96,
+            "maxMs": 11.441
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 2,
+          "workers": 16,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 80,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 81.632,
+          "successfulRps": 1470.01,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 10.332,
+            "p95Ms": 13.186,
+            "p99Ms": 13.521,
+            "maxMs": 13.613
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.607,
+            "p95Ms": 2.612,
+            "p99Ms": 3.979,
+            "maxMs": 4.604
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 3,
+          "workers": 16,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 80,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 85.78,
+          "successfulRps": 1398.93,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 10.81,
+            "p95Ms": 16.146,
+            "p99Ms": 16.69,
+            "maxMs": 16.707
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.588,
+            "p95Ms": 2.767,
+            "p99Ms": 3.433,
+            "maxMs": 4.028
+          }
+        },
+        {
+          "scenario": "ai_question",
+          "round": 1,
+          "workers": 4,
+          "requests": 48,
+          "successes": 48,
+          "failures": 0,
+          "warmupRequests": 8,
+          "warmupFailures": 0,
+          "tracesMatched": 48,
+          "elapsedMs": 318.834,
+          "successfulRps": 150.55,
+          "clientTotal": {
+            "count": 48,
+            "p50Ms": 24.173,
+            "p95Ms": 39.962,
+            "p99Ms": 47.835,
+            "maxMs": 47.835
+          },
+          "serverRequest": {
+            "count": 48,
+            "p50Ms": 22.444,
+            "p95Ms": 38.263,
+            "p99Ms": 46.325,
+            "maxMs": 46.325
+          }
+        },
+        {
+          "scenario": "ai_question",
+          "round": 2,
+          "workers": 4,
+          "requests": 48,
+          "successes": 48,
+          "failures": 0,
+          "warmupRequests": 8,
+          "warmupFailures": 0,
+          "tracesMatched": 48,
+          "elapsedMs": 277.07,
+          "successfulRps": 173.24,
+          "clientTotal": {
+            "count": 48,
+            "p50Ms": 20.261,
+            "p95Ms": 33.63,
+            "p99Ms": 37.974,
+            "maxMs": 37.974
+          },
+          "serverRequest": {
+            "count": 48,
+            "p50Ms": 18.804,
+            "p95Ms": 31.259,
+            "p99Ms": 35.814,
+            "maxMs": 35.814
+          }
+        },
+        {
+          "scenario": "ai_question",
+          "round": 3,
+          "workers": 4,
+          "requests": 48,
+          "successes": 48,
+          "failures": 0,
+          "warmupRequests": 8,
+          "warmupFailures": 0,
+          "tracesMatched": 48,
+          "elapsedMs": 339.919,
+          "successfulRps": 141.21,
+          "clientTotal": {
+            "count": 48,
+            "p50Ms": 25.296,
+            "p95Ms": 38.658,
+            "p99Ms": 49.721,
+            "maxMs": 49.721
+          },
+          "serverRequest": {
+            "count": 48,
+            "p50Ms": 23.764,
+            "p95Ms": 36.956,
+            "p99Ms": 47.863,
+            "maxMs": 47.863
+          }
+        }
+      ]
+    },
+    {
+      "mode": "split",
+      "metrics": {
+        "expectedCalls": 168,
+        "modelCalls": 168,
+        "persistCalls": 168
+      },
+      "samples": [
+        {
+          "scenario": "public_feed",
+          "round": 1,
+          "workers": 1,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 5,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 339.138,
+          "successfulRps": 353.84,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.563,
+            "p95Ms": 3.98,
+            "p99Ms": 5.459,
+            "maxMs": 16.737
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.581,
+            "p95Ms": 2.531,
+            "p99Ms": 3.217,
+            "maxMs": 15.862
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 2,
+          "workers": 1,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 5,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 295.252,
+          "successfulRps": 406.43,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.332,
+            "p95Ms": 3.638,
+            "p99Ms": 6.42,
+            "maxMs": 8.186
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.236,
+            "p95Ms": 2.13,
+            "p99Ms": 4.171,
+            "maxMs": 6.812
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 3,
+          "workers": 1,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 5,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 284.606,
+          "successfulRps": 421.64,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.114,
+            "p95Ms": 3.488,
+            "p99Ms": 6.158,
+            "maxMs": 8.903
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.188,
+            "p95Ms": 2.203,
+            "p99Ms": 3.31,
+            "maxMs": 6.319
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 1,
+          "workers": 4,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 20,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 84.325,
+          "successfulRps": 1423.07,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.368,
+            "p95Ms": 4.713,
+            "p99Ms": 6.415,
+            "maxMs": 7.264
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.291,
+            "p95Ms": 2.813,
+            "p99Ms": 3.946,
+            "maxMs": 5.029
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 2,
+          "workers": 4,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 20,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 95.54,
+          "successfulRps": 1256.02,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.488,
+            "p95Ms": 4.094,
+            "p99Ms": 17.98,
+            "maxMs": 19.553
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.21,
+            "p95Ms": 2.405,
+            "p99Ms": 15.999,
+            "maxMs": 17.567
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 3,
+          "workers": 4,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 20,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 77.455,
+          "successfulRps": 1549.28,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 2.335,
+            "p95Ms": 4.073,
+            "p99Ms": 4.278,
+            "maxMs": 4.281
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.164,
+            "p95Ms": 1.96,
+            "p99Ms": 2.908,
+            "maxMs": 3.235
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 1,
+          "workers": 16,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 80,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 74.099,
+          "successfulRps": 1619.45,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 9.133,
+            "p95Ms": 11.82,
+            "p99Ms": 16.71,
+            "maxMs": 17.094
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.07,
+            "p95Ms": 1.88,
+            "p99Ms": 2.311,
+            "maxMs": 2.844
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 2,
+          "workers": 16,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 80,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 65.767,
+          "successfulRps": 1824.62,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 7.828,
+            "p95Ms": 11.36,
+            "p99Ms": 11.686,
+            "maxMs": 11.729
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.175,
+            "p95Ms": 2.049,
+            "p99Ms": 2.485,
+            "maxMs": 3.499
+          }
+        },
+        {
+          "scenario": "public_feed",
+          "round": 3,
+          "workers": 16,
+          "requests": 120,
+          "successes": 120,
+          "failures": 0,
+          "warmupRequests": 80,
+          "warmupFailures": 0,
+          "tracesMatched": 120,
+          "elapsedMs": 59.855,
+          "successfulRps": 2004.85,
+          "clientTotal": {
+            "count": 120,
+            "p50Ms": 7.659,
+            "p95Ms": 10.295,
+            "p99Ms": 11.046,
+            "maxMs": 11.135
+          },
+          "serverRequest": {
+            "count": 120,
+            "p50Ms": 1.193,
+            "p95Ms": 2.878,
+            "p99Ms": 4.288,
+            "maxMs": 5.09
+          }
+        },
+        {
+          "scenario": "ai_question",
+          "round": 1,
+          "workers": 4,
+          "requests": 48,
+          "successes": 48,
+          "failures": 0,
+          "warmupRequests": 8,
+          "warmupFailures": 0,
+          "tracesMatched": 48,
+          "elapsedMs": 305.088,
+          "successfulRps": 157.33,
+          "clientTotal": {
+            "count": 48,
+            "p50Ms": 23.157,
+            "p95Ms": 33.829,
+            "p99Ms": 38.361,
+            "maxMs": 38.361
+          },
+          "serverRequest": {
+            "count": 48,
+            "p50Ms": 21.516,
+            "p95Ms": 32.509,
+            "p99Ms": 37.046,
+            "maxMs": 37.046
+          }
+        },
+        {
+          "scenario": "ai_question",
+          "round": 2,
+          "workers": 4,
+          "requests": 48,
+          "successes": 48,
+          "failures": 0,
+          "warmupRequests": 8,
+          "warmupFailures": 0,
+          "tracesMatched": 48,
+          "elapsedMs": 448.178,
+          "successfulRps": 107.1,
+          "clientTotal": {
+            "count": 48,
+            "p50Ms": 35.967,
+            "p95Ms": 43.982,
+            "p99Ms": 47.417,
+            "maxMs": 47.417
+          },
+          "serverRequest": {
+            "count": 48,
+            "p50Ms": 33.95,
+            "p95Ms": 41.748,
+            "p99Ms": 44.21,
+            "maxMs": 44.21
+          }
+        },
+        {
+          "scenario": "ai_question",
+          "round": 3,
+          "workers": 4,
+          "requests": 48,
+          "successes": 48,
+          "failures": 0,
+          "warmupRequests": 8,
+          "warmupFailures": 0,
+          "tracesMatched": 48,
+          "elapsedMs": 412.399,
+          "successfulRps": 116.39,
+          "clientTotal": {
+            "count": 48,
+            "p50Ms": 31.835,
+            "p95Ms": 44.244,
+            "p99Ms": 53.739,
+            "maxMs": 53.739
+          },
+          "serverRequest": {
+            "count": 48,
+            "p50Ms": 30.024,
+            "p95Ms": 41.727,
+            "p99Ms": 51.687,
+            "maxMs": 51.687
+          }
+        }
+      ]
+    }
+  ]
+}
