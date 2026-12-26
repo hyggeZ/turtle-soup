@@ -24,8 +24,23 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	withEmbedding := flags.Bool("embedding", false, "添加真实向量服务对照")
 	set := flags.String("suite", "v2", "冻结题集：v2、development、holdout")
 	similarities := flags.String("thresholds", "0", "逗号分隔的余弦阈值，0 保留原始融合")
+	freeze := flags.Bool("freeze-queries", false, "预取并复用查询向量，只计本地排序耗时")
+	check := flags.Bool("check", false, "按留出集基线验收真实向量检索，未达标时输出报告后返回失败")
 	if flags.Parse(args) != nil || flags.NArg() != 0 {
 		return errors.New("检索评测参数无效")
+	}
+	if *freeze && !*withEmbedding {
+		return errors.New("预取查询向量需要 -embedding")
+	}
+	if *check {
+		if *set != "holdout" || !*withEmbedding || *freeze || strings.Contains(*similarities, ",") {
+			return errors.New("检索验收需要 -suite holdout -embedding 和单一实测阈值")
+		}
+		explicit := false
+		flags.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "thresholds" })
+		if !explicit {
+			*similarities = strconv.FormatFloat(creator.DefaultV4Similarity, 'f', -1, 64)
+		}
 	}
 	corpus, tests := referenceCorpus, referenceQueries
 	switch *set {
@@ -37,11 +52,23 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	default:
 		return errors.New("未知的检索题集")
 	}
+	rawCorpus, _ := json.Marshal(corpus)
+	fingerprint := sha256.New()
+	_, _ = fingerprint.Write(rawCorpus)
+	for _, item := range tests {
+		line, _ := json.Marshal([]any{item.id, item.query, item.expected})
+		_, _ = fingerprint.Write(line)
+	}
+	digest := fmt.Sprintf("%x", fingerprint.Sum(nil))
+	if *check && digest != holdoutBaseline {
+		return errors.New("留出集内容或标签已变，请重新核验基线")
+	}
 	search := creator.Search{Catalog: corpus}
 	policies := []float64{-1}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
 	embeddingModel := ""
+	timing := "local_keyword"
 	if *withEmbedding {
 		for _, raw := range strings.Split(*similarities, ",") {
 			minimum, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
@@ -60,20 +87,23 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		}
 		search.Embedding = embedding
 		embeddingModel = model
-		index := evalVectorIndex{corpus: corpus}
-		for i := 0; i < len(corpus); i += 8 {
-			batch := corpus[i:min(i+8, len(corpus))]
-			inputs := make([]string, len(batch))
-			for j, item := range batch {
-				inputs[j] = item.Title + "\n" + item.Surface
-			}
-			vectors, err := embedding.Embed(ctx, inputs)
-			if err != nil {
-				return errors.New("无法预先向量化原创题库")
-			}
-			index.vectors = append(index.vectors, vectors...)
+		timing = "live_query_embedding"
+		documents := make([]string, len(corpus))
+		for i, item := range corpus {
+			documents[i] = item.Title + "\n" + item.Surface
 		}
-		search.Index = index
+		vectors, err := embedBatches(ctx, embedding, documents, 0)
+		if err != nil {
+			return fmt.Errorf("预取题库向量失败: %w", err)
+		}
+		search.Index = evalVectorIndex{corpus: corpus, vectors: vectors}
+		if *freeze {
+			timing = "local_frozen_queries"
+			search.Embedding, err = freezeQueries(ctx, embedding, tests, len(vectors[0]))
+			if err != nil {
+				return fmt.Errorf("预取查询向量失败: %w", err)
+			}
+		}
 	}
 	type item struct {
 		ID        string   `json:"id"`
@@ -84,38 +114,18 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		ElapsedUS int64    `json:"elapsedUs"`
 		Returned  []int64  `json:"returnedIds"`
 	}
-	type summary struct {
-		Mode            string  `json:"mode"`
-		Queries         int     `json:"queries"`
-		LabeledQueries  int     `json:"positiveQueries"`
-		NegativeQueries int     `json:"negativeQueries"`
-		MeanRecall      float64 `json:"meanRecallAt5"`
-		MRR             float64 `json:"mrrAt5"`
-		HitAt1          int     `json:"firstRelevant"`
-		Returned        int     `json:"returned"`
-		Relevant        int     `json:"relevant"`
-		NegativeHits    int     `json:"negativeQueriesWithResults"`
-		Fallback        int     `json:"fallbackQueries"`
-		P95US           int64   `json:"p95Us"`
-	}
-	rawCorpus, _ := json.Marshal(corpus)
-	fingerprint := sha256.New()
-	_, _ = fingerprint.Write(rawCorpus)
-	for _, item := range tests {
-		line, _ := json.Marshal([]any{item.id, item.query, item.expected})
-		_, _ = fingerprint.Write(line)
-	}
 	report := struct {
-		Suite       string    `json:"suite"`
-		Fingerprint string    `json:"suiteSha256"`
-		Documents   int       `json:"documents"`
-		Embedding   string    `json:"embeddingModel,omitempty"`
-		Summary     []summary `json:"summary"`
-		Items       []item    `json:"items"`
-	}{Suite: "public-reference-" + *set, Fingerprint: fmt.Sprintf("%x", fingerprint.Sum(nil)), Documents: len(corpus), Embedding: embeddingModel}
+		Suite       string             `json:"suite"`
+		Fingerprint string             `json:"suiteSha256"`
+		Documents   int                `json:"documents"`
+		Embedding   string             `json:"embeddingModel,omitempty"`
+		Timing      string             `json:"timingScope"`
+		Summary     []retrievalSummary `json:"summary"`
+		Items       []item             `json:"items"`
+	}{Suite: "public-reference-" + *set, Fingerprint: digest, Documents: len(corpus), Embedding: embeddingModel, Timing: timing}
 	for _, minimum := range policies {
 		semantic := minimum >= 0
-		total := summary{Mode: "keyword", Queries: len(tests)}
+		total := retrievalSummary{Mode: "keyword", Queries: len(tests)}
 		if semantic {
 			total.Mode = "hybrid_index"
 			search.MinSimilarity = minimum
@@ -174,7 +184,13 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	}
 	encoder := json.NewEncoder(stdout)
 	encoder.SetIndent("", "  ")
-	return encoder.Encode(report)
+	if err := encoder.Encode(report); err != nil {
+		return err
+	}
+	if *check {
+		return report.Summary[len(report.Summary)-1].checkHoldout()
+	}
+	return nil
 }
 
 // Uses the same cosine and fusion semantics as production, without needing a database.
