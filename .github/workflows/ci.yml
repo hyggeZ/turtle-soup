@@ -66,6 +66,8 @@ jobs:
         run: |
           export SNAPSHOT_CONTRACT_OUTPUT="$RUNNER_TEMP/snapshot-contract-results.json"
           go test -mod=readonly -count=1 -p=1 ./...
+      - name: 验证微调数据与离线回放逻辑
+        run: python3 -B -m unittest discover -s training/reference
       - name: Go 静态检查
         run: go vet -mod=readonly ./...
       - name: 验证 AI 评测命令和边界回归

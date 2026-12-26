@@ -47,6 +47,10 @@ func run(args []string, stdout io.Writer) error {
 			return runCreatorE2E(args[1:], stdout)
 		case "creator-mcp-fixture":
 			return creator.ServeMCP(context.Background(), os.Stdin, stdout, creator.Search{Catalog: referenceCorpus})
+		case "learning-check":
+			return runLearningCheck(args[1:], stdout)
+		case "learning-data":
+			return runLearningData(args[1:], stdout)
 		case "retrieval":
 			return runRetrieval(args[1:], stdout)
 		case "playtest":

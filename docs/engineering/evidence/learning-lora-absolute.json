@@ -1,0 +1,409 @@
+{
+  "model": "uer/chinese_roberta_L-2_H-128",
+  "revision": "151f4204cbb5784c4126a89a94ef0bb044273ac0",
+  "dataSha256": "4f1cd94f85489ea30befe51e48e06f3563be0d6fe19e8287433d69cc81f8717d",
+  "torch": "2.7.1+cpu",
+  "epochs": 16,
+  "seed": 1729,
+  "device": "cpu",
+  "pairs": {
+    "train": 612,
+    "validation": 364,
+    "test": 360
+  },
+  "head": {
+    "epoch": 14,
+    "threshold": 0.3623766303062439,
+    "validation": {
+      "tp": 14,
+      "fp": 278,
+      "fn": 0,
+      "tn": 72,
+      "precision": 0.04794520547945205,
+      "recall": 1.0,
+      "averagePrecision": 0.8483673714619229
+    },
+    "trainable": 4,
+    "trainLoss": 0.93144291639328,
+    "reloadMaxError": 0.0,
+    "test": {
+      "tp": 24,
+      "fp": 244,
+      "fn": 0,
+      "tn": 92,
+      "precision": 0.08955223880597014,
+      "recall": 1.0,
+      "averagePrecision": 0.9765722585330429
+    },
+    "replay": {
+      "before": 23,
+      "kept": 23,
+      "errorsBefore": 3,
+      "errorsAfter": 3,
+      "secondaryPositive": 4,
+      "lost": [],
+      "eligibleForShadow": false
+    },
+    "testCandidates": [
+      {
+        "query": "spinning",
+        "doc": 201,
+        "rank": 1,
+        "expected": true,
+        "score": 0.47585323452949524
+      },
+      {
+        "query": "cold",
+        "doc": 202,
+        "rank": 1,
+        "expected": true,
+        "score": 0.44164374470710754
+      },
+      {
+        "query": "post",
+        "doc": 203,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5251641273498535
+      },
+      {
+        "query": "menu",
+        "doc": 204,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5097603797912598
+      },
+      {
+        "query": "footprints",
+        "doc": 205,
+        "rank": 1,
+        "expected": true,
+        "score": 0.47212257981300354
+      },
+      {
+        "query": "balloon",
+        "doc": 206,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5197138786315918
+      },
+      {
+        "query": "silence",
+        "doc": 207,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5419244170188904
+      },
+      {
+        "query": "umbrella",
+        "doc": 208,
+        "rank": 1,
+        "expected": true,
+        "score": 0.45145294070243835
+      },
+      {
+        "query": "candle",
+        "doc": 209,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5239406824111938
+      },
+      {
+        "query": "library",
+        "doc": 208,
+        "rank": 2,
+        "expected": false,
+        "score": 0.4259094297885895
+      },
+      {
+        "query": "library",
+        "doc": 210,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5532763600349426
+      },
+      {
+        "query": "puzzle",
+        "doc": 211,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5106452703475952
+      },
+      {
+        "query": "whistle",
+        "doc": 207,
+        "rank": 2,
+        "expected": false,
+        "score": 0.4105878472328186
+      },
+      {
+        "query": "whistle",
+        "doc": 212,
+        "rank": 1,
+        "expected": true,
+        "score": 0.46351057291030884
+      },
+      {
+        "query": "recurring-signal",
+        "doc": 201,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5149737596511841
+      },
+      {
+        "query": "recurring-signal",
+        "doc": 206,
+        "rank": 2,
+        "expected": true,
+        "score": 0.4987035095691681
+      },
+      {
+        "query": "silent-event",
+        "doc": 207,
+        "rank": 2,
+        "expected": true,
+        "score": 0.5271631479263306
+      },
+      {
+        "query": "silent-event",
+        "doc": 212,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5187245607376099
+      },
+      {
+        "query": "missing-writing",
+        "doc": 202,
+        "rank": 1,
+        "expected": true,
+        "score": 0.4704899489879608
+      },
+      {
+        "query": "missing-writing",
+        "doc": 204,
+        "rank": 2,
+        "expected": true,
+        "score": 0.45532047748565674
+      },
+      {
+        "query": "objects-recovered",
+        "doc": 202,
+        "rank": 3,
+        "expected": false,
+        "score": 0.4163708984851837
+      },
+      {
+        "query": "objects-recovered",
+        "doc": 208,
+        "rank": 1,
+        "expected": true,
+        "score": 0.514541745185852
+      },
+      {
+        "query": "objects-recovered",
+        "doc": 211,
+        "rank": 2,
+        "expected": true,
+        "score": 0.49654126167297363
+      }
+    ]
+  },
+  "lora": {
+    "epoch": 16,
+    "threshold": 0.43456941843032837,
+    "validation": {
+      "tp": 14,
+      "fp": 125,
+      "fn": 0,
+      "tn": 225,
+      "precision": 0.10071942446043165,
+      "recall": 1.0,
+      "averagePrecision": 0.8646526125668862
+    },
+    "trainable": 4100,
+    "trainLoss": 0.8394613265991211,
+    "reloadMaxError": 0.0,
+    "test": {
+      "tp": 24,
+      "fp": 111,
+      "fn": 0,
+      "tn": 225,
+      "precision": 0.17777777777777778,
+      "recall": 1.0,
+      "averagePrecision": 0.992816091954023
+    },
+    "replay": {
+      "before": 23,
+      "kept": 23,
+      "errorsBefore": 3,
+      "errorsAfter": 3,
+      "secondaryPositive": 4,
+      "lost": [],
+      "eligibleForShadow": false
+    },
+    "testCandidates": [
+      {
+        "query": "spinning",
+        "doc": 201,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5787167549133301
+      },
+      {
+        "query": "cold",
+        "doc": 202,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5084267854690552
+      },
+      {
+        "query": "post",
+        "doc": 203,
+        "rank": 1,
+        "expected": true,
+        "score": 0.605853796005249
+      },
+      {
+        "query": "menu",
+        "doc": 204,
+        "rank": 1,
+        "expected": true,
+        "score": 0.6266654133796692
+      },
+      {
+        "query": "footprints",
+        "doc": 205,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5778829455375671
+      },
+      {
+        "query": "balloon",
+        "doc": 206,
+        "rank": 1,
+        "expected": true,
+        "score": 0.636668860912323
+      },
+      {
+        "query": "silence",
+        "doc": 207,
+        "rank": 1,
+        "expected": true,
+        "score": 0.6441717147827148
+      },
+      {
+        "query": "umbrella",
+        "doc": 208,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5409237742424011
+      },
+      {
+        "query": "candle",
+        "doc": 209,
+        "rank": 1,
+        "expected": true,
+        "score": 0.6294469237327576
+      },
+      {
+        "query": "library",
+        "doc": 208,
+        "rank": 2,
+        "expected": false,
+        "score": 0.45318594574928284
+      },
+      {
+        "query": "library",
+        "doc": 210,
+        "rank": 1,
+        "expected": true,
+        "score": 0.6380736827850342
+      },
+      {
+        "query": "puzzle",
+        "doc": 211,
+        "rank": 1,
+        "expected": true,
+        "score": 0.6111727952957153
+      },
+      {
+        "query": "whistle",
+        "doc": 207,
+        "rank": 2,
+        "expected": false,
+        "score": 0.454041987657547
+      },
+      {
+        "query": "whistle",
+        "doc": 212,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5658119320869446
+      },
+      {
+        "query": "recurring-signal",
+        "doc": 201,
+        "rank": 1,
+        "expected": true,
+        "score": 0.6246092319488525
+      },
+      {
+        "query": "recurring-signal",
+        "doc": 206,
+        "rank": 2,
+        "expected": true,
+        "score": 0.5987841486930847
+      },
+      {
+        "query": "silent-event",
+        "doc": 207,
+        "rank": 2,
+        "expected": true,
+        "score": 0.6333637833595276
+      },
+      {
+        "query": "silent-event",
+        "doc": 212,
+        "rank": 1,
+        "expected": true,
+        "score": 0.6240359544754028
+      },
+      {
+        "query": "missing-writing",
+        "doc": 202,
+        "rank": 1,
+        "expected": true,
+        "score": 0.5553029775619507
+      },
+      {
+        "query": "missing-writing",
+        "doc": 204,
+        "rank": 2,
+        "expected": true,
+        "score": 0.561736524105072
+      },
+      {
+        "query": "objects-recovered",
+        "doc": 202,
+        "rank": 3,
+        "expected": false,
+        "score": 0.4837988018989563
+      },
+      {
+        "query": "objects-recovered",
+        "doc": 208,
+        "rank": 1,
+        "expected": true,
+        "score": 0.6256759762763977
+      },
+      {
+        "query": "objects-recovered",
+        "doc": 211,
+        "rank": 2,
+        "expected": true,
+        "score": 0.6057587265968323
+      }
+    ]
+  },
+  "seconds": 1.857
+}

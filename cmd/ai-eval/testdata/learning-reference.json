@@ -1,0 +1,1034 @@
+{
+  "schema": "synthetic-reference-v1",
+  "embedding": "text-embedding-v4",
+  "sets": [
+    {
+      "name": "train",
+      "documents": [
+        {
+          "id": 1,
+          "title": "钟表店",
+          "surface": "钟表每到正午都停止走动。店员却从不修理。"
+        },
+        {
+          "id": 2,
+          "title": "错过的列车",
+          "surface": "女孩来到空荡荡的车站，却转身离开。"
+        },
+        {
+          "id": 3,
+          "title": "被锁的门",
+          "surface": "门从里面锁着，窗户也没有打开。"
+        },
+        {
+          "id": 4,
+          "title": "考试结束",
+          "surface": "教室的计时器突然停止工作，考生继续写卷。"
+        },
+        {
+          "id": 5,
+          "title": "相框上的人",
+          "surface": "他认出了照片里的人，却把名字说错。"
+        },
+        {
+          "id": 6,
+          "title": "最后一分钟",
+          "surface": "停电后，抽签机重启，屏幕倒计时归零。"
+        },
+        {
+          "id": 7,
+          "title": "两把伞",
+          "surface": "大雨里，保安收起陌生人留下的伞。失主却只问那把干伞去了哪里。"
+        },
+        {
+          "id": 8,
+          "title": "无声的音乐会",
+          "surface": "演奏开始时琴弦没有响，观众却在同一小节鼓掌。"
+        },
+        {
+          "id": 9,
+          "title": "错送的蛋糕",
+          "surface": "外卖员把生日蛋糕送错了房号，订蛋糕的人却给了五星好评。"
+        },
+        {
+          "id": 10,
+          "title": "被调换的姓名牌",
+          "surface": "会议一开始她就发现胸前写的是同事的名字，但她并没有上错台。"
+        },
+        {
+          "id": 11,
+          "title": "没有收信人的信",
+          "surface": "邮差把一封信投进了没有姓名的信箱。门后立刻传来感谢声。"
+        },
+        {
+          "id": 12,
+          "title": "潮水退去后",
+          "surface": "海滩上的足迹消失了，搜寻者却因此知道应该去哪里。"
+        },
+        {
+          "id": 13,
+          "title": "会动的影子",
+          "surface": "屋里只有一盏灯，墙边的影子却朝两个方向同时移动。"
+        },
+        {
+          "id": 14,
+          "title": "假钥匙",
+          "surface": "旅客打开行李箱时，发现里面的钥匙不能开任何一把锁。"
+        },
+        {
+          "id": 15,
+          "title": "空电梯",
+          "surface": "电梯没有载人却在每一层停下。最后一个住户主动按了报警键。"
+        },
+        {
+          "id": 16,
+          "title": "倒放的录像",
+          "surface": "屏幕拍下玻璃碎裂的画面。店员倒放录像，才发现打碎的并不是原来那扇窗。"
+        },
+        {
+          "id": 17,
+          "title": "门外的花束",
+          "surface": "花束每周摆在空屋门口，房主回来却说它从未送错。"
+        },
+        {
+          "id": 18,
+          "title": "图书馆的空位",
+          "surface": "只剩一个座位，读者却从来不坐。馆员在闭馆前收走了椅子。"
+        }
+      ],
+      "queries": [
+        {
+          "id": "clock",
+          "text": "钟表 正午",
+          "expected": [
+            1
+          ],
+          "retrieved": [
+            1
+          ]
+        },
+        {
+          "id": "stopped-timer",
+          "text": "计时装置突然停下",
+          "expected": [
+            1,
+            4
+          ],
+          "retrieved": [
+            4,
+            6,
+            1
+          ]
+        },
+        {
+          "id": "station",
+          "text": "空车站 列车",
+          "expected": [
+            2
+          ],
+          "retrieved": [
+            2
+          ]
+        },
+        {
+          "id": "locked-room",
+          "text": "无法从外面进入的房间",
+          "expected": [
+            3
+          ],
+          "retrieved": [
+            3
+          ]
+        },
+        {
+          "id": "identification",
+          "text": "认错照片里的身份",
+          "expected": [
+            5
+          ],
+          "retrieved": [
+            5,
+            10
+          ]
+        },
+        {
+          "id": "power-reset",
+          "text": "断电让读秒重新开始",
+          "expected": [
+            6
+          ],
+          "retrieved": [
+            6,
+            4
+          ]
+        },
+        {
+          "id": "low-rain",
+          "text": "雨天有人捡到别人的雨具",
+          "expected": [
+            7
+          ],
+          "retrieved": [
+            7
+          ]
+        },
+        {
+          "id": "soundless",
+          "text": "没声音却知道应该拍手",
+          "expected": [
+            8
+          ],
+          "retrieved": [
+            8
+          ]
+        },
+        {
+          "id": "delivery-address",
+          "text": "送错门牌号的生日甜点",
+          "expected": [
+            9
+          ],
+          "retrieved": [
+            9,
+            17,
+            10
+          ]
+        },
+        {
+          "id": "badge",
+          "text": "名牌显示成了另一位员工",
+          "expected": [
+            10
+          ],
+          "retrieved": [
+            10
+          ]
+        },
+        {
+          "id": "letters",
+          "text": "没有署名的邮筒收到邮件",
+          "expected": [
+            11
+          ],
+          "retrieved": [
+            11
+          ]
+        },
+        {
+          "id": "tracks",
+          "text": "海浪抹去走路痕迹",
+          "expected": [
+            12
+          ],
+          "retrieved": [
+            12
+          ]
+        },
+        {
+          "id": "light",
+          "text": "单光源产生两个反向移动的投影",
+          "expected": [
+            13
+          ],
+          "retrieved": [
+            13
+          ]
+        },
+        {
+          "id": "decoy-key",
+          "text": "一把根本不能解锁的钥匙",
+          "expected": [
+            14
+          ],
+          "retrieved": [
+            14,
+            3
+          ]
+        },
+        {
+          "id": "lift",
+          "text": "轿厢是空的仍然层层停靠",
+          "expected": [
+            15
+          ],
+          "retrieved": [
+            15
+          ]
+        },
+        {
+          "id": "video",
+          "text": "回放安防视频发现窗户不同",
+          "expected": [
+            16
+          ],
+          "retrieved": [
+            16
+          ]
+        },
+        {
+          "id": "flowers",
+          "text": "定期给没住人的房子送鲜花",
+          "expected": [
+            17
+          ],
+          "retrieved": [
+            17
+          ]
+        },
+        {
+          "id": "reading",
+          "text": "大家都避开唯一的空椅子",
+          "expected": [
+            18
+          ],
+          "retrieved": [
+            18,
+            6,
+            8
+          ]
+        },
+        {
+          "id": "address-oddities",
+          "text": "东西送至无人认领的地址仍被认为无误",
+          "expected": [
+            9,
+            11,
+            17
+          ],
+          "retrieved": [
+            9,
+            17
+          ]
+        },
+        {
+          "id": "time-halt",
+          "text": "时间显示失灵 归零 停摆 计时",
+          "expected": [
+            1,
+            4,
+            6
+          ],
+          "retrieved": [
+            4,
+            6,
+            1
+          ]
+        },
+        {
+          "id": "name-mismatch",
+          "text": "名字和实际人物对不上",
+          "expected": [
+            5,
+            10
+          ],
+          "retrieved": [
+            5,
+            10
+          ]
+        },
+        {
+          "id": "non-match",
+          "text": "火星探测器采集土壤",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-cooking",
+          "text": "面包没有发起来 失效的酵母",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-paper",
+          "text": "快递员送到纸张破损的证书",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-bus",
+          "text": "公交车司机跑完了错误路线",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-slow-clock",
+          "text": "钟表越走越慢是因为齿轮磨损",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-key-copy",
+          "text": "门禁卡被复制导致陌生人刷卡进门",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-umbrella-shop",
+          "text": "店里把折叠伞摆错了标价签",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-band-rehearsal",
+          "text": "乐团换指挥后把排练提前",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-exam-missing",
+          "text": "考场没有人收到自己的准考证",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-radio",
+          "text": "收音机只能在地下室接收信号",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-safe",
+          "text": "会计把合同锁进了办公保险箱",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-planting",
+          "text": "秋天种下的树苗春天还没有发芽",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "dev-invoice",
+          "text": "电子发票抬头变了付款人没变",
+          "expected": [],
+          "retrieved": []
+        }
+      ]
+    },
+    {
+      "name": "validation",
+      "documents": [
+        {
+          "id": 101,
+          "title": "窗台上的白纸",
+          "surface": "窗台隔天多出一张白纸。值班员只在纸角画了一个圈。"
+        },
+        {
+          "id": 102,
+          "title": "倒流的水表",
+          "surface": "水表的读数每周五减少一点。同一层的住户都说没有用水。"
+        },
+        {
+          "id": 103,
+          "title": "没有按铃的客人",
+          "surface": "楼下没人按门铃，房间里的灯却按来访的顺序亮了起来。"
+        },
+        {
+          "id": 104,
+          "title": "提前出现的座号",
+          "surface": "戏院开门前，最后一排的座号已经写到了退票单上。"
+        },
+        {
+          "id": 105,
+          "title": "海边的杯子",
+          "surface": "在远离海岸的屋里，一只带封盖的杯子总会在涨潮时变重。"
+        },
+        {
+          "id": 106,
+          "title": "反光背心",
+          "surface": "夜跑者离开时把背心挂在反方向的路标上，巡查员于是找对了人。"
+        },
+        {
+          "id": 107,
+          "title": "安静的打印机",
+          "surface": "管理员拔下数据线，打印机随后又印出了相同的清单。"
+        },
+        {
+          "id": 108,
+          "title": "两张一模一样的地图",
+          "surface": "司机出发前换掉了两张相同地图中的一张，因为纸上有一处微小凹痕。"
+        },
+        {
+          "id": 109,
+          "title": "送回去的票根",
+          "surface": "游客把剩下的半张票还给了售票员，第二天却凭它进了展馆。"
+        },
+        {
+          "id": 110,
+          "title": "午夜露天屏幕",
+          "surface": "广场屏幕在无人操作时总在午夜显示前一天的天气。"
+        },
+        {
+          "id": 111,
+          "title": "一只耳机",
+          "surface": "借来的右耳机一直安静。放在桌边的便利贴却告诉了她正在播放哪首歌。"
+        },
+        {
+          "id": 112,
+          "title": "重叠的楼影",
+          "surface": "照片上相邻两栋楼的影子在正午重合，摄影师据此换掉了日期标签。"
+        },
+        {
+          "id": 113,
+          "title": "空货架",
+          "surface": "店员取走架上最后一本书后，系统显示多了一件可借物品。"
+        },
+        {
+          "id": 114,
+          "title": "等待敲门声",
+          "surface": "访客一直等到敲门声响起才离开，但那天门始终敞开着。"
+        }
+      ],
+      "queries": [
+        {
+          "id": "paper-mark",
+          "text": "窗边多一页纸 折角标记",
+          "expected": [
+            101
+          ],
+          "retrieved": [
+            101
+          ]
+        },
+        {
+          "id": "meter-decrease",
+          "text": "用量仪表每到星期五少走一格",
+          "expected": [
+            102
+          ],
+          "retrieved": [
+            102
+          ]
+        },
+        {
+          "id": "visitor-order",
+          "text": "没人响门铃但灯能显示谁先来",
+          "expected": [
+            103
+          ],
+          "retrieved": [
+            103,
+            110,
+            114
+          ]
+        },
+        {
+          "id": "early-refund",
+          "text": "剧场还没开放就有人写好了后排退票",
+          "expected": [
+            104
+          ],
+          "retrieved": [
+            104,
+            109
+          ]
+        },
+        {
+          "id": "tide-weight",
+          "text": "潮汐让密封容器重量变化",
+          "expected": [
+            105
+          ],
+          "retrieved": [
+            105
+          ]
+        },
+        {
+          "id": "night-turn",
+          "text": "跑步的人把反光物留在反方向 指路",
+          "expected": [
+            106
+          ],
+          "retrieved": [
+            106
+          ]
+        },
+        {
+          "id": "disconnected-print",
+          "text": "断开电脑后仍输出同一份清单",
+          "expected": [
+            107
+          ],
+          "retrieved": [
+            107
+          ]
+        },
+        {
+          "id": "map-indent",
+          "text": "靠纸上的凹痕区分两份相同路线图",
+          "expected": [
+            108
+          ],
+          "retrieved": [
+            108,
+            112
+          ]
+        },
+        {
+          "id": "ticket-reuse",
+          "text": "半张门票换回来第二天进展厅",
+          "expected": [
+            109
+          ],
+          "retrieved": [
+            109,
+            104
+          ]
+        },
+        {
+          "id": "old-weather",
+          "text": "夜间的公用显示屏播放昨天的天气",
+          "expected": [
+            110
+          ],
+          "retrieved": [
+            110
+          ]
+        },
+        {
+          "id": "silent-music",
+          "text": "单边耳机没音 用纸条找到歌名",
+          "expected": [
+            111
+          ],
+          "retrieved": [
+            111
+          ]
+        },
+        {
+          "id": "shadow-date",
+          "text": "用两栋建筑的投影交叠纠正拍摄日期",
+          "expected": [
+            112
+          ],
+          "retrieved": [
+            112
+          ]
+        },
+        {
+          "id": "borrow-increase",
+          "text": "把最后一册书收走之后可借库存增加",
+          "expected": [
+            113
+          ],
+          "retrieved": [
+            113
+          ]
+        },
+        {
+          "id": "open-door",
+          "text": "门没关 却听到敲门才走",
+          "expected": [
+            114
+          ],
+          "retrieved": [
+            114,
+            103
+          ]
+        },
+        {
+          "id": "holdout-beijing-map",
+          "text": "地铁换乘图上的颜色与实地指示牌不同",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-music-bus",
+          "text": "司机用公交车里的音乐让乘客下车",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-watch",
+          "text": "一只腕表掉进了海里还能报时",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-window-water",
+          "text": "玻璃接住雨水引到屋顶水箱",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-drama-card",
+          "text": "剧场会员卡丢了可以凭身份证补办",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-bill",
+          "text": "商场收银员多打一张银行小票",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-door-key",
+          "text": "配错钥匙导致橱柜打不开",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-night-bird",
+          "text": "夜晚辨认鸟类鸣叫的录音",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-date-photo",
+          "text": "传给朋友的相册把照片压缩得模糊",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-seed",
+          "text": "调整肥料后向日葵幼苗长歪了",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-cloud",
+          "text": "气象员根据云层形状发布暴雨警报",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "holdout-mars",
+          "text": "火星探测器分析地下冰层",
+          "expected": [],
+          "retrieved": []
+        }
+      ]
+    },
+    {
+      "name": "test",
+      "documents": [
+        {
+          "id": 201,
+          "title": "不停的旋转门",
+          "surface": "商场打烊后，旋转门每过一小时就自己转半圈。保安一直在记下每次转动的时间。"
+        },
+        {
+          "id": 202,
+          "title": "消失的签名",
+          "surface": "领完奖品回家，他发现奖状上的名字不见了。把奖状放进冰箱，签名又出现了。"
+        },
+        {
+          "id": 203,
+          "title": "早到的明信片",
+          "surface": "邮递员把明信片交给她。她看了邮戳，马上取消了第二天去寄信的计划。"
+        },
+        {
+          "id": 204,
+          "title": "空白的菜单",
+          "surface": "客人翻开空白菜单，点了三道菜。服务员只摸了摸纸的边缘就记下了菜名。"
+        },
+        {
+          "id": 205,
+          "title": "倒穿的鞋",
+          "surface": "雪停了。他把鞋子反着穿，在院子里走了一趟，邻居误以为他已经出门。"
+        },
+        {
+          "id": 206,
+          "title": "红色气球",
+          "surface": "每次列车经过山谷，站长都会放飞一只红气球。今天没见到气球，司机立即停车。"
+        },
+        {
+          "id": 207,
+          "title": "关掉录音",
+          "surface": "录音师听完一段无声的录音，立刻发现隔壁的钟被人换掉了。"
+        },
+        {
+          "id": 208,
+          "title": "失而复得",
+          "surface": "他每天都去失物招领处找同一把伞。一天工作人员把伞交给他，他却报了警。"
+        },
+        {
+          "id": 209,
+          "title": "没点燃的蜡烛",
+          "surface": "她向一排从未点燃的蜡烛吹了一口气，房间里的灯全灭了。"
+        },
+        {
+          "id": 210,
+          "title": "图书馆的归还日",
+          "surface": "他把书提前一天还了。管理员看到夹在书里的借书卡，立即拨通了急救电话。"
+        },
+        {
+          "id": 211,
+          "title": "最后一块拼图",
+          "surface": "拼图缺了一块。孩子透过缺口看了一眼，认出了十年前失踪的人。"
+        },
+        {
+          "id": 212,
+          "title": "沉默的裁判",
+          "surface": "运动员冲过终点后，裁判始终没有吹哨。他却因此知道自己赢了比赛。"
+        }
+      ],
+      "queries": [
+        {
+          "id": "spinning",
+          "text": "闭店以后门按固定间隔自动旋转",
+          "expected": [
+            201
+          ],
+          "retrieved": [
+            201
+          ]
+        },
+        {
+          "id": "cold",
+          "text": "用低温让纸上消失的字迹重新显现",
+          "expected": [
+            202
+          ],
+          "retrieved": [
+            202
+          ]
+        },
+        {
+          "id": "post",
+          "text": "收到带邮戳的卡片后决定不寄信",
+          "expected": [
+            203
+          ],
+          "retrieved": [
+            203
+          ]
+        },
+        {
+          "id": "menu",
+          "text": "没有文字的菜单 靠触摸纸边点餐",
+          "expected": [
+            204
+          ],
+          "retrieved": [
+            204
+          ]
+        },
+        {
+          "id": "footprints",
+          "text": "把鞋穿反让雪地脚印误导旁人",
+          "expected": [
+            205
+          ],
+          "retrieved": [
+            205
+          ]
+        },
+        {
+          "id": "balloon",
+          "text": "火车司机没看到红气球信号就刹车",
+          "expected": [
+            206
+          ],
+          "retrieved": [
+            206
+          ]
+        },
+        {
+          "id": "silence",
+          "text": "从没有声音的音频发现时钟被调包",
+          "expected": [
+            207
+          ],
+          "retrieved": [
+            207
+          ]
+        },
+        {
+          "id": "umbrella",
+          "text": "找回遗失的雨具反而报警",
+          "expected": [
+            208
+          ],
+          "retrieved": [
+            208
+          ]
+        },
+        {
+          "id": "candle",
+          "text": "吹没着火的蜡烛使电灯熄灭",
+          "expected": [
+            209
+          ],
+          "retrieved": [
+            209
+          ]
+        },
+        {
+          "id": "library",
+          "text": "图书管理员看见归还书中的卡片后叫救护车",
+          "expected": [
+            210
+          ],
+          "retrieved": [
+            210,
+            208
+          ]
+        },
+        {
+          "id": "puzzle",
+          "text": "透过拼图缺失的位置识别失踪者",
+          "expected": [
+            211
+          ],
+          "retrieved": [
+            211
+          ]
+        },
+        {
+          "id": "whistle",
+          "text": "选手听不到哨响却确定自己夺冠",
+          "expected": [
+            212
+          ],
+          "retrieved": [
+            212,
+            207
+          ]
+        },
+        {
+          "id": "mall-shop",
+          "text": "顾客在购物中心买错了颜色相近的衣服",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "cold-chain",
+          "text": "商家运输雪糕时冷藏箱坏了",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "address",
+          "text": "快递员不认识地址向路人问路",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "price",
+          "text": "餐厅打折导致菜品实际价格比价目表低",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "shoelace",
+          "text": "鞋带打了死结解不开",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "platform",
+          "text": "车站检票口丢了一张儿童票",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "tape",
+          "text": "麦克风录进去的歌声走调",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "weather",
+          "text": "出门时下雨却忘带雨衣",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "birthday",
+          "text": "寿星买了一块没有奶油的生日蛋糕",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "late",
+          "text": "借阅证超过有效期无法续借",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "toy",
+          "text": "家长把积木装进玩具箱",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "track",
+          "text": "运动场地突然积水导致比赛延期",
+          "expected": [],
+          "retrieved": []
+        },
+        {
+          "id": "recurring-signal",
+          "text": "反复出现的信号，商场旋转门定时转动或列车经过时放飞气球",
+          "expected": [
+            201,
+            206
+          ],
+          "retrieved": [
+            201,
+            206
+          ]
+        },
+        {
+          "id": "silent-event",
+          "text": "刻意的沉默使人得出结论，录音无声或者裁判没有吹哨",
+          "expected": [
+            207,
+            212
+          ],
+          "retrieved": [
+            212,
+            207
+          ]
+        },
+        {
+          "id": "missing-writing",
+          "text": "字迹消失的奖状，或者空白的菜单也能让人读懂",
+          "expected": [
+            202,
+            204
+          ],
+          "retrieved": [
+            202,
+            204
+          ]
+        },
+        {
+          "id": "time-paper",
+          "text": "从纸面日期发现异常，明信片的邮戳或图书馆借书卡的日期",
+          "expected": [
+            203,
+            210
+          ],
+          "retrieved": []
+        },
+        {
+          "id": "objects-recovered",
+          "text": "找到了失物却令人不安，失物招领处的雨伞或拼图中失踪的人",
+          "expected": [
+            208,
+            211
+          ],
+          "retrieved": [
+            208,
+            211,
+            202
+          ]
+        },
+        {
+          "id": "physical-tricks",
+          "text": "反常的物理现象，冷藏出现签名或吹灭没有点燃的蜡烛",
+          "expected": [
+            202,
+            209
+          ],
+          "retrieved": []
+        }
+      ]
+    }
+  ],
+  "sha256": "4f1cd94f85489ea30befe51e48e06f3563be0d6fe19e8287433d69cc81f8717d"
+}
