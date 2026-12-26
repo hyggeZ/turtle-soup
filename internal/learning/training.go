@@ -30,17 +30,17 @@ type Report struct {
 	Weights       Weights `json:"weights"`
 }
 
-// Group identical query/document votes. The split is made on connected
-// components of queries and stories to prevent two kinds of label leakage.
-func split(examples []Example, report *Report) (train, validation []pair) {
-	type key struct {
-		query string
-		soup  int64
-	}
-	unique := map[key]Example{}
-	conflicts := map[key]bool{}
+type sampleKey struct {
+	query string
+	soup  int64
+}
+
+// Drop conflicting labels instead of making the most recent author a tie breaker.
+func deduplicate(examples []Example) (map[sampleKey]Example, int) {
+	unique := map[sampleKey]Example{}
+	conflicts := map[sampleKey]bool{}
 	for _, e := range examples {
-		k := key{normalize(e.Query), e.Soup}
+		k := sampleKey{normalize(e.Query), e.Soup}
 		if k.query == "" {
 			continue
 		}
@@ -49,8 +49,17 @@ func split(examples []Example, report *Report) (train, validation []pair) {
 		}
 		unique[k] = e
 	}
-	report.Conflicts = len(conflicts)
-	var keys []key
+	for k := range conflicts {
+		delete(unique, k)
+	}
+	return unique, len(conflicts)
+}
+
+// Split on the connected components of query/story pairs.
+func split(examples []Example, report *Report) (train, validation []pair) {
+	unique, conflicts := deduplicate(examples)
+	report.Conflicts = conflicts
+	var keys []sampleKey
 	parents := map[string]string{}
 	root := func(s string) string {
 		for parents[s] != "" {
@@ -58,18 +67,16 @@ func split(examples []Example, report *Report) (train, validation []pair) {
 		}
 		return s
 	}
-	doc := func(k key) string { return fmt.Sprintf("s:%d", k.soup) }
+	doc := func(k sampleKey) string { return fmt.Sprintf("s:%d", k.soup) }
 	for k := range unique {
-		if conflicts[k] {
-			continue
-		}
+
 		keys = append(keys, k)
 		a, b := root("q:"+k.query), root(doc(k))
 		if a != b {
 			parents[max(a, b)] = min(a, b)
 		}
 	}
-	slices.SortFunc(keys, func(a, b key) int {
+	slices.SortFunc(keys, func(a, b sampleKey) int {
 		if a.soup < b.soup {
 			return -1
 		}

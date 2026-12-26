@@ -1,6 +1,7 @@
 package learning
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -85,6 +86,47 @@ func TestConsentAndLifecycle(t *testing.T) {
 	}
 	publish.Epoch = dashboard().Epoch
 	if err := s.Apply(ctx, 7, publish); err != nil {
+		t.Fatal(err)
+	}
+	score := func(ctx context.Context, in []PublicPair) ([]float64, error) {
+		if len(in) != 199 {
+			t.Fatal("unexpected consent count", len(in))
+		}
+		result := make([]float64, len(in))
+		for i, p := range in {
+			if p.Query == p.Title {
+				result[i] = .8
+			}
+		}
+		return result, nil
+	}
+	stats, err := s.Shadow(ctx, score, .5)
+	if err != nil || stats.Positive != 99 || stats.Negative != 100 || stats.Kept != 99 || stats.FalsePositive != 0 {
+		t.Fatal(stats, err)
+	}
+	if d := dashboard(); d.Shadow == nil || *d.Shadow != stats || d.Active != publish.Candidate {
+		t.Fatal("shadow affected published release")
+	}
+	var ghost int64
+	if err := db.QueryRow(ctx, "SELECT id FROM learning_candidates WHERE algorithm=$1", ShadowAlgorithm).Scan(&ghost); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Apply(ctx, 7, Action{Name: "publish", Candidate: ghost, Epoch: dashboard().Epoch}); err != ErrConflict {
+		t.Fatal("shadow can be published", err)
+	}
+	if _, err := s.Shadow(ctx, func(ctx context.Context, in []PublicPair) ([]float64, error) {
+		if _, err := db.Exec(ctx, "UPDATE creator_reference_feedback SET consent=false,revision=revision+1 WHERE run_id=198"); err != nil {
+			t.Fatal(err)
+		}
+		return score(ctx, in)
+	}, .5); err != ErrConflict {
+		t.Fatal("withdrawn sample counted", err)
+	}
+	if dashboard().Shadow != nil {
+		t.Fatal("stale shadow visible")
+	}
+	// Restore only the synthetic test fixture before testing other invalidations.
+	if _, err := db.Exec(ctx, "UPDATE creator_reference_feedback SET consent=true,revision=1 WHERE run_id=198"); err != nil {
 		t.Fatal(err)
 	}
 	for _, sql := range []string{

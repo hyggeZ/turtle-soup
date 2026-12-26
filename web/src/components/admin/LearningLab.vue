@@ -114,6 +114,12 @@ onMounted(() => refresh())
         </div>
         <section class="paper history">
           <h3>实验记录</h3>
+          <div class="shadow" v-if="lab.shadow">
+            <b>LoRA 影子评测</b>
+            <span>正例保留 {{ lab.shadow.kept }}/{{ lab.shadow.positive }}</span>
+            <span>负例误收 {{ lab.shadow.falsePositive }}/{{ lab.shadow.negative }}</span>
+            <small>已授权的单条反馈 · 不改变检索结果</small>
+          </div>
           <p role="status" v-if="message">{{ message }}</p>
           <p v-if="lab.published && !lab.active">发布版本因样本或算法变更已失效，已自动使用基线。</p>
           <p v-if="!lab.history.length">暂无实验。积累已审核样本后将自动生成候选。</p>
@@ -148,6 +154,7 @@ strong,.reason{background:#3285741e;padding:5px 10px;color:#186958;border-radius
 .bar{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:12px;align-items:center;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
 .bar div,.bar i{height:11px;background:#dfd4c3;display:block;border-radius:4px}
 .bar i{background:#278577}
+.shadow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:12px;background:#268b7919;border-radius:5px}.shadow b{color:#186958}
 .agent-ui .history{margin-top:20px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;padding:20px 30px;font-size:14px}
 @media(max-width:950px){.agent-ui .learning{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.learning .paper,.agent-ui .history{padding:20px 15px}.pager{gap:6px;font-size:13px}.pager button{padding:4px}.controls small{flex-basis:100%}.controls button{padding-inline:10px}.bar{gap:6px;font-size:13px}.learning .row{flex-wrap:wrap;gap:8px}}

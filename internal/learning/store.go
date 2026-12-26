@@ -38,15 +38,16 @@ type Record struct {
 	Candidate int64     `json:"candidate"`
 }
 type Dashboard struct {
-	Queue     []Review `json:"queue"`
-	Pending   int      `json:"pending"`
-	Approved  int      `json:"approved"`
-	History   []Record `json:"history"`
-	Epoch     int64    `json:"epoch"`
-	Published int64    `json:"published"`
-	Active    int64    `json:"active"`
-	Candidate int64    `json:"candidate"`
-	Report    Report   `json:"report"`
+	Shadow    *ShadowReport `json:"shadow,omitempty"`
+	Queue     []Review      `json:"queue"`
+	Pending   int           `json:"pending"`
+	Approved  int           `json:"approved"`
+	History   []Record      `json:"history"`
+	Epoch     int64         `json:"epoch"`
+	Published int64         `json:"published"`
+	Active    int64         `json:"active"`
+	Candidate int64         `json:"candidate"`
+	Report    Report        `json:"report"`
 }
 
 const currentReport = `
@@ -95,6 +96,14 @@ func (s Store) Dashboard(ctx context.Context, admin int64) (Dashboard, error) {
 	if d.Published == d.Candidate && d.Report.Ready {
 		d.Active = d.Candidate
 	}
+	var report ShadowReport
+	var id int64
+	err = tx.QueryRow(ctx, currentReport, ShadowAlgorithm).Scan(&id, &report)
+	if err == nil {
+		d.Shadow = &report
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return d, err
+	}
 	return d, tx.Commit(ctx)
 }
 
@@ -111,27 +120,9 @@ func (s Store) Live(ctx context.Context) (Weights, bool) {
 
 func build(ctx context.Context, tx pgx.Tx) (int64, error) {
 	var id int64
-	// All fields (including the fingerprint) come from one MVCC snapshot.
-	rows, err := tx.Query(ctx, `SELECT owner_id,soup_id,query_text,title,surface,helpful,fingerprint
- FROM learning_samples CROSS JOIN learning_snapshot ORDER BY review_id`)
+	samples, fingerprint, err := snapshot(ctx, tx)
 	if err != nil {
 		return 0, err
-	}
-	defer rows.Close()
-	var samples []Example
-	var fingerprint string
-	for rows.Next() {
-		var e Example
-		if err := rows.Scan(&e.Owner, &e.Soup, &e.Query, &e.Title, &e.Surface, &e.Helpful, &fingerprint); err != nil {
-			return 0, err
-		}
-		samples = append(samples, e)
-	}
-	if err := rows.Err(); err != nil {
-		return 0, err
-	}
-	if len(samples) == 0 {
-		return 0, ErrConflict
 	}
 	err = tx.QueryRow(ctx, "SELECT id FROM learning_candidates WHERE algorithm=$1 AND fingerprint=$2", Algorithm, fingerprint).Scan(&id)
 	if err == nil {
@@ -215,4 +206,35 @@ func (s Store) Apply(ctx context.Context, admin int64, a Action) error {
 		return err
 	}
 	return tx.Commit(ctx)
+}
+
+type sampleReader interface {
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+}
+
+func snapshot(ctx context.Context, tx sampleReader) ([]Example, string, error) {
+	// All fields (including the fingerprint) come from one MVCC snapshot.
+	rows, err := tx.Query(ctx, `SELECT owner_id,soup_id,query_text,title,surface,helpful,fingerprint
+ FROM learning_samples CROSS JOIN learning_snapshot ORDER BY review_id`)
+	if err != nil {
+		return nil, "", err
+	}
+	defer rows.Close()
+	var samples []Example
+	var fingerprint string
+	for rows.Next() {
+		var e Example
+		if err := rows.Scan(&e.Owner, &e.Soup, &e.Query, &e.Title, &e.Surface, &e.Helpful, &fingerprint); err != nil {
+			return nil, "", err
+		}
+		samples = append(samples, e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, "", err
+	}
+	if len(samples) == 0 {
+		return nil, "", ErrConflict
+	}
+
+	return samples, fingerprint, nil
 }
