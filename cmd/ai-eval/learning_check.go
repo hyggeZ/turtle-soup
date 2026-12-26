@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"slices"
 )
@@ -14,15 +15,20 @@ import (
 //go:embed testdata/learning-reference.json
 var learningFixture []byte
 
+//go:embed testdata/learning-audit.json
+var auditFixture []byte
+
 type prediction struct {
-	Query    string
-	Doc      int64
-	Rank     int
-	Expected *bool
-	Score    *float64
+	Query       string
+	Doc         int64
+	Rank        int
+	Expected    *bool
+	Score       *float64
+	Probability *float64
 }
 
 type experiment struct {
+	Mode           string
 	Threshold      *float64
 	TestCandidates []prediction
 }
@@ -57,12 +63,32 @@ func replayExperiment(test trainingSet, model experiment) (replayStats, error) {
 		scores[k] = p
 	}
 	for _, q := range test.Queries {
+		var first float64
 		for i, id := range q.Retrieved {
 			k := key{q.ID, id}
 			p, ok := scores[k]
 			relevant := slices.Contains(q.Expected, id)
 			if !ok || p.Rank != i+1 || *p.Expected != relevant {
 				return out, fmt.Errorf("候选次序、标签或编号不一致 %s/%d", q.ID, id)
+			}
+			if model.Mode != "" {
+				if p.Probability == nil || *p.Probability < 0 || *p.Probability > 1 {
+					return out, errors.New("概率无效")
+				}
+				if i == 0 {
+					first = *p.Probability
+				}
+				score := *p.Probability
+				switch model.Mode {
+				case "absolute":
+				case "relative":
+					score = (1 + score - first) / 2
+				default:
+					return out, errors.New("未知校准方式")
+				}
+				if math.Abs(*p.Score-score) > 1e-9 {
+					return out, errors.New("校准评分与概率不符")
+				}
 			}
 			delete(scores, k)
 			out.Returned++
@@ -109,12 +135,21 @@ func verifyLearningReport(src io.Reader, out io.Writer) error {
 	}
 	var report struct {
 		DataSHA256 string
+		TrainedOn  string
 		Head, LoRA experiment
 	}
 	const maxReport = 2 << 20
 	raw, err := io.ReadAll(io.LimitReader(src, maxReport+1))
 	if err != nil || len(raw) > maxReport || json.Unmarshal(raw, &report) != nil {
 		return errors.New("无法解析评测报告")
+	}
+	if report.DataSHA256 != fixture.Fingerprint {
+		if report.TrainedOn != fixture.Fingerprint || report.Head.Mode == "" || report.LoRA.Mode == "" {
+			return errors.New("未提供原始训练数据指纹或校准方法")
+		}
+		if err := json.Unmarshal(auditFixture, &fixture); err != nil {
+			return err
+		}
 	}
 	sets, _ := json.Marshal(fixture.Sets)
 	if len(fixture.Sets) != 3 || fixture.Sets[2].Name != "test" || report.DataSHA256 != fixture.Fingerprint ||

@@ -74,9 +74,9 @@ func learningSet(ctx context.Context, e creator.Embedder, name string, docs eval
 	return set, nil
 }
 
-func learningExport(ctx context.Context, e creator.Embedder, stdout io.Writer) error {
+func learningExport(ctx context.Context, e creator.Embedder, stdout io.Writer, audit bool) error {
 	d := trainingData{Schema: "synthetic-reference-v1", Model: "text-embedding-v4"}
-	for _, part := range []struct {
+	parts := []struct {
 		name  string
 		docs  evalCatalog
 		tests []queryCase
@@ -84,7 +84,12 @@ func learningExport(ctx context.Context, e creator.Embedder, stdout io.Writer) e
 		{"train", referenceCorpus, append(slices.Clone(referenceQueries), referenceDevelopmentNegatives...)},
 		{"validation", referenceHoldoutCorpus, referenceHoldoutQueries},
 		{"test", challengeCorpus, append(slices.Clone(challengeQueries), secondaryQueries...)},
-	} {
+	}
+	if audit {
+		parts[1].tests = append(slices.Clone(referenceHoldoutQueries), calibrationMulti...)
+		parts[2].docs, parts[2].tests = auditCorpus, auditQueries
+	}
+	for _, part := range parts {
 		set, err := learningSet(ctx, e, part.name, part.docs, part.tests)
 		if err != nil {
 			return err
@@ -100,7 +105,8 @@ func learningExport(ctx context.Context, e creator.Embedder, stdout io.Writer) e
 }
 
 func runLearningData(args []string, stdout io.Writer) error {
-	if len(args) != 0 {
+	audit := len(args) == 1 && args[0] == "-audit"
+	if len(args) != 0 && !audit {
 		return errors.New("learning-data 仅使用内置合成题集")
 	}
 	base, model, key := os.Getenv("EMBEDDING_BASE_URL"), os.Getenv("EMBEDDING_MODEL"), os.Getenv("EMBEDDING_API_KEY")
@@ -110,5 +116,5 @@ func runLearningData(args []string, stdout io.Writer) error {
 	}
 	ctx, stop := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer stop()
-	return learningExport(ctx, e, stdout)
+	return learningExport(ctx, e, stdout, audit)
 }

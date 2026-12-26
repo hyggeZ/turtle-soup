@@ -1,0 +1,792 @@
+{
+  "model": "uer/chinese_roberta_L-2_H-128",
+  "revision": "151f4204cbb5784c4126a89a94ef0bb044273ac0",
+  "dataSha256": "8f75715ee34e8b1b9ccbcec63469a5cf957499e8df152460e47258a9fad2becc",
+  "trainedOn": "4f1cd94f85489ea30befe51e48e06f3563be0d6fe19e8287433d69cc81f8717d",
+  "head": {
+    "mode": "absolute",
+    "threshold": 0.45184638142585754,
+    "calibration": {
+      "before": 36,
+      "kept": 31,
+      "errorsBefore": 7,
+      "errorsAfter": 2,
+      "secondaryPositive": 7,
+      "lost": [],
+      "eligibleForShadow": true
+    },
+    "testCandidates": [
+      {
+        "query": "audit-weight",
+        "doc": 301,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5110524296760559,
+        "score": 0.5110524296760559
+      },
+      {
+        "query": "audit-weight",
+        "doc": 302,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.4673738479614258,
+        "score": 0.4673738479614258
+      },
+      {
+        "query": "audit-delivery",
+        "doc": 302,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5245208144187927,
+        "score": 0.5245208144187927
+      },
+      {
+        "query": "audit-horn",
+        "doc": 303,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.4769558608531952,
+        "score": 0.4769558608531952
+      },
+      {
+        "query": "audit-horn",
+        "doc": 304,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.398913711309433,
+        "score": 0.398913711309433
+      },
+      {
+        "query": "audit-pier",
+        "doc": 303,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.5091838240623474,
+        "score": 0.5091838240623474
+      },
+      {
+        "query": "audit-pier",
+        "doc": 304,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5462912321090698,
+        "score": 0.5462912321090698
+      },
+      {
+        "query": "audit-left",
+        "doc": 305,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5351240634918213,
+        "score": 0.5351240634918213
+      },
+      {
+        "query": "audit-grass",
+        "doc": 305,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.4722924828529358,
+        "score": 0.4722924828529358
+      },
+      {
+        "query": "audit-grass",
+        "doc": 306,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5453985929489136,
+        "score": 0.5453985929489136
+      },
+      {
+        "query": "audit-zip",
+        "doc": 307,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5082833170890808,
+        "score": 0.5082833170890808
+      },
+      {
+        "query": "audit-zip",
+        "doc": 313,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.4132024943828583,
+        "score": 0.4132024943828583
+      },
+      {
+        "query": "audit-pocket",
+        "doc": 308,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5158886313438416,
+        "score": 0.5158886313438416
+      },
+      {
+        "query": "audit-watch",
+        "doc": 309,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.521001935005188,
+        "score": 0.521001935005188
+      },
+      {
+        "query": "audit-watch",
+        "doc": 310,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.3892573416233063,
+        "score": 0.3892573416233063
+      },
+      {
+        "query": "audit-clock",
+        "doc": 309,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.4587787985801697,
+        "score": 0.4587787985801697
+      },
+      {
+        "query": "audit-clock",
+        "doc": 310,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5417026281356812,
+        "score": 0.5417026281356812
+      },
+      {
+        "query": "audit-cat",
+        "doc": 311,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.44929182529449463,
+        "score": 0.44929182529449463
+      },
+      {
+        "query": "audit-rain",
+        "doc": 312,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5321677923202515,
+        "score": 0.5321677923202515
+      },
+      {
+        "query": "audit-nurse",
+        "doc": 313,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5289698839187622,
+        "score": 0.5289698839187622
+      },
+      {
+        "query": "audit-nurse",
+        "doc": 314,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.4286103844642639,
+        "score": 0.4286103844642639
+      },
+      {
+        "query": "audit-doctor",
+        "doc": 313,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.4306124448776245,
+        "score": 0.4306124448776245
+      },
+      {
+        "query": "audit-doctor",
+        "doc": 314,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5535929203033447,
+        "score": 0.5535929203033447
+      },
+      {
+        "query": "audit-feed",
+        "doc": 315,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.47316715121269226,
+        "score": 0.47316715121269226
+      },
+      {
+        "query": "audit-table",
+        "doc": 316,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.4839857220649719,
+        "score": 0.4839857220649719
+      },
+      {
+        "query": "audit-parcels",
+        "doc": 301,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.5319259762763977,
+        "score": 0.5319259762763977
+      },
+      {
+        "query": "audit-parcels",
+        "doc": 302,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5859018564224243,
+        "score": 0.5859018564224243
+      },
+      {
+        "query": "audit-boats",
+        "doc": 303,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5565983057022095,
+        "score": 0.5565983057022095
+      },
+      {
+        "query": "audit-boats",
+        "doc": 304,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.5450612306594849,
+        "score": 0.5450612306594849
+      },
+      {
+        "query": "audit-gloves",
+        "doc": 305,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5519434809684753,
+        "score": 0.5519434809684753
+      },
+      {
+        "query": "audit-gloves",
+        "doc": 306,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.5889083743095398,
+        "score": 0.5889083743095398
+      },
+      {
+        "query": "audit-clothes",
+        "doc": 305,
+        "rank": 3,
+        "expected": false,
+        "probability": 0.4555506110191345,
+        "score": 0.4555506110191345
+      },
+      {
+        "query": "audit-clothes",
+        "doc": 307,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5229235887527466,
+        "score": 0.5229235887527466
+      },
+      {
+        "query": "audit-clothes",
+        "doc": 308,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.5387616157531738,
+        "score": 0.5387616157531738
+      },
+      {
+        "query": "audit-trains",
+        "doc": 309,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.48807990550994873,
+        "score": 0.48807990550994873
+      },
+      {
+        "query": "audit-trains",
+        "doc": 310,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5326964259147644,
+        "score": 0.5326964259147644
+      },
+      {
+        "query": "audit-glass",
+        "doc": 311,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.48342031240463257,
+        "score": 0.48342031240463257
+      },
+      {
+        "query": "audit-glass",
+        "doc": 312,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.5260018706321716,
+        "score": 0.5260018706321716
+      },
+      {
+        "query": "audit-treat",
+        "doc": 313,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.43068036437034607,
+        "score": 0.43068036437034607
+      },
+      {
+        "query": "audit-treat",
+        "doc": 314,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.5019658803939819,
+        "score": 0.5019658803939819
+      },
+      {
+        "query": "audit-fish",
+        "doc": 315,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.4954443573951721,
+        "score": 0.4954443573951721
+      },
+      {
+        "query": "audit-fish",
+        "doc": 316,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5043057203292847,
+        "score": 0.5043057203292847
+      },
+      {
+        "query": "audit-neg1",
+        "doc": 311,
+        "rank": 1,
+        "expected": false,
+        "probability": 0.4776146709918976,
+        "score": 0.4776146709918976
+      },
+      {
+        "query": "audit-neg8",
+        "doc": 309,
+        "rank": 1,
+        "expected": false,
+        "probability": 0.44312870502471924,
+        "score": 0.44312870502471924
+      },
+      {
+        "query": "audit-neg8",
+        "doc": 310,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.4232296347618103,
+        "score": 0.4232296347618103
+      }
+    ],
+    "regression": {
+      "before": 23,
+      "kept": 20,
+      "errorsBefore": 3,
+      "errorsAfter": 0,
+      "secondaryPositive": 4,
+      "lost": [],
+      "eligibleForShadow": true
+    },
+    "replay": {
+      "before": 45,
+      "kept": 39,
+      "errorsBefore": 13,
+      "errorsAfter": 7,
+      "secondaryPositive": 8,
+      "lost": [],
+      "eligibleForShadow": true
+    }
+  },
+  "lora": {
+    "mode": "absolute",
+    "threshold": 0.5315343642234802,
+    "calibration": {
+      "before": 36,
+      "kept": 30,
+      "errorsBefore": 7,
+      "errorsAfter": 1,
+      "secondaryPositive": 7,
+      "lost": [],
+      "eligibleForShadow": true
+    },
+    "testCandidates": [
+      {
+        "query": "audit-weight",
+        "doc": 301,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6086713075637817,
+        "score": 0.6086713075637817
+      },
+      {
+        "query": "audit-weight",
+        "doc": 302,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.5329859852790833,
+        "score": 0.5329859852790833
+      },
+      {
+        "query": "audit-delivery",
+        "doc": 302,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6159549355506897,
+        "score": 0.6159549355506897
+      },
+      {
+        "query": "audit-horn",
+        "doc": 303,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5954251289367676,
+        "score": 0.5954251289367676
+      },
+      {
+        "query": "audit-horn",
+        "doc": 304,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.47250425815582275,
+        "score": 0.47250425815582275
+      },
+      {
+        "query": "audit-pier",
+        "doc": 303,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.6567261815071106,
+        "score": 0.6567261815071106
+      },
+      {
+        "query": "audit-pier",
+        "doc": 304,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6862663626670837,
+        "score": 0.6862663626670837
+      },
+      {
+        "query": "audit-left",
+        "doc": 305,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6307626962661743,
+        "score": 0.6307626962661743
+      },
+      {
+        "query": "audit-grass",
+        "doc": 305,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.5258749127388,
+        "score": 0.5258749127388
+      },
+      {
+        "query": "audit-grass",
+        "doc": 306,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6541012525558472,
+        "score": 0.6541012525558472
+      },
+      {
+        "query": "audit-zip",
+        "doc": 307,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6174050569534302,
+        "score": 0.6174050569534302
+      },
+      {
+        "query": "audit-zip",
+        "doc": 313,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.48976993560791016,
+        "score": 0.48976993560791016
+      },
+      {
+        "query": "audit-pocket",
+        "doc": 308,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6133097410202026,
+        "score": 0.6133097410202026
+      },
+      {
+        "query": "audit-watch",
+        "doc": 309,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6173550486564636,
+        "score": 0.6173550486564636
+      },
+      {
+        "query": "audit-watch",
+        "doc": 310,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.460525780916214,
+        "score": 0.460525780916214
+      },
+      {
+        "query": "audit-clock",
+        "doc": 309,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.5234071612358093,
+        "score": 0.5234071612358093
+      },
+      {
+        "query": "audit-clock",
+        "doc": 310,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6795876026153564,
+        "score": 0.6795876026153564
+      },
+      {
+        "query": "audit-cat",
+        "doc": 311,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.55077064037323,
+        "score": 0.55077064037323
+      },
+      {
+        "query": "audit-rain",
+        "doc": 312,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6550229787826538,
+        "score": 0.6550229787826538
+      },
+      {
+        "query": "audit-nurse",
+        "doc": 313,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6330658197402954,
+        "score": 0.6330658197402954
+      },
+      {
+        "query": "audit-nurse",
+        "doc": 314,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.5049800276756287,
+        "score": 0.5049800276756287
+      },
+      {
+        "query": "audit-doctor",
+        "doc": 313,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.4998911917209625,
+        "score": 0.4998911917209625
+      },
+      {
+        "query": "audit-doctor",
+        "doc": 314,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6801459193229675,
+        "score": 0.6801459193229675
+      },
+      {
+        "query": "audit-feed",
+        "doc": 315,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5972784757614136,
+        "score": 0.5972784757614136
+      },
+      {
+        "query": "audit-table",
+        "doc": 316,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5723009705543518,
+        "score": 0.5723009705543518
+      },
+      {
+        "query": "audit-parcels",
+        "doc": 301,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.6382399797439575,
+        "score": 0.6382399797439575
+      },
+      {
+        "query": "audit-parcels",
+        "doc": 302,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.7017678022384644,
+        "score": 0.7017678022384644
+      },
+      {
+        "query": "audit-boats",
+        "doc": 303,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.7040250301361084,
+        "score": 0.7040250301361084
+      },
+      {
+        "query": "audit-boats",
+        "doc": 304,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.693297803401947,
+        "score": 0.693297803401947
+      },
+      {
+        "query": "audit-gloves",
+        "doc": 305,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6735807657241821,
+        "score": 0.6735807657241821
+      },
+      {
+        "query": "audit-gloves",
+        "doc": 306,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.7049331665039062,
+        "score": 0.7049331665039062
+      },
+      {
+        "query": "audit-clothes",
+        "doc": 305,
+        "rank": 3,
+        "expected": false,
+        "probability": 0.5265516638755798,
+        "score": 0.5265516638755798
+      },
+      {
+        "query": "audit-clothes",
+        "doc": 307,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6337108612060547,
+        "score": 0.6337108612060547
+      },
+      {
+        "query": "audit-clothes",
+        "doc": 308,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.6428573131561279,
+        "score": 0.6428573131561279
+      },
+      {
+        "query": "audit-trains",
+        "doc": 309,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.5726825594902039,
+        "score": 0.5726825594902039
+      },
+      {
+        "query": "audit-trains",
+        "doc": 310,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.650993287563324,
+        "score": 0.650993287563324
+      },
+      {
+        "query": "audit-glass",
+        "doc": 311,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.59712815284729,
+        "score": 0.59712815284729
+      },
+      {
+        "query": "audit-glass",
+        "doc": 312,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.6429567337036133,
+        "score": 0.6429567337036133
+      },
+      {
+        "query": "audit-treat",
+        "doc": 313,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.5044015645980835,
+        "score": 0.5044015645980835
+      },
+      {
+        "query": "audit-treat",
+        "doc": 314,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.5954166054725647,
+        "score": 0.5954166054725647
+      },
+      {
+        "query": "audit-fish",
+        "doc": 315,
+        "rank": 2,
+        "expected": true,
+        "probability": 0.6320080161094666,
+        "score": 0.6320080161094666
+      },
+      {
+        "query": "audit-fish",
+        "doc": 316,
+        "rank": 1,
+        "expected": true,
+        "probability": 0.6205390095710754,
+        "score": 0.6205390095710754
+      },
+      {
+        "query": "audit-neg1",
+        "doc": 311,
+        "rank": 1,
+        "expected": false,
+        "probability": 0.5465309023857117,
+        "score": 0.5465309023857117
+      },
+      {
+        "query": "audit-neg8",
+        "doc": 309,
+        "rank": 1,
+        "expected": false,
+        "probability": 0.48866233229637146,
+        "score": 0.48866233229637146
+      },
+      {
+        "query": "audit-neg8",
+        "doc": 310,
+        "rank": 2,
+        "expected": false,
+        "probability": 0.49295133352279663,
+        "score": 0.49295133352279663
+      }
+    ],
+    "regression": {
+      "before": 23,
+      "kept": 20,
+      "errorsBefore": 3,
+      "errorsAfter": 0,
+      "secondaryPositive": 4,
+      "lost": [],
+      "eligibleForShadow": true
+    },
+    "replay": {
+      "before": 45,
+      "kept": 36,
+      "errorsBefore": 13,
+      "errorsAfter": 4,
+      "secondaryPositive": 8,
+      "lost": [],
+      "eligibleForShadow": true
+    }
+  }
+}

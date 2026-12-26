@@ -56,3 +56,27 @@ def replay(rows, scores, cutoff):
     return dict(before=sum(p.rank > 0 for p in rows), kept=kept, errorsBefore=extra,
                 errorsAfter=errors, secondaryPositive=secondary, lost=lost,
                 eligibleForShadow=bool(secondary and not lost and errors < extra))
+
+
+def rank_scores(rows, probabilities, mode):
+    check(rows, probabilities)
+    if mode == "absolute":
+        return probabilities
+    if mode != "relative":
+        raise ValueError("unknown scoring mode")
+    first = {p.query_id: v for p, v in zip(rows, probabilities) if p.rank == 1}
+    return [(1 + v - first[p.query_id])/2 if p.rank else 0
+            for p, v in zip(rows, probabilities)]
+
+
+def calibrate(rows, probabilities):
+    positives = [i for i, p in enumerate(rows) if p.rank > 1 and p.helpful]
+    if len({rows[i].query_id for i in positives}) < 4:
+        raise ValueError("insufficient secondary positives")
+    options = []
+    for mode in ("absolute", "relative"):
+        scores = rank_scores(rows, probabilities, mode)
+        cutoff = max(0, min(scores[i] for i in positives) - 0.01)
+        stats = replay(rows, scores, cutoff)
+        options.append(dict(mode=mode, threshold=cutoff, calibration=stats))
+    return min(options, key=lambda o: o["calibration"]["errorsAfter"])

@@ -21,7 +21,7 @@ func (constantEmbedding) Embed(_ context.Context, inputs []string) ([][]float64,
 func TestLearningExport(t *testing.T) {
 	var a, b bytes.Buffer
 	for _, out := range []*bytes.Buffer{&a, &b} {
-		if err := learningExport(t.Context(), constantEmbedding{}, out); err != nil {
+		if err := learningExport(t.Context(), constantEmbedding{}, out, false); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -57,7 +57,7 @@ func TestLearningExport(t *testing.T) {
 			}
 		}
 	}
-	if err := learningExport(t.Context(), fakeVectors{}, &a); err == nil {
+	if err := learningExport(t.Context(), fakeVectors{}, &a, false); err == nil {
 		t.Fatal("bad embedding accepted")
 	}
 	if err := runLearningData([]string{"external-file"}, &b); err == nil {
@@ -69,18 +69,18 @@ func TestShadowReplayRejectsManipulation(t *testing.T) {
 	set := trainingSet{Queries: []trainingQuery{{ID: "x", Expected: []int64{1, 2}, Retrieved: []int64{1, 2, 3}}}}
 	y, n := true, false
 	low, high, cut := .1, .9, .5
-	pred := []prediction{{"x", 1, 1, &y, &low}, {"x", 2, 2, &y, &high}, {"x", 3, 3, &n, &low}}
-	r, err := replayExperiment(set, experiment{&cut, pred})
+	pred := []prediction{{"x", 1, 1, &y, &low, nil}, {"x", 2, 2, &y, &high, nil}, {"x", 3, 3, &n, &low, nil}}
+	r, err := replayExperiment(set, experiment{Threshold: &cut, TestCandidates: pred})
 	if err != nil || !r.Eligible || r.Kept != 2 {
 		t.Fatal(r, err)
 	}
-	for _, bad := range [][]prediction{pred[:2], append(slices.Clone(pred), pred[2]), {pred[0], pred[1], {"x", 3, 3, &y, &low}}, {pred[0], pred[1], {"x", 3, 1, &n, &low}}} {
-		if _, err := replayExperiment(set, experiment{&cut, bad}); err == nil {
+	for _, bad := range [][]prediction{pred[:2], append(slices.Clone(pred), pred[2]), {pred[0], pred[1], {"x", 3, 3, &y, &low, nil}}, {pred[0], pred[1], {"x", 3, 1, &n, &low, nil}}} {
+		if _, err := replayExperiment(set, experiment{Threshold: &cut, TestCandidates: bad}); err == nil {
 			t.Fatal("accepted bad scores")
 		}
 	}
 	pred[1].Score = &low
-	r, err = replayExperiment(set, experiment{&cut, pred})
+	r, err = replayExperiment(set, experiment{Threshold: &cut, TestCandidates: pred})
 	if err != nil || r.Eligible || len(r.Lost) != 1 {
 		t.Fatal(r, err)
 	}
@@ -102,5 +102,32 @@ func TestFrozenLoRAReportIsBlocked(t *testing.T) {
 	var stats struct{ LoRA replayStats }
 	if err := json.Unmarshal(out.Bytes(), &stats); err != nil || stats.LoRA.Returned != 23 || stats.LoRA.SecondaryPositive != 4 || stats.LoRA.ErrorsAfter != 3 || len(stats.LoRA.Lost) != 0 {
 		t.Fatal(out.String())
+	}
+}
+
+func TestNewStoriesShadowGate(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/engineering/evidence/learning-lora-secondary.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err = verifyLearningReport(bytes.NewReader(raw), &out); err != nil {
+		t.Fatal(err)
+	}
+	var stats struct {
+		Head, LoRA replayStats
+		PreferLoRA bool
+	}
+	if err = json.Unmarshal(out.Bytes(), &stats); err != nil || stats.Head.ErrorsAfter != 7 || stats.LoRA.ErrorsAfter != 4 || stats.LoRA.SecondaryPositive != 8 || len(stats.LoRA.Lost) != 0 || !stats.PreferLoRA {
+		t.Fatal(out.String())
+	}
+	var tampered map[string]any
+	if err = json.Unmarshal(raw, &tampered); err != nil {
+		t.Fatal(err)
+	}
+	tampered["lora"].(map[string]any)["testCandidates"].([]any)[0].(map[string]any)["probability"] = 0.01
+	change, _ := json.Marshal(tampered)
+	if err := verifyLearningReport(bytes.NewReader(change), &out); err == nil {
+		t.Fatal("inconsistent probability accepted")
 	}
 }
