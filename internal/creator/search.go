@@ -66,13 +66,23 @@ type SearchResult struct {
 
 func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchResult, error) {
 	query = strings.ToLower(strings.TrimSpace(query))
+	if err := ctx.Err(); err != nil {
+		return SearchResult{}, err
+	}
+	if semantic && s.Embedding != nil && s.Index != nil {
+		return s.findIndexed(ctx, query)
+	}
+	return s.catalogResults(ctx, query, semantic)
+}
+
+func (s Search) catalogResults(ctx context.Context, query string, semantic bool) (SearchResult, error) {
 	source := ""
 	// The caller grants semantic/external lookup only for an explicit public query.
 	if semantic && s.MCP != nil {
 		keyword, err := s.MCP.Search(ctx, query)
 		if err == nil {
 			if s.Embedding != nil && s.Index != nil {
-				return s.findIndexed(ctx, query, keyword, "mcp")
+				return SearchResult{References: keyword, Source: "mcp"}, nil
 			}
 			return SearchResult{Mode: "keyword", Source: "mcp", References: credibleKeywords(query, keyword, nil)}, ctx.Err()
 		}
@@ -116,7 +126,7 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 			}
 			keyword = append(keyword, item.ref)
 		}
-		return s.findIndexed(ctx, query, keyword, source)
+		return SearchResult{References: keyword, Source: source}, nil
 	} else if semantic && s.Embedding != nil && len(ranks) > 0 {
 		// Re-rank a bounded candidate set without indexing any private content.
 		inputs := []string{query}
@@ -139,7 +149,7 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 		if item.score <= 0 || len(result.References) >= 5 {
 			break
 		}
-		if semantic && mode == "keyword" && item.score < minLexicalCoverage {
+		if semantic && mode != "semantic_rerank" && item.score < minLexicalCoverage {
 			break
 		}
 		result.References = append(result.References, item.ref)
@@ -147,20 +157,45 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 	return result, ctx.Err()
 }
 
-func (s Search) findIndexed(ctx context.Context, query string, keyword []Reference, source string) (SearchResult, error) {
+// With an index, only the author-approved query is needed to start embedding.
+// Join the request even when the catalog fails, before releasing a task slot.
+func (s Search) findIndexed(ctx context.Context, query string) (SearchResult, error) {
+	request, stop := context.WithTimeout(ctx, 9*time.Second)
+	defer stop()
+	ready := make(chan []float64, 1)
+	go func() {
+		var vector []float64
+		defer func() {
+			if recover() != nil {
+				vector = nil
+			}
+			ready <- vector
+		}()
+		if vectors, err := s.Embedding.Embed(request, []string{query}); err == nil && len(vectors) == 1 {
+			vector = vectors[0]
+		}
+	}()
+	result, err := s.catalogResults(ctx, query, true)
+	if err != nil {
+		stop()
+		<-ready
+		return SearchResult{}, err
+	}
+	vector := <-ready
+	if err := ctx.Err(); err != nil {
+		return SearchResult{}, err
+	}
+	keyword, source := result.References, result.Source
 	fallback := SearchResult{Mode: "keyword_fallback", Source: source}
 	keywordFallback := func() (SearchResult, error) {
 		refs := credibleKeywords(query, keyword, nil)
 		fallback.References = refs[:min(5, len(refs))]
 		return fallback, ctx.Err()
 	}
-	request, stop := context.WithTimeout(ctx, 9*time.Second)
-	defer stop()
-	vectors, err := s.Embedding.Embed(request, []string{query})
-	if err != nil || len(vectors) != 1 {
+	if len(vector) == 0 || request.Err() != nil {
 		return keywordFallback()
 	}
-	matches, err := s.Index.Nearest(request, vectors[0], 12)
+	matches, err := s.Index.Nearest(request, vector, 12)
 	if err != nil || len(matches) == 0 {
 		return keywordFallback()
 	}

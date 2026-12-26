@@ -97,8 +97,12 @@ func (h Handler) run(c *gin.Context) {
 	status, reason, code := runStatus(ctx, err)
 	finish, stop := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 	defer stop()
-	if h.Runs.Finish(finish, id, status, reason) != nil {
+	if finishErr := h.Runs.Finish(finish, id, status, reason); finishErr != nil {
 		log.Printf("creator run %d: final status write failed", id)
+		if errors.Is(finishErr, errClosed) && err == nil {
+			c.JSON(http.StatusConflict, gin.H{"error": errClosed.Error(), "runId": id})
+			return
+		}
 	}
 	if err != nil {
 		c.JSON(code, gin.H{"error": publicFailure(reason), "runId": id})

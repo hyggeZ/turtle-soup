@@ -193,7 +193,10 @@ func (s Service) tools(input Input, skill Skill, refs map[int64]Reference, revie
 	}
 	tools := make([]harness.Tool, 0, len(skill.Tools))
 	for _, name := range skill.Tools {
-		tools = append(tools, registry[name])
+		// These closures own separate state. Never overlap repeated reviews or searches.
+		entry := registry[name]
+		entry.Independent = name == "review_draft" || name == "search_public"
+		tools = append(tools, entry)
 	}
 	return tools
 }

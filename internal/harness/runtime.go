@@ -63,6 +63,8 @@ type Model interface {
 type Tool struct {
 	Definition Definition
 	Execute    func(context.Context, json.RawMessage) (any, error)
+	// Independent means safe to overlap with other independent, differently named tools.
+	Independent bool
 }
 
 // Event contains only operational metadata and can be exposed to administrators.
@@ -166,40 +168,21 @@ func Run(ctx context.Context, model Model, system, input string, tools []Tool, r
 		if turn == MaxTurns-1 || calls+len(message.ToolCalls) > MaxCalls {
 			return "", ErrBudget
 		}
+		if err := validateCalls(message.ToolCalls, seen); err != nil {
+			return "", err
+		}
+		calls += len(message.ToolCalls)
 		message.Content = ""
 		messages = append(messages, message)
-		for _, call := range message.ToolCalls {
-			if err := ctx.Err(); err != nil {
-				return "", err
+		err = dispatch(ctx, origin, registry, message.ToolCalls, func(result toolResult) {
+			if result.event.Status == "ok" {
+				pending = slices.DeleteFunc(pending, func(name string) bool { return name == result.event.Name })
 			}
-			name := call.Function.Name
-			if call.Type != "function" || len(call.ID) == 0 || len(call.ID) > 128 || seen[call.ID] ||
-				len(name) > 64 || len(call.Function.Arguments) > 2048 {
-				return "", ErrProtocol
-			}
-			seen[call.ID] = true
-			calls++
-			start := time.Now()
-			tool, exists := registry[name]
-			var result any
-			var err error
-			if exists {
-				toolCtx, finishTool := telemetry.StartStage(ctx, "ai.creator.tool")
-				result, err = tool.Execute(toolCtx, json.RawMessage(call.Function.Arguments))
-				finishTool(err)
-			} else {
-				name = ""
-				err = ErrProtocol
-			}
-			raw, encodeErr := json.Marshal(result)
-			if err != nil || encodeErr != nil || len(raw) > 28<<10 {
-				err = ErrProtocol
-				raw = []byte(`{"error":"工具未返回可用结果，请修正参数、选择其他工具或说明无法完成"}`)
-			} else {
-				pending = slices.DeleteFunc(pending, func(requiredName string) bool { return requiredName == name })
-			}
-			record(measured(origin, start, Event{Kind: "tool", Name: name, Status: status(err)}))
-			messages = append(messages, Message{Role: "tool", ToolCallID: call.ID, Content: string(raw)})
+			record(result.event)
+			messages = append(messages, result.message)
+		})
+		if err != nil {
+			return "", err
 		}
 	}
 	return "", ErrBudget
