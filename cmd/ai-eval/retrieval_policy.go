@@ -18,10 +18,13 @@ type retrievalGate struct {
 }
 
 var retrievalGates = map[string]retrievalGate{
-	"holdout":  {"35d7c59324e2a16122ec1001a56541bd9843d9c35b1a352e98f70a7742b9be72", 14, 12, 6},
-	"multi":    {"2d19cea7cd948dfe6fcdb302cccf856e3677afc0f7fcd9dfc4807962f10b5825", 18, 12, 3},
-	"audit":    {"3d8b9be6fae0d081a175e22c40019f72a20f412e19a972bcb523852824791cde", 24, 8, 10},
-	"transfer": {"3fca13edda00ef19a44233b5bd3fad9160b5982c5ca5da062f6029b6201da245", 12, 12, 3},
+	"holdout":    {"35d7c59324e2a16122ec1001a56541bd9843d9c35b1a352e98f70a7742b9be72", 14, 12, 6},
+	"multi":      {"2d19cea7cd948dfe6fcdb302cccf856e3677afc0f7fcd9dfc4807962f10b5825", 18, 12, 3},
+	"audit":      {"3d8b9be6fae0d081a175e22c40019f72a20f412e19a972bcb523852824791cde", 24, 8, 10},
+	"transfer":   {"3fca13edda00ef19a44233b5bd3fad9160b5982c5ca5da062f6029b6201da245", 12, 12, 3},
+	"events":     {"03daf025fefd70edde19ee6ff945cf9876901c437aebfc9cdc681ea8056ebaa1", 16, 16, 3},
+	"paraphrase": {"9b7004d2f68d08399213f53096f86dc80a67d850b344ca8cc5f9622bb158fb0e", 16, 0, 3},
+	"contrast":   {"f86e87a8b367646051abd449abfa0efc7fe0a56b0e49e8d5848e9907d53784f0", 10, 10, 2},
 }
 
 type retrievalSummary struct {
@@ -44,7 +47,11 @@ func (g retrievalGate) check(s retrievalSummary) error {
 		return errors.New("题集规模已变，请重新核验基线")
 	}
 	if s.MeanRecall != 1 || s.HitAt1 != g.positive || s.NegativeHits != 0 || s.Fallback != 0 || s.Returned-s.Relevant > g.maxExtra || s.Relevant < g.positive || s.Returned < s.Relevant {
-		return fmt.Errorf("检索未达标，召回 %.3f，首位命中 %d/%d，误返回 %d/%d，多余候选 %d，回退 %d", s.MeanRecall, s.HitAt1, g.positive, s.NegativeHits, g.negative, s.Returned-s.Relevant, s.Fallback)
+		negative := "无负例"
+		if g.negative != 0 {
+			negative = fmt.Sprintf("误返回 %d/%d", s.NegativeHits, g.negative)
+		}
+		return fmt.Errorf("检索未达标，召回 %.3f，首位命中 %d/%d，%s，多余候选 %d，回退 %d", s.MeanRecall, s.HitAt1, g.positive, negative, s.Returned-s.Relevant, s.Fallback)
 	}
 	return nil
 }

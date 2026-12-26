@@ -22,7 +22,8 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet("retrieval", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	withEmbedding := flags.Bool("embedding", false, "添加真实向量服务对照")
-	set := flags.String("suite", "v2", "冻结题集：v2、development、holdout、challenge、multi、audit、transfer")
+	set := flags.String("suite", "v2", "冻结题集：v2、development、holdout、challenge、multi、audit、transfer、events、paraphrase、contrast")
+	topic := flags.Bool("topic", true, "复核长查询是否仅命中主体")
 	evidence := flags.Bool("evidence", false, "要求语义强匹配或字面交叉证据")
 	joint := flags.Bool("joint", true, "两条独立证据可共同支持较长查询")
 	anchor := flags.Float64("anchor", creator.DefaultV4EvidenceFloor, "整次查询所需余弦证据下限，仅对 -evidence 生效")
@@ -41,7 +42,7 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	if *check {
 		*evidence = true
 		if _, ok := retrievalGates[*set]; !ok || !*withEmbedding || *freeze || strings.Contains(*similarities, ",") {
-			return errors.New("检索验收需要 holdout、multi、audit 或 transfer 题集、-embedding 和单一实测阈值")
+			return errors.New("检索验收需要 holdout、multi、audit、transfer、events、paraphrase 或 contrast 题集、-embedding 和单一实测阈值")
 		}
 		explicit := false
 		flags.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "thresholds" })
@@ -62,6 +63,12 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		corpus, tests = auditCorpus, auditQueries
 	case "transfer":
 		corpus, tests = transferCorpus, transferQueries
+	case "events":
+		corpus, tests = eventCorpus, eventQueries
+	case "paraphrase":
+		corpus, tests = eventCorpus, paraphraseQueries
+	case "contrast":
+		corpus, tests = contrastCorpus, contrastQueries
 	case "challenge":
 		corpus, tests = challengeCorpus, challengeQueries
 	default:
@@ -85,6 +92,7 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	if *evidence {
 		search.EvidenceFloor = *anchor
 		search.CombineEvidence = *joint
+		search.CheckTopic = *topic
 	}
 	policies := []float64{-1}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
@@ -143,11 +151,13 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		Embedding       string             `json:"embeddingModel,omitempty"`
 		Timing          string             `json:"timingScope"`
 		CombineEvidence bool               `json:"combineEvidence,omitempty"`
+		CheckTopic      bool               `json:"checkTopic"`
 		EvidenceFloor   float64            `json:"evidenceFloor,omitempty"`
 		RequireEvidence bool               `json:"requireEvidence"`
 		Summary         []retrievalSummary `json:"summary"`
 		Items           []item             `json:"items"`
 	}{Suite: "public-reference-" + *set, Fingerprint: digest, Documents: len(corpus), Embedding: embeddingModel, Timing: timing, RequireEvidence: *evidence, EvidenceFloor: search.EvidenceFloor, CombineEvidence: search.CombineEvidence}
+	report.CheckTopic = search.CheckTopic
 	for _, minimum := range policies {
 		semantic := minimum >= 0
 		total := retrievalSummary{Mode: "keyword", Queries: len(tests)}

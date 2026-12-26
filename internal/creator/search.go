@@ -52,6 +52,7 @@ const DefaultV4Similarity = 0.45
 
 type Search struct {
 	CombineEvidence bool
+	CheckTopic      bool
 	Filter          ReferenceFilter
 	Catalog         Catalog
 	Embedding       Embedder
@@ -210,7 +211,9 @@ func (s Search) findIndexed(ctx context.Context, query string) (SearchResult, er
 	if err != nil || len(matches) == 0 {
 		return keywordFallback()
 	}
-	if s.EvidenceFloor > 0 && !credibleQuery(query, matches, max(s.MinSimilarity, s.EvidenceFloor), s.CombineEvidence) {
+	minimum := max(s.MinSimilarity, s.EvidenceFloor)
+	if s.EvidenceFloor > 0 && (!credibleQuery(query, matches, minimum, s.CombineEvidence) ||
+		(s.CheckTopic && topicOnly(query, matches))) {
 		// A rejection is a successful lookup. Keep only strong literal matches.
 		literal := credibleKeywords(query, keyword, nil)
 		return SearchResult{Mode: "hybrid_index", Source: source, References: literal[:min(5, len(literal))]}, ctx.Err()

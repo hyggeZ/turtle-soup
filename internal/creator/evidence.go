@@ -9,6 +9,59 @@ import (
 // candidates. Tune these thresholds separately on the labeled query suites.
 const DefaultV4EvidenceFloor = 0.48
 
+// A shared subject can dominate a long Chinese query. Only challenge a
+// single, borderline anchor. Count distinct supporting characters outside
+// the exact leading phrases, without sending a second query to the provider.
+func topicOnly(query string, matches []ScoredReference) bool {
+	if len(matches) == 0 || matches[0].Similarity >= .60 ||
+		(len(matches) > 1 && matches[1].Similarity >= .53) {
+		return false
+	}
+	runes := []rune(query)
+	significant := func(r rune) bool {
+		return unicode.Is(unicode.Han, r) && !strings.ContainsRune("的是了着在有把被与和上", r)
+	}
+	han := 0
+	for _, r := range runes {
+		if unicode.Is(unicode.Han, r) {
+			han++
+		}
+	}
+	if han < 9 {
+		return false
+	}
+	doc := matches[0].Reference
+	subject := make(map[rune]bool)
+	inSurface := false
+	for i := 0; i < len(runes)/2; i++ {
+		if !significant(runes[i]) || !significant(runes[i+1]) {
+			continue
+		}
+		pair := string(runes[i : i+2])
+		if strings.Contains(doc.Surface, pair) {
+			inSurface = true
+		} else if !strings.Contains(doc.Title, pair) {
+			continue
+		}
+		subject[runes[i]], subject[runes[i+1]] = true, true
+	}
+	if !inSurface {
+		return false
+	}
+	var first rune
+	for _, r := range runes {
+		if significant(r) && !subject[r] && (strings.ContainsRune(doc.Surface, r) || strings.ContainsRune(doc.Title, r)) {
+			if first != 0 && r != first {
+				return false
+			}
+			first = r
+		}
+	}
+	// One corroborating character can suffice if a single bigram accounts
+	// for the overlap and the semantic match is above the weak band.
+	return first == 0 || len(subject) > 2 || matches[0].Similarity < .57
+}
+
 // Gate the query, not each candidate. Once there is a credible anchor the
 // existing fusion may still retrieve secondary examples of the same device.
 func credibleQuery(query string, matches []ScoredReference, minimum float64, combine bool) bool {

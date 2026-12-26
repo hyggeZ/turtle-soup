@@ -36,6 +36,7 @@ func registerCreator(router *gin.Engine, db *pgxpool.Pool, auth *account.Handler
 			if model == "text-embedding-v4" && search.MinSimilarity == creator.DefaultV4Similarity {
 				search.EvidenceFloor = creator.DefaultV4EvidenceFloor
 				search.CombineEvidence = true
+				search.CheckTopic = true
 			}
 		}
 	}

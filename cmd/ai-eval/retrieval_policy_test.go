@@ -147,7 +147,52 @@ func TestRecordedRetrievalGateDecisions(t *testing.T) {
 			t.Error(name, err)
 		}
 	}
-	if len(seen) != len(retrievalGates) {
-		t.Fatalf("missing reports: %d", len(seen))
+	for _, name := range []string{"holdout", "multi", "audit", "transfer"} {
+		if !seen[name] {
+			t.Fatalf("missing historical report: %s", name)
+		}
+	}
+}
+
+func TestTopicEvidenceRecordsFailuresWithoutLosingPositiveCandidates(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/engineering/evidence/rag-topic-comparison.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var results struct {
+		Suites []struct {
+			Suite, SuiteSha256, AfterTiming string
+			Before, After                   retrievalSummary
+			FalseReturns                    map[string][]int64
+			MissingRecall                   []string
+		}
+	}
+	if err := json.Unmarshal(raw, &results); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, r := range results.Suites {
+		if seen[r.Suite] || r.Before.HitAt1 != r.After.HitAt1 || r.Before.MeanRecall != r.After.MeanRecall ||
+			r.Before.Relevant != r.After.Relevant || r.After.Fallback != 0 || r.After.NegativeHits > r.Before.NegativeHits ||
+			r.After.NegativeHits != len(r.FalseReturns) || (r.After.MeanRecall == 1) != (len(r.MissingRecall) == 0) {
+			t.Fatalf("inconsistent comparison %s", r.Suite)
+		}
+		seen[r.Suite] = true
+		if r.Suite == "development" {
+			continue
+		}
+		gate, ok := retrievalGates[r.Suite]
+		if !ok || gate.digest != r.SuiteSha256 || r.AfterTiming != "live_query_embedding" {
+			t.Fatal(r.Suite)
+		}
+		wantFailure := r.Suite == "events" || r.Suite == "paraphrase" || r.Suite == "contrast"
+		if (gate.check(r.After) != nil) != wantFailure {
+			t.Fatalf("wrong gate decision for %s", r.Suite)
+		}
+	}
+	for name := range retrievalGates {
+		if !seen[name] {
+			t.Fatal("missing gate", name)
+		}
 	}
 }
