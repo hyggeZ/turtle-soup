@@ -51,13 +51,14 @@ type Embedder interface {
 const DefaultV4Similarity = 0.45
 
 type Search struct {
+	CombineEvidence bool
 	Filter          ReferenceFilter
 	Catalog         Catalog
 	Embedding       Embedder
 	Index           VectorIndex
 	MCP             *CatalogMCP
 	MinSimilarity   float64
-	RequireEvidence bool
+	EvidenceFloor   float64
 }
 
 type SearchResult struct {
@@ -209,7 +210,7 @@ func (s Search) findIndexed(ctx context.Context, query string) (SearchResult, er
 	if err != nil || len(matches) == 0 {
 		return keywordFallback()
 	}
-	if s.RequireEvidence && !credibleQuery(query, matches, s.MinSimilarity) {
+	if s.EvidenceFloor > 0 && !credibleQuery(query, matches, max(s.MinSimilarity, s.EvidenceFloor), s.CombineEvidence) {
 		// A rejection is a successful lookup. Keep only strong literal matches.
 		literal := credibleKeywords(query, keyword, nil)
 		return SearchResult{Mode: "hybrid_index", Source: source, References: literal[:min(5, len(literal))]}, ctx.Err()

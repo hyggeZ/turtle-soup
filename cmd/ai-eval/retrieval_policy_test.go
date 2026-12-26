@@ -7,27 +7,30 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"strings"
 	"sync/atomic"
 	"testing"
 )
 
 func TestRetrievalHoldoutGate(t *testing.T) {
-	ok := retrievalSummary{Queries: 26, LabeledQueries: 14, NegativeQueries: 12, MeanRecall: 1, HitAt1: 14, NegativeHits: 0}
-	if err := ok.checkHoldout(); err != nil {
+	ok := retrievalSummary{Queries: 26, LabeledQueries: 14, NegativeQueries: 12, MeanRecall: 1, HitAt1: 14, NegativeHits: 0, Returned: 20, Relevant: 14}
+	if err := retrievalGates["holdout"].check(ok); err != nil {
 		t.Fatal(err)
 	}
 	for name, change := range map[string]func(*retrievalSummary){
-		"lost positives":  func(s *retrievalSummary) { s.LabeledQueries-- },
-		"lost negatives":  func(s *retrievalSummary) { s.NegativeQueries-- },
-		"recall":          func(s *retrievalSummary) { s.MeanRecall = 0.99 },
-		"rank":            func(s *retrievalSummary) { s.HitAt1-- },
-		"false hits":      func(s *retrievalSummary) { s.NegativeHits++ },
-		"silent fallback": func(s *retrievalSummary) { s.Fallback++ },
+		"extra candidates": func(s *retrievalSummary) { s.Returned++ },
+		"lost positives":   func(s *retrievalSummary) { s.LabeledQueries-- },
+		"lost negatives":   func(s *retrievalSummary) { s.NegativeQueries-- },
+		"recall":           func(s *retrievalSummary) { s.MeanRecall = 0.99 },
+		"rank":             func(s *retrievalSummary) { s.HitAt1-- },
+		"false hits":       func(s *retrievalSummary) { s.NegativeHits++ },
+		"silent fallback":  func(s *retrievalSummary) { s.Fallback++ },
 	} {
 		t.Run(name, func(t *testing.T) {
 			s := ok
 			change(&s)
-			if s.checkHoldout() == nil {
+			if retrievalGates["holdout"].check(s) == nil {
 				t.Fatal("regression accepted")
 			}
 		})
@@ -80,7 +83,7 @@ func TestRetrievalCLIReusesQueriesAndKeepsFailedReport(t *testing.T) {
 	t.Setenv("EMBEDDING_API_KEY", "fixture")
 	var out bytes.Buffer
 	for _, args := range [][]string{
-		{"-freeze-queries"}, {"-check", "-suite", "development", "-embedding"},
+		{"-anchor", "NaN"}, {"-anchor", "0"}, {"-anchor", "1.01"}, {"-freeze-queries"}, {"-check", "-suite", "development", "-embedding"},
 		{"-suite", "holdout", "-check", "-embedding", "-freeze-queries"},
 		{"-suite", "holdout", "-check", "-embedding", "-thresholds", "0.4,0.5"},
 	} {
@@ -110,5 +113,41 @@ func TestRetrievalCLIReusesQueriesAndKeepsFailedReport(t *testing.T) {
 	if err == nil || json.Unmarshal(out.Bytes(), &report) != nil || report.Timing != "live_query_embedding" ||
 		len(report.Summary) != 2 || report.Summary[1].NegativeHits != 12 || calls.Load() != 28 {
 		t.Fatalf("expected rejected report: calls=%d report=%+v err=%v", calls.Load(), report, err)
+	}
+}
+
+func TestRecordedRetrievalGateDecisions(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/engineering/evidence/rag-anchor-comparison.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var evidence struct {
+		StrictGates []struct {
+			Suite string `json:"suite"`
+			retrievalSummary
+		} `json:"strictGates"`
+	}
+	if err := json.Unmarshal(raw, &evidence); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, s := range evidence.StrictGates {
+		name := strings.TrimPrefix(s.Suite, "public-reference-")
+		gate, ok := retrievalGates[name]
+		if !ok || seen[name] {
+			t.Fatal("unknown or duplicate gate", name)
+		}
+		seen[name] = true
+		err := gate.check(s.retrievalSummary)
+		if name == "transfer" {
+			if err == nil || s.NegativeHits != 5 {
+				t.Fatal("historical stress failure lost")
+			}
+		} else if err != nil {
+			t.Error(name, err)
+		}
+	}
+	if len(seen) != len(retrievalGates) {
+		t.Fatalf("missing reports: %d", len(seen))
 	}
 }

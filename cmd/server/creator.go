@@ -33,7 +33,10 @@ func registerCreator(router *gin.Engine, db *pgxpool.Pool, auth *account.Handler
 			if minimum, err := strconv.ParseFloat(env("EMBEDDING_MIN_SIMILARITY"), 64); err == nil && minimum >= 0 && minimum <= 1 {
 				search.MinSimilarity = minimum
 			}
-			search.RequireEvidence = model == "text-embedding-v4" && search.MinSimilarity == creator.DefaultV4Similarity
+			if model == "text-embedding-v4" && search.MinSimilarity == creator.DefaultV4Similarity {
+				search.EvidenceFloor = creator.DefaultV4EvidenceFloor
+				search.CombineEvidence = true
+			}
 		}
 	}
 	if command, catalogURL := env("CREATOR_MCP_COMMAND"), env("CATALOG_DATABASE_URL"); filepath.IsAbs(command) && catalogURL != "" {

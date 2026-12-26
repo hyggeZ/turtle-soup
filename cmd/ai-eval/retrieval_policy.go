@@ -10,8 +10,19 @@ import (
 	"turtle-soup/internal/creator"
 )
 
-// See docs/engineering/evidence/rag-parallel-after.json.
-const holdoutBaseline = "35d7c59324e2a16122ec1001a56541bd9843d9c35b1a352e98f70a7742b9be72"
+// Strict acceptance uses predeclared story, question and relevance fingerprints.
+// Stress cases stay in the suite even when they currently fail the gate.
+type retrievalGate struct {
+	digest                       string
+	positive, negative, maxExtra int
+}
+
+var retrievalGates = map[string]retrievalGate{
+	"holdout":  {"35d7c59324e2a16122ec1001a56541bd9843d9c35b1a352e98f70a7742b9be72", 14, 12, 6},
+	"multi":    {"2d19cea7cd948dfe6fcdb302cccf856e3677afc0f7fcd9dfc4807962f10b5825", 18, 12, 3},
+	"audit":    {"3d8b9be6fae0d081a175e22c40019f72a20f412e19a972bcb523852824791cde", 24, 8, 10},
+	"transfer": {"3fca13edda00ef19a44233b5bd3fad9160b5982c5ca5da062f6029b6201da245", 12, 12, 3},
+}
 
 type retrievalSummary struct {
 	Mode            string  `json:"mode"`
@@ -28,14 +39,12 @@ type retrievalSummary struct {
 	P95US           int64   `json:"p95Us"`
 }
 
-// The frozen holdout uses one relevant document per positive query.
-// When changing the data, review the reference results before changing the gate.
-func (s retrievalSummary) checkHoldout() error {
-	if s.LabeledQueries != 14 || s.NegativeQueries != 12 || s.Queries != 26 {
-		return errors.New("留出集规模已变，请重新核验基线")
+func (g retrievalGate) check(s retrievalSummary) error {
+	if s.LabeledQueries != g.positive || s.NegativeQueries != g.negative || s.Queries != g.positive+g.negative {
+		return errors.New("题集规模已变，请重新核验基线")
 	}
-	if s.MeanRecall != 1 || s.HitAt1 != 14 || s.NegativeHits != 0 || s.Fallback != 0 {
-		return fmt.Errorf("检索未达到留出集基线，召回 %.3f，首位命中 %d/14，误返回 %d/12，回退 %d", s.MeanRecall, s.HitAt1, s.NegativeHits, s.Fallback)
+	if s.MeanRecall != 1 || s.HitAt1 != g.positive || s.NegativeHits != 0 || s.Fallback != 0 || s.Returned-s.Relevant > g.maxExtra || s.Relevant < g.positive || s.Returned < s.Relevant {
+		return fmt.Errorf("检索未达标，召回 %.3f，首位命中 %d/%d，误返回 %d/%d，多余候选 %d，回退 %d", s.MeanRecall, s.HitAt1, g.positive, s.NegativeHits, g.negative, s.Returned-s.Relevant, s.Fallback)
 	}
 	return nil
 }

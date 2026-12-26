@@ -22,21 +22,26 @@ func runRetrieval(args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet("retrieval", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	withEmbedding := flags.Bool("embedding", false, "添加真实向量服务对照")
-	set := flags.String("suite", "v2", "冻结题集：v2、development、holdout、challenge")
+	set := flags.String("suite", "v2", "冻结题集：v2、development、holdout、challenge、multi、audit、transfer")
 	evidence := flags.Bool("evidence", false, "要求语义强匹配或字面交叉证据")
+	joint := flags.Bool("joint", true, "两条独立证据可共同支持较长查询")
+	anchor := flags.Float64("anchor", creator.DefaultV4EvidenceFloor, "整次查询所需余弦证据下限，仅对 -evidence 生效")
 	similarities := flags.String("thresholds", "0", "逗号分隔的余弦阈值，0 保留原始融合")
 	freeze := flags.Bool("freeze-queries", false, "预取并复用查询向量，只计本地排序耗时")
-	check := flags.Bool("check", false, "按留出集基线验收真实向量检索，未达标时输出报告后返回失败")
+	check := flags.Bool("check", false, "按冻结题集验收真实向量检索，未达标时输出报告后返回失败")
 	if flags.Parse(args) != nil || flags.NArg() != 0 {
 		return errors.New("检索评测参数无效")
+	}
+	if math.IsNaN(*anchor) || *anchor <= 0 || *anchor > 1 {
+		return errors.New("证据阈值须大于 0 且不超过 1")
 	}
 	if *freeze && !*withEmbedding {
 		return errors.New("预取查询向量需要 -embedding")
 	}
 	if *check {
 		*evidence = true
-		if *set != "holdout" || !*withEmbedding || *freeze || strings.Contains(*similarities, ",") {
-			return errors.New("检索验收需要 -suite holdout -embedding 和单一实测阈值")
+		if _, ok := retrievalGates[*set]; !ok || !*withEmbedding || *freeze || strings.Contains(*similarities, ",") {
+			return errors.New("检索验收需要 holdout、multi、audit 或 transfer 题集、-embedding 和单一实测阈值")
 		}
 		explicit := false
 		flags.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "thresholds" })
@@ -51,6 +56,12 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		tests = append(slices.Clone(referenceQueries), referenceDevelopmentNegatives...)
 	case "holdout":
 		corpus, tests = referenceHoldoutCorpus, referenceHoldoutQueries
+	case "multi":
+		corpus, tests = challengeCorpus, append(slices.Clone(challengeQueries), secondaryQueries...)
+	case "audit":
+		corpus, tests = auditCorpus, auditQueries
+	case "transfer":
+		corpus, tests = transferCorpus, transferQueries
 	case "challenge":
 		corpus, tests = challengeCorpus, challengeQueries
 	default:
@@ -64,13 +75,17 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		_, _ = fingerprint.Write(line)
 	}
 	digest := fmt.Sprintf("%x", fingerprint.Sum(nil))
-	if *check && digest != holdoutBaseline {
+	if *check && digest != retrievalGates[*set].digest {
 		return errors.New("留出集内容或标签已变，请重新核验基线")
 	}
 	if *evidence && !*withEmbedding {
 		return errors.New("证据筛选需要 -embedding")
 	}
-	search := creator.Search{Catalog: corpus, RequireEvidence: *evidence}
+	search := creator.Search{Catalog: corpus}
+	if *evidence {
+		search.EvidenceFloor = *anchor
+		search.CombineEvidence = *joint
+	}
 	policies := []float64{-1}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
@@ -127,10 +142,12 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		Documents       int                `json:"documents"`
 		Embedding       string             `json:"embeddingModel,omitempty"`
 		Timing          string             `json:"timingScope"`
+		CombineEvidence bool               `json:"combineEvidence,omitempty"`
+		EvidenceFloor   float64            `json:"evidenceFloor,omitempty"`
 		RequireEvidence bool               `json:"requireEvidence"`
 		Summary         []retrievalSummary `json:"summary"`
 		Items           []item             `json:"items"`
-	}{Suite: "public-reference-" + *set, Fingerprint: digest, Documents: len(corpus), Embedding: embeddingModel, Timing: timing, RequireEvidence: *evidence}
+	}{Suite: "public-reference-" + *set, Fingerprint: digest, Documents: len(corpus), Embedding: embeddingModel, Timing: timing, RequireEvidence: *evidence, EvidenceFloor: search.EvidenceFloor, CombineEvidence: search.CombineEvidence}
 	for _, minimum := range policies {
 		semantic := minimum >= 0
 		total := retrievalSummary{Mode: "keyword", Queries: len(tests)}
@@ -196,7 +213,7 @@ func runRetrieval(args []string, stdout io.Writer) error {
 		return err
 	}
 	if *check {
-		return report.Summary[len(report.Summary)-1].checkHoldout()
+		return retrievalGates[*set].check(report.Summary[len(report.Summary)-1])
 	}
 	return nil
 }

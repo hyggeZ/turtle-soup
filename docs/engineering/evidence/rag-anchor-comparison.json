@@ -1,0 +1,420 @@
+{
+  "model": "text-embedding-v4",
+  "candidateFloor": 0.45,
+  "anchorFloor": [
+    0.45,
+    0.48,
+    0.48
+  ],
+  "joint": [
+    false,
+    false,
+    true
+  ],
+  "timingScope": "local_frozen_queries",
+  "suites": [
+    {
+      "suite": "public-reference-development",
+      "suiteSha256": "bb4c5045f17b0c5c261a91ddda1167d91759524faa30c48b285ffab242590cb3",
+      "documents": 18,
+      "before": {
+        "mode": "hybrid_min_0.45",
+        "queries": 34,
+        "positiveQueries": 21,
+        "negativeQueries": 13,
+        "meanRecallAt5": 0.9841269841269842,
+        "mrrAt5": 1,
+        "firstRelevant": 21,
+        "returned": 34,
+        "relevant": 26,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 523
+      },
+      "raised": {
+        "mode": "hybrid_min_0.45",
+        "queries": 34,
+        "positiveQueries": 21,
+        "negativeQueries": 13,
+        "meanRecallAt5": 0.9841269841269842,
+        "mrrAt5": 1,
+        "firstRelevant": 21,
+        "returned": 34,
+        "relevant": 26,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 529
+      },
+      "joint": {
+        "mode": "hybrid_min_0.45",
+        "queries": 34,
+        "positiveQueries": 21,
+        "negativeQueries": 13,
+        "meanRecallAt5": 0.9841269841269842,
+        "mrrAt5": 1,
+        "firstRelevant": 21,
+        "returned": 34,
+        "relevant": 26,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 505
+      },
+      "changed": [],
+      "remaining": []
+    },
+    {
+      "suite": "public-reference-holdout",
+      "suiteSha256": "35d7c59324e2a16122ec1001a56541bd9843d9c35b1a352e98f70a7742b9be72",
+      "documents": 14,
+      "before": {
+        "mode": "hybrid_min_0.45",
+        "queries": 26,
+        "positiveQueries": 14,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 14,
+        "returned": 20,
+        "relevant": 14,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 0
+      },
+      "raised": {
+        "mode": "hybrid_min_0.45",
+        "queries": 26,
+        "positiveQueries": 14,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 14,
+        "returned": 20,
+        "relevant": 14,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 538
+      },
+      "joint": {
+        "mode": "hybrid_min_0.45",
+        "queries": 26,
+        "positiveQueries": 14,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 14,
+        "returned": 20,
+        "relevant": 14,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 590
+      },
+      "changed": [],
+      "remaining": []
+    },
+    {
+      "suite": "public-reference-multi",
+      "suiteSha256": "2d19cea7cd948dfe6fcdb302cccf856e3677afc0f7fcd9dfc4807962f10b5825",
+      "documents": 12,
+      "before": {
+        "mode": "hybrid_min_0.45",
+        "queries": 30,
+        "positiveQueries": 18,
+        "negativeQueries": 12,
+        "meanRecallAt5": 0.8888888888888888,
+        "mrrAt5": 0.8888888888888888,
+        "firstRelevant": 16,
+        "returned": 23,
+        "relevant": 20,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 503
+      },
+      "raised": {
+        "mode": "hybrid_min_0.45",
+        "queries": 30,
+        "positiveQueries": 18,
+        "negativeQueries": 12,
+        "meanRecallAt5": 0.8888888888888888,
+        "mrrAt5": 0.8888888888888888,
+        "firstRelevant": 16,
+        "returned": 23,
+        "relevant": 20,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 0
+      },
+      "joint": {
+        "mode": "hybrid_min_0.45",
+        "queries": 30,
+        "positiveQueries": 18,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 18,
+        "returned": 27,
+        "relevant": 24,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 542
+      },
+      "changed": [
+        {
+          "id": "time-paper",
+          "before": [],
+          "raised": [],
+          "joint": [
+            210,
+            203
+          ]
+        },
+        {
+          "id": "physical-tricks",
+          "before": [],
+          "raised": [],
+          "joint": [
+            209,
+            202
+          ]
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "suite": "public-reference-audit",
+      "suiteSha256": "3d8b9be6fae0d081a175e22c40019f72a20f412e19a972bcb523852824791cde",
+      "documents": 16,
+      "before": {
+        "mode": "hybrid_min_0.45",
+        "queries": 32,
+        "positiveQueries": 24,
+        "negativeQueries": 8,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 24,
+        "returned": 45,
+        "relevant": 32,
+        "negativeQueriesWithResults": 2,
+        "fallbackQueries": 0,
+        "p95Us": 515
+      },
+      "raised": {
+        "mode": "hybrid_min_0.45",
+        "queries": 32,
+        "positiveQueries": 24,
+        "negativeQueries": 8,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 24,
+        "returned": 42,
+        "relevant": 32,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 540
+      },
+      "joint": {
+        "mode": "hybrid_min_0.45",
+        "queries": 32,
+        "positiveQueries": 24,
+        "negativeQueries": 8,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 24,
+        "returned": 42,
+        "relevant": 32,
+        "negativeQueriesWithResults": 0,
+        "fallbackQueries": 0,
+        "p95Us": 605
+      },
+      "changed": [
+        {
+          "id": "audit-neg1",
+          "before": [
+            311
+          ],
+          "raised": [],
+          "joint": []
+        },
+        {
+          "id": "audit-neg8",
+          "before": [
+            309,
+            310
+          ],
+          "raised": [],
+          "joint": []
+        }
+      ],
+      "remaining": []
+    },
+    {
+      "suite": "public-reference-transfer",
+      "suiteSha256": "3fca13edda00ef19a44233b5bd3fad9160b5982c5ca5da062f6029b6201da245",
+      "documents": 12,
+      "before": {
+        "mode": "hybrid_min_0.45",
+        "queries": 24,
+        "positiveQueries": 12,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 12,
+        "returned": 21,
+        "relevant": 12,
+        "negativeQueriesWithResults": 6,
+        "fallbackQueries": 0,
+        "p95Us": 516
+      },
+      "raised": {
+        "mode": "hybrid_min_0.45",
+        "queries": 24,
+        "positiveQueries": 12,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 12,
+        "returned": 20,
+        "relevant": 12,
+        "negativeQueriesWithResults": 5,
+        "fallbackQueries": 0,
+        "p95Us": 554
+      },
+      "joint": {
+        "mode": "hybrid_min_0.45",
+        "queries": 24,
+        "positiveQueries": 12,
+        "negativeQueries": 12,
+        "meanRecallAt5": 1,
+        "mrrAt5": 1,
+        "firstRelevant": 12,
+        "returned": 20,
+        "relevant": 12,
+        "negativeQueriesWithResults": 5,
+        "fallbackQueries": 0,
+        "p95Us": 517
+      },
+      "changed": [
+        {
+          "id": "empty-posters",
+          "before": [
+            407
+          ],
+          "raised": [],
+          "joint": []
+        }
+      ],
+      "remaining": [
+        {
+          "id": "empty-chalk",
+          "returned": [
+            402
+          ]
+        },
+        {
+          "id": "empty-scarf",
+          "returned": [
+            404
+          ]
+        },
+        {
+          "id": "empty-stairs",
+          "returned": [
+            405,
+            411
+          ]
+        },
+        {
+          "id": "empty-stars",
+          "returned": [
+            409
+          ]
+        },
+        {
+          "id": "empty-slippers",
+          "returned": [
+            411
+          ]
+        }
+      ]
+    }
+  ],
+  "liveHoldout": {
+    "mode": "hybrid_min_0.45",
+    "queries": 26,
+    "positiveQueries": 14,
+    "negativeQueries": 12,
+    "meanRecallAt5": 1,
+    "mrrAt5": 1,
+    "firstRelevant": 14,
+    "returned": 20,
+    "relevant": 14,
+    "negativeQueriesWithResults": 0,
+    "fallbackQueries": 0,
+    "p95Us": 193401
+  },
+  "strictGates": [
+    {
+      "suite": "public-reference-holdout",
+      "timingScope": "live_query_embedding",
+      "mode": "hybrid_min_0.45",
+      "queries": 26,
+      "positiveQueries": 14,
+      "negativeQueries": 12,
+      "meanRecallAt5": 1,
+      "mrrAt5": 1,
+      "firstRelevant": 14,
+      "returned": 20,
+      "relevant": 14,
+      "negativeQueriesWithResults": 0,
+      "fallbackQueries": 0,
+      "p95Us": 354235
+    },
+    {
+      "suite": "public-reference-multi",
+      "timingScope": "live_query_embedding",
+      "mode": "hybrid_min_0.45",
+      "queries": 30,
+      "positiveQueries": 18,
+      "negativeQueries": 12,
+      "meanRecallAt5": 1,
+      "mrrAt5": 1,
+      "firstRelevant": 18,
+      "returned": 27,
+      "relevant": 24,
+      "negativeQueriesWithResults": 0,
+      "fallbackQueries": 0,
+      "p95Us": 225633
+    },
+    {
+      "suite": "public-reference-audit",
+      "timingScope": "live_query_embedding",
+      "mode": "hybrid_min_0.45",
+      "queries": 32,
+      "positiveQueries": 24,
+      "negativeQueries": 8,
+      "meanRecallAt5": 1,
+      "mrrAt5": 1,
+      "firstRelevant": 24,
+      "returned": 42,
+      "relevant": 32,
+      "negativeQueriesWithResults": 0,
+      "fallbackQueries": 0,
+      "p95Us": 234208
+    },
+    {
+      "suite": "public-reference-transfer",
+      "timingScope": "live_query_embedding",
+      "mode": "hybrid_min_0.45",
+      "queries": 24,
+      "positiveQueries": 12,
+      "negativeQueries": 12,
+      "meanRecallAt5": 1,
+      "mrrAt5": 1,
+      "firstRelevant": 12,
+      "returned": 20,
+      "relevant": 12,
+      "negativeQueriesWithResults": 5,
+      "fallbackQueries": 0,
+      "p95Us": 163748
+    }
+  ]
+}

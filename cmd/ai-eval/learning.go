@@ -59,7 +59,8 @@ func learningSet(ctx context.Context, e creator.Embedder, name string, docs eval
 	if err != nil {
 		return set, err
 	}
-	search := creator.Search{Catalog: docs, Index: evalVectorIndex{corpus: docs, vectors: vectors}, Embedding: frozen, MinSimilarity: creator.DefaultV4Similarity, RequireEvidence: true}
+	// Keep inference comparisons pinned to the exact first-round retrieval policy.
+	search := creator.Search{Catalog: docs, Index: evalVectorIndex{corpus: docs, vectors: vectors}, Embedding: frozen, MinSimilarity: creator.DefaultV4Similarity, EvidenceFloor: 0.45}
 	for _, q := range queries {
 		out, err := search.Find(ctx, q.query, true)
 		if err != nil || out.Mode != "hybrid_index" {
