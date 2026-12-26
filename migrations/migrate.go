@@ -89,6 +89,9 @@ var roomLiveCoordinationSQL string
 //go:embed 027_reference_feedback.sql
 var referenceFeedbackSQL string
 
+//go:embed 028_learning_lab.sql
+var learningLabSQL string
+
 // Apply 只执行尚未应用的脚本；锁避免多进程同时改表。
 func Apply(ctx context.Context, db *pgxpool.Pool) error {
 	tx, err := db.Begin(ctx)
@@ -111,7 +114,7 @@ func Apply(ctx context.Context, db *pgxpool.Pool) error {
 		aiGlobalUsageSQL, userProfileSQL, roomLifecycleSQL, commentCursorSQL, soupModerationSQL, commentPublishLimitSQL,
 		waitingRoomModerationSQL, roomAnswerParentIndexSQL, roomEventReplyIndexSQL, adminAuditLogsSQL, soupEditVersionSQL,
 		puzzleTruthSQL, publicFeedCacheSQL, qaJobsSQL, creatorRunsSQL, creatorPlaytestsSQL, creatorReferenceIndexSQL,
-		roomLiveCoordinationSQL, referenceFeedbackSQL,
+		roomLiveCoordinationSQL, referenceFeedbackSQL, learningLabSQL,
 	}
 	for i, script := range scripts {
 		version := i + 1

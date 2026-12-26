@@ -51,6 +51,7 @@ type Embedder interface {
 const DefaultV4Similarity = 0.45
 
 type Search struct {
+	Filter          ReferenceFilter
 	Catalog         Catalog
 	Embedding       Embedder
 	Index           VectorIndex
@@ -70,10 +71,18 @@ func (s Search) Find(ctx context.Context, query string, semantic bool) (SearchRe
 	if err := ctx.Err(); err != nil {
 		return SearchResult{}, err
 	}
+	var result SearchResult
+	var err error
 	if semantic && s.Embedding != nil && s.Index != nil {
-		return s.findIndexed(ctx, query)
+		result, err = s.findIndexed(ctx, query)
+	} else {
+		result, err = s.catalogResults(ctx, query, semantic)
 	}
-	return s.catalogResults(ctx, query, semantic)
+	if err == nil && semantic {
+		result = applyLearning(ctx, s.Filter, query, result)
+		err = ctx.Err()
+	}
+	return result, err
 }
 
 func (s Search) catalogResults(ctx context.Context, query string, semantic bool) (SearchResult, error) {

@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import AgentHeader from '../creator/AgentHeader.vue'
 import Icon from '../creator/AgentIcon.vue'
+import LearningLab from './LearningLab.vue'
 import HarnessMetrics from './HarnessMetrics.vue'
 import HarnessPerformance from './HarnessPerformance.vue'
 import HarnessTrace from './HarnessTrace.vue'
@@ -13,6 +14,7 @@ const busy = ref(false)
 const error = ref('')
 const filter = ref('')
 const selected = ref(0)
+const learning = ref(false)
 const analyzing = ref(false)
 const skill = ref('')
 const last = ref(0)
@@ -77,7 +79,8 @@ onUnmounted(() => controller?.abort())
 </script>
 
 <template>
-  <main class="agent-ui" :class="detail ? 'trace' : 'dashboard'">
+  <LearningLab v-if="learning" @back="learning = false" />
+  <main v-else class="agent-ui" :class="detail ? 'trace' : 'dashboard'">
     <div class="agent-view">
       <AgentHeader :title="title" :href="detail || analyzing ? undefined : '/admin'"
         :back="detail || analyzing ? back : '管理后台'" @back="goBack">
@@ -85,6 +88,7 @@ onUnmounted(() => controller?.abort())
           <u :class="{off:!data.ready}"></u>创作助手{{ data.ready ? '已启用' : '未启用' }}
           <u :class="{off:!data.semanticSearch}"></u>向量检索{{ data.semanticSearch ? '已配置' : '未配置' }}
         </div>
+        <button v-if="!analyzing && !detail && data" type="button" class="outline" @click="learning = true"><Icon name="layers" :size="16" />学习实验室</button>
         <label v-if="analyzing && !detail" class="outline skill-filter">
           {{ skills[skill] || '全部技能' }}<Icon name="down" :size="16" />
           <select v-model="skill" aria-label="筛选技能">

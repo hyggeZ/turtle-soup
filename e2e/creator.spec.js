@@ -42,7 +42,7 @@ test('草稿高亮、差异确认、过期建议和分级提示预览', async ({
   await expect(page.getByLabel('标题', {exact:true})).toHaveValue('新的门铃')
 })
 
-test('创作助手通过 MCP 子进程引用公开题面', async ({ page }) => {
+test('创作助手通过 MCP 子进程引用公开题面', async ({ page, browser, baseURL }) => {
   const id = randomBytes(4).toString('hex')
   const user = { username: `e2e_mcp_${id}`, password: 'local-creator-mcp-2026' }
   expect((await page.request.post('/api/register', { data: user })).status()).toBe(201)
@@ -76,8 +76,31 @@ test('创作助手通过 MCP 子进程引用公开题面', async ({ page }) => {
   const yes = group.getByRole('button', {name:'有帮助'})
   await yes.click()
   await expect(page.getByRole('dialog')).not.toContainText(answer)
+  const consent = page.getByRole('checkbox', {name:/管理员审核/})
+  await expect(consent).not.toBeChecked()
+  await consent.check()
   await page.getByRole('button', {name:'确认反馈'}).click()
   await expect(yes).toHaveAttribute('aria-pressed','true')
+  const api = '/api/admin/harness/learning'
+  expect((await page.request.get(api)).status()).toBe(403)
+  const reviewer = await browser.newPage({ baseURL })
+  try {
+    expect((await reviewer.request.get(api)).status()).toBe(401)
+    expect((await reviewer.request.post('/api/admin/login', { data:{username:'king',password:process.env.E2E_ADMIN_PASSWORD} })).ok()).toBeTruthy()
+    const before = await (await reviewer.request.get(api)).json()
+    const index = before.queue.findIndex(item => item.soupId === soupId)
+    expect(index).toBeGreaterThanOrEqual(0)
+    await reviewer.goto('/admin/harness')
+    await reviewer.getByRole('button', {name:'学习实验室'}).click()
+    for (let i=0; i<index; i++) await reviewer.getByRole('button',{name:'下一条'}).click()
+    await expect(reviewer.locator('.story').getByRole('heading', {name:title,exact:true})).toBeVisible()
+    await expect(reviewer.locator('main')).not.toContainText(answer)
+    await reviewer.getByRole('button', {name:'通过审核'}).click()
+    await expect(reviewer.getByRole('status')).toContainText('操作成功')
+    const after = await (await reviewer.request.get(api)).json()
+    expect(after.approved).toBe(before.approved+1)
+    if (!after.report.ready) await expect(reviewer.getByRole('button', {name:'发布候选'})).toBeDisabled()
+  } finally { await reviewer.close() }
   await page.getByLabel('公开参考检索词').fill('另一种叙事')
   await expect(yes).toBeDisabled()
   await expect(page.getByText(/检索词已改变/)).toBeVisible()

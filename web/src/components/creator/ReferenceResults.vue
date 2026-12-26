@@ -29,13 +29,13 @@ async function openHistory() {
   finally { saving.value = false }
 }
 
-async function update({ runId, soupId, label, query }) {
+async function update({ runId, soupId, label, query, consent = false }) {
   if (saving.value) return
   saving.value = true
   error.value = ''
   try {
     const path = `/api/creator/feedback/${runId}/${soupId}`
-    if (label) await send(path, 'PUT', { label, query })
+    if (label) await send(path, 'PUT', { label, query, consent })
     else await send(path, 'DELETE')
     if (runId === props.state.runId) props.state.votes[soupId] = label || ''
     if (history.value) history.value = history.value.filter(item => item.runId !== runId || item.soupId !== soupId)
@@ -48,7 +48,7 @@ function choose(item, label) {
   const { runId, searched, votes } = props.state
   error.value = ''
   if (votes[item.id] === label) return update({ runId, soupId: item.id })
-  pending.value = { runId, soupId: item.id, title: item.title, query: searched, label }
+  pending.value = { runId, soupId: item.id, title: item.title, query: searched, label, consent: false }
 }
 </script>
 
@@ -93,8 +93,9 @@ function choose(item, label) {
       <footer><button type="button" class="secondary" @click="preview=null">返回列表</button></footer>
     </AgentDialog>
     <AgentDialog v-if="pending" title="提交参考反馈？" caption="REFERENCE FEEDBACK" @close="!saving && (pending=null)">
-      <p>你将把检索词「{{ pending.query }}」和对《{{ pending.title }}》的评价「{{ labels[pending.label] }}」分享给管理员，用于审核和改进检索。</p>
-      <p>仅保存这条反馈及关联的任务与公开题目编号。可在「我的反馈」撤回。请勿提交个人信息。</p>
+      <p>你将提交检索词「{{ pending.query }}」和对《{{ pending.title }}》的评价「{{ labels[pending.label] }}」。</p>
+      <p>反馈与任务和公开题目编号关联。可在「我的反馈」撤回。请勿提交个人信息。</p>
+      <label class="consent"><input type="checkbox" v-model="pending.consent" />另行同意管理员审核，并在 30 天内用这条反馈训练站内参考筛选模型。选填，可随反馈撤回。</label>
       <p v-if="error" role="alert" class="report-error">{{ error }}</p>
       <footer>
         <button class="secondary" type="button" :disabled="saving" @click="pending=null">取消</button>
@@ -105,7 +106,7 @@ function choose(item, label) {
       <p v-if="!history.length" class="empty">还没有反馈记录。</p>
       <p v-if="error" role="alert" class="report-error">{{ error }}</p>
       <div v-for="item in history" :key="item.runId+'-'+item.soupId" class="entry">
-        <span>「{{ item.query }}」 · {{ item.title || '题面已变更' }} · {{ labels[item.label] }}</span>
+        <span>「{{ item.query }}」 · {{ item.title || '题面已变更' }} · {{ labels[item.label] }}{{ item.consent ? ' · 已授权学习' : '' }}</span>
         <button class="secondary" type="button" :disabled="saving" @click="update({ runId:item.runId, soupId:item.soupId })">撤回</button>
       </div>
     </AgentDialog>
@@ -113,6 +114,7 @@ function choose(item, label) {
 </template>
 
 <style scoped>
+.consent{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.65;margin:16px 0}.consent input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:#206f64}
 .source,.votes,.privacy,.method,.entry { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
 .source { margin:14px 0 26px }
 .method { gap:7px; padding:4px 12px; border-radius:20px; border:1px solid #52847b; color:#185f59; background:#ecf5e9; font-size:14px; font-weight:700 }

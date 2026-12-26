@@ -24,6 +24,8 @@ func (h Handler) Register(router *gin.Engine) {
 	router.GET("/api/creator/capabilities", h.capabilities)
 	router.POST("/api/creator/runs", h.run)
 	router.GET("/api/admin/harness/runs", h.recent)
+	router.GET("/api/admin/harness/learning", h.learningLab)
+	router.POST("/api/admin/harness/learning", h.learningLab)
 	router.GET("/api/creator/feedback", h.feedbackHistory)
 	router.PUT("/api/creator/feedback/:run/:soup", h.feedback)
 	router.DELETE("/api/creator/feedback/:run/:soup", h.feedback)

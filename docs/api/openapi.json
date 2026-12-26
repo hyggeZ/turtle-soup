@@ -67,6 +67,18 @@
         "responses": { "200": { "description": "只含运行元数据，最多 50 条。" }, "403": { "description": "需要管理员权限。" } }
       }
     },
+    "/api/creator/feedback": {
+      "get": {"tags":["创作助手"],"summary":"查看本人的反馈与授权","security":[{"sessionCookie":[]}],"responses":{"200":{"description":"操作成功。"},"401":{"description":"需要登录。"}}}
+    },
+    "/api/creator/feedback/{run}/{soup}": {
+      "parameters": [{"in":"path","name":"run","required":true,"schema":{"type":"integer","minimum":1}},{"in":"path","name":"soup","required":true,"schema":{"type":"integer","minimum":1}}],
+      "put": {"tags":["创作助手"],"summary":"评价本人任务实际引用的题目版本","security":[{"sessionCookie":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["query","label"],"additionalProperties":false,"properties":{"query":{"type":"string","minLength":1,"maxLength":160},"label":{"enum":["helpful","irrelevant"]},"consent":{"type":"boolean","default":false,"description":"单独授权用于站内学习。改变授权使旧审核失效。"}}}}}},"responses":{"204":{"description":"操作成功。"},"401":{"description":"需要登录。"}}},
+      "delete": {"tags":["创作助手"],"summary":"撤回本人反馈及授权","security":[{"sessionCookie":[]}],"responses":{"204":{"description":"操作成功。"},"401":{"description":"需要登录。"}}}
+    },
+    "/api/admin/harness/learning": {
+      "get": {"tags":["创作助手"],"summary":"查看审核队列、候选评测、版本和最近操作","security":[{"sessionCookie":[]}],"responses":{"200":{"description":"操作成功。"},"401":{"description":"需要登录。"},"403":{"description":"需要管理员权限。"},"409":{"description":"记录已变化或条件不足。"}}},
+      "post": {"tags":["创作助手"],"summary":"凭修订号审核反馈，生成候选，凭版本发布或恢复基线","security":[{"sessionCookie":[]}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["action"],"additionalProperties":false,"properties":{"action":{"enum":["approve","exclude","rebuild","publish","rollback"]},"runId":{"type":"integer","minimum":1},"soupId":{"type":"integer","minimum":1},"revision":{"type":"integer","minimum":1},"epoch":{"type":"integer","minimum":0},"candidate":{"type":"integer","minimum":0}}}}}},"responses":{"204":{"description":"操作成功。"},"401":{"description":"需要登录。"},"403":{"description":"需要管理员权限。"},"409":{"description":"记录已变化或条件不足。"}}}
+    },
     "/api/creator/capabilities": {
       "get": {
         "tags": ["创作助手"],

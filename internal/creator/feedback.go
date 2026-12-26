@@ -14,11 +14,12 @@ import (
 )
 
 type Vote struct {
-	RunID  int64  `json:"runId"`
-	SoupID int64  `json:"soupId"`
-	Title  string `json:"title"`
-	Label  string `json:"label"`
-	Query  string `json:"query"`
+	Consent bool   `json:"consent"`
+	RunID   int64  `json:"runId"`
+	SoupID  int64  `json:"soupId"`
+	Title   string `json:"title"`
+	Label   string `json:"label"`
+	Query   string `json:"query"`
 }
 
 // Retain a query digest and the public version actually returned. Never persist a
@@ -56,7 +57,7 @@ func (s RunStore) SaveVote(ctx context.Context, owner int64, v Vote) error {
 	if v.Label == "" {
 		// Withdrawal remains available for changed and hidden references.
 		_, err := s.DB.Exec(ctx, `UPDATE creator_reference_feedback f
-			SET label=NULL,query_text=NULL,updated_at=statement_timestamp(), revision=revision+1
+			SET label=NULL,query_text=NULL,consent=false,updated_at=statement_timestamp(), revision=revision+1
 			FROM creator_runs r WHERE f.run_id=r.id AND r.owner_id=$1 AND f.run_id=$2 AND f.soup_id=$3 AND f.label IS NOT NULL`, owner, v.RunID, v.SoupID)
 		if err != nil {
 			return err
@@ -68,13 +69,13 @@ func (s RunStore) SaveVote(ctx context.Context, owner int64, v Vote) error {
 		return harness.ErrProtocol
 	}
 	digest := sha256.Sum256([]byte(v.Query))
-	tag, err := s.DB.Exec(ctx, `UPDATE creator_reference_feedback f SET label=$4,query_text=$5,
-		updated_at=CASE WHEN f.label IS DISTINCT FROM $4 THEN statement_timestamp() ELSE f.updated_at END,
-		revision=f.revision + CASE WHEN f.label IS DISTINCT FROM $4 THEN 1 ELSE 0 END
+	tag, err := s.DB.Exec(ctx, `UPDATE creator_reference_feedback f SET label=$4,query_text=$5,consent=$7,
+		updated_at=CASE WHEN (f.label IS DISTINCT FROM $4 OR f.consent IS DISTINCT FROM $7) THEN statement_timestamp() ELSE f.updated_at END,
+		revision=f.revision + CASE WHEN (f.label IS DISTINCT FROM $4 OR f.consent IS DISTINCT FROM $7) THEN 1 ELSE 0 END
 		FROM creator_runs r,soups s WHERE f.run_id=r.id AND r.owner_id=$1 AND r.status='completed'
 		AND r.created_at>=statement_timestamp()-interval '30 days' AND f.run_id=$2 AND f.soup_id=$3
 		AND f.query_hash=$6 AND s.id=f.soup_id AND f.version=s.version
-		AND s.hidden_at IS NULL AND s.deleted_at IS NULL`, owner, v.RunID, v.SoupID, v.Label, v.Query, digest[:])
+		AND s.hidden_at IS NULL AND s.deleted_at IS NULL`, owner, v.RunID, v.SoupID, v.Label, v.Query, digest[:], v.Consent)
 	if err != nil {
 		return err
 	}
@@ -92,8 +93,9 @@ func (h Handler) feedback(c *gin.Context) {
 	run, er := strconv.ParseInt(c.Param("run"), 10, 64)
 	soup, es := strconv.ParseInt(c.Param("soup"), 10, 64)
 	var input struct {
-		Query string `json:"query"`
-		Label string `json:"label"`
+		Consent bool   `json:"consent"`
+		Query   string `json:"query"`
+		Label   string `json:"label"`
 	}
 	if er != nil || es != nil || run < 1 || soup < 1 {
 		c.JSON(400, gin.H{"error": "反馈标识无效"})
@@ -109,7 +111,7 @@ func (h Handler) feedback(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 3*time.Second)
 	defer cancel()
-	err := h.Runs.SaveVote(ctx, user.ID, Vote{RunID: run, SoupID: soup, Query: strings.TrimSpace(input.Query), Label: input.Label})
+	err := h.Runs.SaveVote(ctx, user.ID, Vote{Consent: input.Consent, RunID: run, SoupID: soup, Query: strings.TrimSpace(input.Query), Label: input.Label})
 	switch err {
 	case nil:
 		c.Status(http.StatusNoContent)
@@ -129,7 +131,7 @@ func (h Handler) feedbackHistory(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 3*time.Second)
 	defer cancel()
-	rows, err := h.Runs.DB.Query(ctx, `SELECT f.run_id,f.soup_id,coalesce(s.title,''),f.query_text,f.label
+	rows, err := h.Runs.DB.Query(ctx, `SELECT f.run_id,f.soup_id,coalesce(s.title,''),f.query_text,f.label,f.consent
 		FROM creator_reference_feedback f JOIN creator_runs r ON r.id=f.run_id
 		LEFT JOIN soups s ON s.id=f.soup_id AND s.version=f.version AND s.hidden_at IS NULL AND s.deleted_at IS NULL
 		WHERE r.owner_id=$1 AND f.label IS NOT NULL ORDER BY f.updated_at DESC,f.run_id DESC,f.soup_id`, user.ID)
@@ -141,7 +143,7 @@ func (h Handler) feedbackHistory(c *gin.Context) {
 	votes := make([]Vote, 0)
 	for rows.Next() {
 		var v Vote
-		if err := rows.Scan(&v.RunID, &v.SoupID, &v.Title, &v.Query, &v.Label); err != nil {
+		if err := rows.Scan(&v.RunID, &v.SoupID, &v.Title, &v.Query, &v.Label, &v.Consent); err != nil {
 			c.JSON(503, gin.H{"error": "无法读取反馈"})
 			return
 		}

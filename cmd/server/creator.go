@@ -15,12 +15,13 @@ import (
 	"turtle-soup/internal/aiexec"
 	"turtle-soup/internal/creator"
 	"turtle-soup/internal/harness"
+	"turtle-soup/internal/learning"
 	"turtle-soup/internal/playtest"
 	"turtle-soup/internal/puzzleqa"
 )
 
 func registerCreator(router *gin.Engine, db *pgxpool.Pool, auth *account.Handler, host agent.Decider, reviewer, compactReviewer puzzleqa.Reviewer) func() {
-	search := creator.Search{Catalog: creator.PGCatalog{DB: db}}
+	search := creator.Search{Filter: learning.Store{DB: db}, Catalog: creator.PGCatalog{DB: db}}
 	base, model, key := env("EMBEDDING_BASE_URL"), env("EMBEDDING_MODEL"), env("EMBEDDING_API_KEY")
 	if base != "" && model != "" && key != "" {
 		if embedding := creator.NewHTTPEmbedding(base, model, key); embedding != nil {
