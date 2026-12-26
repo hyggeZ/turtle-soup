@@ -43,7 +43,7 @@ func registerCreator(router *gin.Engine, db *pgxpool.Pool, auth *account.Handler
 		})
 	}
 	service := creator.Service{Model: creatorModel(), Reviewer: reviewer, ReviewFallback: compactReviewer, Search: search}
-	creator.Handler{Auth: auth, Service: service, Runs: creator.RunStore{DB: db}}.Register(router)
+	creator.Handler{Auth: auth, Service: service, Runs: creator.NewRunStore(db)}.Register(router)
 	flow := playtest.Flow{Player: service.Model, Host: host, Reviewer: compactReviewer}
 	jobs := playtest.Store{DB: db}
 	playtest.Handler{Auth: auth, Store: jobs, Flow: flow}.Register(router)

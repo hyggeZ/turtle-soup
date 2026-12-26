@@ -84,6 +84,9 @@ func (h Handler) run(c *gin.Context) {
 	cancel()
 	if err != nil {
 		if errors.Is(err, errQuota) || errors.Is(err, errBusy) {
+			if errors.Is(err, errBusy) {
+				c.Header("Retry-After", "3")
+			}
 			c.JSON(http.StatusTooManyRequests, gin.H{"error": err.Error()})
 			return
 		}

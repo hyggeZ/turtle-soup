@@ -23,7 +23,7 @@ func replicas(t *testing.T) [2]RunStore {
 		SELECT 'author_'||n,'unused' FROM generate_series(1,40) n`); err != nil {
 		t.Fatal(err)
 	}
-	return [2]RunStore{{DB: db}, {DB: peer}}
+	return [2]RunStore{NewRunStore(db), NewRunStore(peer)}
 }
 
 // Each pool has its own sessions. All requests start behind the same barrier,

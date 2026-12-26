@@ -25,58 +25,14 @@ type Run struct {
 	FinishedAt *time.Time      `json:"finishedAt,omitempty"`
 }
 
-type RunStore struct{ DB *pgxpool.Pool }
-
-func (s RunStore) Start(ctx context.Context, owner int64, skill, traceID string) (int64, error) {
-	tx, err := s.DB.Begin(ctx)
-	if err != nil {
-		return 0, err
-	}
-	defer tx.Rollback(ctx)
-	// Use the same lock as older replicas. The count must see a fresh snapshot
-	// after acquiring the lock, including reservations committed while we waited.
-	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(2026120601)`); err != nil {
-		return 0, err
-	}
-	var id int64
-	var quota, busy bool
-	err = tx.QueryRow(ctx, reserveRun, owner, skill, traceID).Scan(&id, &quota, &busy)
-	if err != nil {
-		return 0, err
-	}
-	if quota {
-		return 0, errQuota
-	}
-	if busy {
-		return 0, errBusy
-	}
-	return id, tx.Commit(ctx)
+type RunStore struct {
+	DB    *pgxpool.Pool
+	queue *admissionQueue
 }
 
-// Keep admission and bounded retention in one round trip. At midnight, the
-// last minute can contain running tasks from the preceding billing day.
-const reserveRun = `
-WITH limits AS (
-    SELECT date_trunc('day',statement_timestamp(),'Asia/Shanghai') AS today,
-           statement_timestamp() - interval '1 minute' AS cutoff
-), usage AS (
-    SELECT count(*) FILTER (WHERE created_at >= today) >= 100 OR
-           count(*) FILTER (WHERE created_at >= today AND owner_id=$1) >= 8 AS quota,
-           count(*) FILTER (WHERE status='running' AND created_at > cutoff) >= 6 OR
-           count(*) FILTER (WHERE status='running' AND created_at > cutoff AND owner_id=$1) > 0 AS busy
-    FROM creator_runs CROSS JOIN limits
-    WHERE created_at >= least(today, cutoff)
-), reserved AS (
-    INSERT INTO creator_runs(owner_id,skill,trace_id,status,created_at)
-    SELECT $1,$2,$3,'running',statement_timestamp() FROM usage WHERE NOT (quota OR busy)
-    RETURNING id
-), expired AS (
-    DELETE FROM creator_runs WHERE id IN (
-        SELECT id FROM creator_runs WHERE created_at < statement_timestamp()-interval '30 days'
-        AND EXISTS (SELECT FROM reserved) ORDER BY created_at, id LIMIT 100
-    )
-)
-SELECT coalesce((SELECT id FROM reserved),0),quota,busy FROM usage`
+func NewRunStore(db *pgxpool.Pool) RunStore {
+	return RunStore{DB: db, queue: &admissionQueue{}}
+}
 
 func (s RunStore) Append(ctx context.Context, id int64, event harness.Event) error {
 	raw, err := json.Marshal([]harness.Event{event})
